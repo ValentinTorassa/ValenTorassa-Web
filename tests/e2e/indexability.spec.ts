@@ -31,7 +31,7 @@ test.describe('HTML without JavaScript', () => {
   const pages = [
     { path: '/', lang: 'es', h1: 'Valentín Torassa Colombero', title: 'Valentín Torassa Colombero · Ciberseguridad y Backend', text: 'Diseño sistemas, creo herramientas para Linux' },
     { path: '/en/', lang: 'en', h1: 'Valentín Torassa Colombero', title: 'Valentin Torassa Colombero · Cybersecurity &amp; Backend', text: 'I design systems, build tools for Linux' },
-    { path: '/libro', lang: 'es', h1: 'No podés defender lo que no entendés', title: 'No podés defender lo que no entendés · Valentín Torassa', text: 'Anotate en la lista de espera' },
+    { path: '/libro', lang: 'es', h1: 'No podés defender lo que no entendés', title: 'No podés defender lo que no entendés · Valentín Torassa', text: 'Comprá el e-book' },
     { path: '/en/libro', lang: 'en', h1: 'No podés defender lo que no entendés', title: 'No podés defender lo que no entendés · Valentín Torassa', text: 'The book is in Spanish.' },
     { path: '/charlas/jcc-2026', lang: 'es', h1: 'El problema no es el prompt: seguridad real en aplicaciones con IA', title: 'El problema no es el prompt: seguridad real en aplicaciones con IA · Valentín Torassa', text: 'FCEIA, UNR' },
     { path: '/en/charlas/jcc-2026', lang: 'en', h1: 'The problem is not the prompt: real security in AI applications', title: 'The problem is not the prompt: real security in AI applications · Valentín Torassa', text: 'Official page' },
