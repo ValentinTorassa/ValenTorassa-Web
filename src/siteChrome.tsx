@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, ChevronRight, Menu, X } from 'lucide-react';
+import { ArrowRight, ArrowUp, ChevronRight, Menu, X } from 'lucide-react';
 import vtMarkAvif96 from './assets/vt-mark-96.avif';
 import vtMarkAvif160 from './assets/vt-mark-160.avif';
 import vtMarkWebp96 from './assets/vt-mark-96.webp';
 import vtMarkWebp160 from './assets/vt-mark-160.webp';
 import vtMarkFallback from './assets/vt-mark-160.png';
+import { bookBarByLanguage, book } from './libroContent';
 import { localePath, useToday } from './site';
 import { headerSocialLinks, isExternalLink, linkTargetProps, socialLinks, type HeaderLabels, type Language, type NavItem, type SocialLink } from './siteContent';
 
@@ -74,7 +75,27 @@ type SiteHeaderProps = {
   meta: { location: string; tagline: string };
   /** `inline` sits in the page flow (the /charlas hub) instead of floating over it. */
   variant?: 'fixed' | 'inline';
+  /** The book strip above the bar; off on /libro, which sells it, and on the one-screen /charlas hub. */
+  showBookBar?: boolean;
 };
+
+/** Strip above the header: the book is out, with the e-book price, linking to /libro#comprar. */
+export function BookBar({ language }: { language: Language }) {
+  const bar = bookBarByLanguage[language];
+  return (
+    <aside className="book-bar" aria-label={bar.label}>
+      <a href={`${localePath(language, '/libro')}#comprar`}>
+        <span className="book-bar-tag">{bar.tag}</span>
+        <span className="book-bar-lead">{bar.lead}</span>
+        <span className="book-bar-title" lang="es">{book.title}</span>
+        <span className="book-bar-cta">
+          {bar.cta}
+          <ArrowRight aria-hidden="true" />
+        </span>
+      </a>
+    </aside>
+  );
+}
 
 export function SiteHeader({
   language,
@@ -86,6 +107,7 @@ export function SiteHeader({
   scrollProgress,
   meta,
   variant = 'fixed',
+  showBookBar = variant === 'fixed',
 }: SiteHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
@@ -121,6 +143,8 @@ export function SiteHeader({
   }, [mobileMenuOpen]);
 
   return (
+    <>
+    {showBookBar ? <BookBar language={language} /> : null}
     <header className={variant === 'inline' ? 'topbar is-inline' : 'topbar'} ref={headerRef}>
       <a className="brand" href={brandHref} aria-label={`valentorassa - ${labels.homeLabel}`}>
         <MarkImage width={34} height={34} sizes="34px" loading="eager" />
@@ -229,6 +253,7 @@ export function SiteHeader({
         </span>
       )}
     </header>
+    </>
   );
 }
 

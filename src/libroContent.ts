@@ -1,24 +1,46 @@
 import { siteNav, type Language, type NavItem } from './siteContent';
 
 /**
- * Copy for /libro, the page for the upcoming book and its waitlist.
+ * Copy for /libro, the page for the book and its e-book purchase.
  *
  * The book is in Spanish, so its title, subtitle and chapter titles are the
  * Spanish originals; the English page translates the chapters for reference.
  * Public copy rules: plain hyphens at most (no em or en dashes), no hype, no
  * exclamation marks, and nothing about price, release dates or presale until
  * the owner announces them. The ISBN, page count, format and edition were
- * announced on 2026-11-01 and appear in the details card. The approved sample
- * PDF is 15 pages; that is not the page count of the book.
+ * announced on 2026-11-01 and appear in the details card; the e-book and its
+ * prices on 2026-11-30. The approved sample PDF is 15 pages; that is not the
+ * page count of the book.
  */
 
 /**
- * The waitlist form lives on vtsecurity.com.ar/libro: it has the anti-bot
- * check and counts sign-ups per ?ref=. This page only links to it, with its
- * incoming campaign ref (or web-libro by default), so nothing here posts to
- * the mailing list directly.
+ * The e-book is sold on vtsecurity.com.ar/libro (#comprar): Mercado Pago in
+ * pesos from Argentina, PayPal in dollars from the rest of Latin America. The
+ * payment links live only in that project's Vercel environment, never in this
+ * public repo, so every buy button here points to that section. An incoming
+ * campaign ref travels along, like it used to for the waitlist.
  */
-export const waitlistUrl = 'https://vtsecurity.com.ar/libro?ref=web-libro';
+export const purchaseUrl = 'https://vtsecurity.com.ar/libro?ref=web-libro#comprar';
+export const purchaseHref = (ref: string | null) =>
+  ref ? `https://vtsecurity.com.ar/libro?ref=${encodeURIComponent(ref)}#comprar` : purchaseUrl;
+
+/**
+ * Prices shown here. They must match BOOK_EBOOK_PRICE and BOOK_EBOOK_PRICE_USD
+ * in Pluma's Vercel project (VT): the charge itself happens there.
+ */
+export const ebookPrice = {
+  ars: 8500,
+  usd: 5.61,
+};
+const formatArs = (locale: string) =>
+  new Intl.NumberFormat(locale, { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(ebookPrice.ars);
+const formatUsd = (locale: string) =>
+  new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', currencyDisplay: 'code' }).format(ebookPrice.usd);
+export const ebookPriceLabel: Record<Language, { ars: string; usd: string }> = {
+  es: { ars: formatArs('es-AR'), usd: formatUsd('es-AR') },
+  en: { ars: formatArs('es-AR'), usd: formatUsd('en-US') },
+};
+
 export const samplePdfUrl = '/libro/muestra-capitulo-1.pdf';
 
 export const book = {
@@ -33,7 +55,7 @@ export const book = {
  * the book line in the links page's terminal. Change it here, and only when
  * the owner announces the next step (see the copy rules above).
  */
-export const bookStatus: Record<Language, string> = { es: 'en preparación', en: 'in progress' };
+export const bookStatus: Record<Language, string> = { es: 'ya salió', en: 'out now' };
 
 export const youtubeChannelUrl = 'https://www.youtube.com/@vtcibersecurity';
 export const sourceTalkHref = '/charlas/debconf26';
@@ -50,7 +72,7 @@ type LibroContent = {
   languageNote?: string;
   lead: string[];
   coverAlt: string;
-  waitlistCta: string;
+  buyCta: string;
   contentsCta: string;
   sample: {
     eyebrow: string;
@@ -72,12 +94,13 @@ type LibroContent = {
   };
   audience: { title: string; text: string };
   details: { title: string; items: { label: string; value: string }[] };
-  waitlist: {
+  purchase: {
     title: string;
     text: string;
-    /** Label of the button that opens the form on vtsecurity.com.ar. */
+    options: { label: string; price: 'ars' | 'usd'; provider: string }[];
+    /** Label of the button that opens the purchase on vtsecurity.com.ar. */
     cta: string;
-    privacy: string;
+    note: string;
   };
   author: { title: string; text: string; talkLink: string; channelLink: string };
 };
@@ -97,7 +120,7 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       'Este libro recorre esas capas desde Linux, con comandos probados en Debian, diagramas y ejercicios cuyo resultado podés mostrar. No hace falta memorizar el kernel. Hace falta un mapa de lo que esconde cada abstracción.',
     ],
     coverAlt: `Tapa de ${book.title}: un iceberg con capas, cada una con un objeto`,
-    waitlistCta: 'Anotarme en la lista de espera',
+    buyCta: 'Comprar el e-book',
     contentsCta: 'Ver el índice',
     sample: {
       eyebrow: 'Capítulo de muestra',
@@ -105,7 +128,7 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       text: '«Toda abstracción filtra»: un tablero en verde, un proceso que muere y una prueba para entender qué se estaba mirando mal. Con el texto, los dibujos y los ejemplos tal como están en el libro.',
       cta: 'Leer el capítulo gratis',
       meta: 'PDF · 15 páginas · sin registro',
-      optional: 'La lista del libro es opcional. Podés leer la muestra sin anotarte.',
+      optional: 'La muestra es libre: no hace falta registrarte ni comprar nada.',
       previewAlt: 'Página de apertura del capítulo 1, Toda abstracción filtra. Abrir la muestra completa en PDF.',
     },
     features: {
@@ -161,16 +184,20 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       items: [
         { label: 'ISBN', value: book.isbn },
         { label: 'Páginas', value: String(book.pages) },
-        { label: 'Formato', value: 'Impreso, tapa blanda, 17 × 24 cm' },
+        { label: 'Formato', value: 'Impreso, tapa blanda, 17 × 24 cm · E-book EPUB' },
         { label: 'Edición', value: 'Primera edición, 2026, edición de autor' },
         { label: 'Idioma', value: 'Español' },
       ],
     },
-    waitlist: {
-      title: 'Anotate en la lista de espera',
-      text: 'Te aviso una sola vez cuando haya fecha, precio y dónde conseguirlo. Para anotarte, dejá tu mail en VT Security, mi blog. Vas a recibir un mail para confirmar.',
-      cta: 'Anotarme en VT Security',
-      privacy: 'La lista es mía, en un servidor propio. Te podés dar de baja con un clic desde cualquier mail.',
+    purchase: {
+      title: 'Comprá el e-book',
+      text: 'EPUB sin DRM, para leer en el celular, la compu o cualquier lector de libros electrónicos. El pago se hace en VT Security, mi blog, y después te mando el EPUB por mail en menos de 24 horas.',
+      options: [
+        { label: 'Desde Argentina', price: 'ars', provider: 'Mercado Pago' },
+        { label: 'Resto de Latinoamérica', price: 'usd', provider: 'PayPal' },
+      ],
+      cta: 'Comprar en VT Security',
+      note: 'Los dos medios de pago están en la misma página. Si el mail no te llega, escribime.',
     },
     author: {
       title: 'Sobre el autor',
@@ -194,7 +221,7 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       'This book walks through those layers from Linux, with commands tested on Debian, diagrams, and exercises whose results you can show. You do not need to memorize the kernel. You need a map of what each abstraction hides.',
     ],
     coverAlt: `Cover of ${book.title}: an iceberg in layers, each one holding an object`,
-    waitlistCta: 'Join the waitlist',
+    buyCta: 'Buy the e-book',
     contentsCta: 'See the contents',
     sample: {
       eyebrow: 'Sample chapter · in Spanish',
@@ -202,7 +229,7 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       text: '“Toda abstracción filtra”: a green dashboard, a process that dies, and a test to understand what was being overlooked. The text, illustrations and examples are exactly as they appear in the book.',
       cta: 'Read the free chapter',
       meta: 'PDF · 15 pages · no signup',
-      optional: 'The book waitlist is optional. You can read the sample without joining.',
+      optional: 'The sample is free: no signup or purchase needed.',
       previewAlt: 'Opening page of chapter 1, Toda abstracción filtra. Open the complete sample PDF in Spanish.',
     },
     features: {
@@ -259,16 +286,20 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       items: [
         { label: 'ISBN', value: book.isbn },
         { label: 'Pages', value: String(book.pages) },
-        { label: 'Format', value: 'Paperback, 17 × 24 cm' },
+        { label: 'Format', value: 'Paperback, 17 × 24 cm · EPUB e-book' },
         { label: 'Edition', value: 'First edition, 2026, self-published' },
         { label: 'Language', value: 'Spanish' },
       ],
     },
-    waitlist: {
-      title: 'Join the waitlist',
-      text: 'I will write once, when there is a date, a price and a place to get it. To join, leave your email on VT Security, my blog (in Spanish). You will receive an email to confirm first.',
-      cta: 'Join on VT Security',
-      privacy: 'The list is mine, on my own server. You can unsubscribe with one click from any email.',
+    purchase: {
+      title: 'Buy the e-book',
+      text: 'The e-book is in Spanish: a DRM-free EPUB for your phone, computer or e-reader. You pay on VT Security, my blog, and I email you the EPUB within 24 hours.',
+      options: [
+        { label: 'From Argentina', price: 'ars', provider: 'Mercado Pago' },
+        { label: 'Rest of Latin America', price: 'usd', provider: 'PayPal' },
+      ],
+      cta: 'Buy on VT Security',
+      note: 'Both payment options are on the same page, in Spanish. If the email does not arrive, write to me.',
     },
     author: {
       title: 'About the author',
@@ -277,4 +308,10 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       channelLink: 'YouTube channel',
     },
   },
+};
+
+/** The strip above the header on every page but /libro (`BookBar` in siteChrome.tsx). */
+export const bookBarByLanguage: Record<Language, { label: string; tag: string; lead: string; cta: string }> = {
+  es: { label: 'Anuncio del libro', tag: 'Nuevo', lead: 'Salió mi libro', cta: `Comprá el e-book · ${ebookPriceLabel.es.ars}` },
+  en: { label: 'Book announcement', tag: 'New', lead: 'My book is out', cta: `Get the e-book · ${ebookPriceLabel.en.usd}` },
 };

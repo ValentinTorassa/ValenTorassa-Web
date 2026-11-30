@@ -4440,3 +4440,97 @@ p {
     height: 72px;
   }
 }
+
+/* ── Book strip, 2026-11-30 ───────────────────────────────────────────────────
+   One line above the header on every page but /libro: the book is out, with
+   the e-book price. Graphite like the bar, a teal-to-violet wash and hairline,
+   the tag in mono like the section labels. It scrolls away; the header sticks. */
+
+.book-bar {
+  position: relative;
+  z-index: 21;
+  border-bottom: 1px solid rgba(98, 223, 210, 0.22);
+  background:
+    linear-gradient(90deg, rgba(98, 223, 210, 0.1), rgba(156, 140, 255, 0.1) 60%, rgba(98, 223, 210, 0.06)),
+    #0b0c0e;
+}
+
+.book-bar a {
+  --bar-inline: max(16px, calc((100vw - 1180px) / 2));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  padding: 9px var(--bar-inline);
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+}
+
+.book-bar-tag {
+  padding: 2px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius, 4px);
+  color: var(--accent-2);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.book-bar-lead {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.book-bar-title {
+  font-family: var(--display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.book-bar-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent-2);
+  font-weight: 600;
+}
+
+.book-bar-cta svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.15s ease;
+}
+
+.book-bar a:hover .book-bar-cta,
+.book-bar a:focus-visible .book-bar-cta {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.book-bar a:hover .book-bar-cta svg,
+.book-bar a:focus-visible .book-bar-cta svg {
+  transform: translateX(2px);
+}
+
+.book-bar a:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: -2px;
+}
+
+@media (max-width: 640px) {
+  .book-bar a {
+    gap: 4px 9px;
+    padding-block: 8px;
+    font-size: 0.8rem;
+  }
+
+  .book-bar-title {
+    display: none;
+  }
+}
