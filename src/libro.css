@@ -1,4 +1,4 @@
-/* /libro: the upcoming book and its waitlist. Tokens and the .btn and
+/* /libro: the book and its e-book purchase. Tokens and the .btn and
    .eyebrow pieces come from index.css; the layout follows speakerKit.css. */
 
 .book-page {
@@ -74,7 +74,7 @@
 
 .book-hero-actions .btn svg,
 .book-sample-text .btn svg,
-.book-waitlist-action .btn svg {
+.book-buy-action .btn svg {
   width: 17px;
   height: 17px;
 }
@@ -357,37 +357,104 @@
   line-height: 1.45;
 }
 
-/* Waitlist */
+/* E-book purchase: the payment itself happens on vtsecurity.com.ar/libro */
 
-.book-waitlist {
+.book-hero-price {
+  padding-left: 10px;
+  border-left: 1px solid rgba(8, 9, 16, 0.28);
+  font-family: var(--mono);
+  font-size: 0.82em;
+  font-weight: 600;
+}
+
+.book-buy {
   display: grid;
   gap: 22px;
   padding: 22px;
   border-color: var(--line-strong);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(98, 223, 210, 0.08), transparent 55%),
+    radial-gradient(120% 140% at 100% 100%, rgba(156, 140, 255, 0.08), transparent 55%),
+    var(--surface-soft);
 }
 
-.book-waitlist-text h2 {
-  margin-bottom: 10px;
+.book-buy-text h2 {
+  margin: 8px 0 10px;
 }
 
-.book-waitlist-text p {
+.book-buy-text p {
   max-width: 48ch;
   margin: 0;
   color: var(--muted);
   line-height: 1.7;
 }
 
-.book-waitlist-action {
+.book-buy-action {
   display: grid;
   gap: 14px;
   min-width: 0;
 }
 
-.book-waitlist-action .btn {
+.book-buy-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.book-buy-option {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 4px);
+  background: rgba(7, 9, 14, 0.55);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.book-buy-option:hover,
+.book-buy-option:focus-visible {
+  border-color: var(--line-strong);
+  background: rgba(98, 223, 210, 0.05);
+}
+
+.book-buy-label {
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.book-buy-price {
+  font-family: var(--display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.book-buy-provider {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-2);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.book-buy-provider svg {
+  width: 14px;
+  height: 14px;
+}
+
+.book-buy-action .btn {
   justify-self: start;
 }
 
-.book-waitlist-note {
+.book-buy-note {
   max-width: 52ch;
   margin: 0;
   color: var(--faint);
@@ -545,7 +612,7 @@
     gap: 36px;
   }
 
-  .book-waitlist {
+  .book-buy {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     gap: 48px;
     align-items: start;
@@ -563,14 +630,14 @@
   }
 
   .book-hero-actions .btn,
-  .book-waitlist-action .btn {
+  .book-buy-action .btn {
     flex: 1 1 100%;
     justify-self: stretch;
   }
 
   .book-card,
   .book-toc,
-  .book-waitlist {
+  .book-buy {
     padding: 16px;
   }
 }

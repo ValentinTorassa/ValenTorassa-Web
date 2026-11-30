@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ArrowUpRight, BookOpenText, Mail } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpenText, ShoppingBag } from 'lucide-react';
 import coverFallback from './assets/libro-cover-540.jpg';
 import coverAvif360 from './assets/libro-cover-360.avif';
 import coverAvif540 from './assets/libro-cover-540.avif';
@@ -13,7 +13,7 @@ import portraitAvif176 from './assets/author-176.avif';
 import portraitAvif264 from './assets/author-264.avif';
 import portraitWebp176 from './assets/author-176.webp';
 import portraitWebp264 from './assets/author-264.webp';
-import { book, libroByLanguage, samplePdfUrl, sourceTalkHref, waitlistUrl, youtubeChannelUrl } from './libroContent';
+import { book, ebookPriceLabel, libroByLanguage, purchaseHref, samplePdfUrl, sourceTalkHref, youtubeChannelUrl } from './libroContent';
 import { counterpartPath, localePath } from './site';
 import { siteChromeByLanguage, type Language } from './siteContent';
 import { SiteFooter, SiteHeader } from './siteChrome';
@@ -26,17 +26,18 @@ const coverSizes = '(min-width: 900px) 340px, 200px';
 function LibroPage({ language }: { language: Language }) {
   const page = libroByLanguage[language];
   const siteContent = siteChromeByLanguage[language];
-  const { contents, sample, waitlist, author } = page;
-  // Keep the server render stable, then carry the campaign tag to the external form.
+  const { contents, sample, purchase, author } = page;
+  const prices = ebookPriceLabel[language];
+  // Keep the server render stable, then carry the campaign tag to the purchase on vtsecurity.com.ar.
   const [referral, setReferral] = useState<string | null>(null);
   useEffect(() => {
     const ref = new URLSearchParams(window.location.search).get('ref');
     if (ref && /^[a-zA-Z0-9_-]{1,80}$/.test(ref)) setReferral(ref);
   }, []);
-  const formUrl = `${referral ? `https://vtsecurity.com.ar/libro?ref=${encodeURIComponent(referral)}` : waitlistUrl}#book-wait-h`;
+  const buyUrl = purchaseHref(referral);
   const languagePath = counterpartPath(localePath(language, '/libro'));
   const languageHref = referral ? `${languagePath}?ref=${encodeURIComponent(referral)}` : languagePath;
-  const recordClick = (event: 'pdf' | 'lista') => {
+  const recordClick = (event: 'pdf') => {
     countBookClick(event, referral ?? 'web-libro');
   };
 
@@ -49,6 +50,7 @@ function LibroPage({ language }: { language: Language }) {
         navItems={page.navItems}
         brandHref={localePath(language, '/')}
         meta={siteContent.footer}
+        showBookBar={false}
       />
 
       <main className="book-page">
@@ -62,13 +64,14 @@ function LibroPage({ language }: { language: Language }) {
               {page.lead.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
             <div className="book-hero-actions">
-              <a className="btn btn-primary" href={samplePdfUrl} target="_blank" rel="noopener noreferrer" onClick={() => recordClick('pdf')}>
+              <a className="btn btn-primary" href="#comprar">
+                <ShoppingBag aria-hidden="true" />
+                {page.buyCta}
+                <span className="book-hero-price">{prices.ars}</span>
+              </a>
+              <a className="btn btn-secondary" href={samplePdfUrl} target="_blank" rel="noopener noreferrer" onClick={() => recordClick('pdf')}>
                 <BookOpenText aria-hidden="true" />
                 {sample.cta}
-              </a>
-              <a className="btn btn-secondary" href="#lista">
-                <Mail aria-hidden="true" />
-                {page.waitlistCta}
               </a>
               <a className="btn btn-secondary" href="#indice">
                 <BookOpenText aria-hidden="true" />
@@ -86,6 +89,37 @@ function LibroPage({ language }: { language: Language }) {
             </picture>
           </figure>
         </header>
+
+        <section className="book-section" id="comprar" aria-labelledby="comprar-title">
+          <div className="book-card book-buy">
+            <div className="book-buy-text">
+              <span className="eyebrow">{page.eyebrow}</span>
+              <h2 id="comprar-title">{purchase.title}</h2>
+              <p>{purchase.text}</p>
+            </div>
+            <div className="book-buy-action">
+              <div className="book-buy-options">
+                {purchase.options.map((option) => (
+                  <a key={option.provider} className="book-buy-option" href={buyUrl} target="_blank" rel="noopener noreferrer">
+                    <span className="book-buy-label">{option.label}</span>
+                    <strong className="book-buy-price">{prices[option.price]}</strong>
+                    <span className="book-buy-provider">
+                      {option.provider}
+                      <ArrowUpRight aria-hidden="true" />
+                    </span>
+                  </a>
+                ))}
+              </div>
+              {/* The payment links themselves live in Pluma's Vercel env, not in this public repo. */}
+              <a className="btn btn-primary" href={buyUrl} target="_blank" rel="noopener noreferrer">
+                <ShoppingBag aria-hidden="true" />
+                {purchase.cta}
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+              <p className="book-buy-note">{purchase.note}</p>
+            </div>
+          </div>
+        </section>
 
         <section className="book-section" id="muestra" aria-labelledby="muestra-title">
           <div className="book-card book-sample">
@@ -167,24 +201,6 @@ function LibroPage({ language }: { language: Language }) {
               </div>
             ))}
           </dl>
-        </section>
-
-        <section className="book-section" id="lista" aria-labelledby="lista-title">
-          <div className="book-card book-waitlist">
-            <div className="book-waitlist-text">
-              <h2 id="lista-title">{waitlist.title}</h2>
-              <p>{waitlist.text}</p>
-            </div>
-            <div className="book-waitlist-action">
-              {/* The form itself is on vtsecurity.com.ar, with its anti-bot check and per-ref counts. */}
-              <a className="btn btn-primary" href={formUrl} target="_blank" rel="noopener noreferrer" onClick={() => recordClick('lista')}>
-                <Mail aria-hidden="true" />
-                {waitlist.cta}
-                <ArrowUpRight aria-hidden="true" />
-              </a>
-              <p className="book-waitlist-note">{waitlist.privacy}</p>
-            </div>
-          </div>
         </section>
 
         <section className="book-section" id="autor" aria-labelledby="autor-title">
