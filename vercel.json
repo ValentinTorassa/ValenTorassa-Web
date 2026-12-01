@@ -5,6 +5,30 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/libro",
+      "has": [{ "type": "header", "key": "cf-ipcountry", "value": "AR" }],
+      "destination": "/geo/ar/libro"
+    },
+    {
+      "source": "/libro",
+      "missing": [{ "type": "header", "key": "cf-ipcountry" }],
+      "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "AR" }],
+      "destination": "/geo/ar/libro"
+    },
+    { "source": "/libro", "destination": "/geo/intl/libro" },
+    {
+      "source": "/en/libro",
+      "has": [{ "type": "header", "key": "cf-ipcountry", "value": "AR" }],
+      "destination": "/geo/ar/en/libro"
+    },
+    {
+      "source": "/en/libro",
+      "missing": [{ "type": "header", "key": "cf-ipcountry" }],
+      "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "AR" }],
+      "destination": "/geo/ar/en/libro"
+    },
+    { "source": "/en/libro", "destination": "/geo/intl/en/libro" },
+    {
       "source": "/charlas/:id/slides",
       "destination": "https://valentorassa-media.vercel.app/charlas/:id/slides"
     },

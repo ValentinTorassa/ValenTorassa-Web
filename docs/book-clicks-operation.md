@@ -5,7 +5,7 @@ Estado al 29/10/2026: **medición activada y comprobada en producción**. La mig
 ## Publicado y verificado
 
 - Web: commit `6b6a0e8c87b9402755b62a288147577c0b506502`.
-- [Página del libro](https://valentorassa.com/libro), con muestra de 15 páginas sin registro y, desde el 30/11/2026, la compra del e-book en lugar de la lista de espera (ya no hay clics `lista` desde este sitio; el script de verificación prueba solo `pdf`). Conserva `?ref=` al ir a Pluma (`vtsecurity.com.ar/libro#comprar`) y al cambiar de idioma.
+- [Página del libro](https://valentorassa.com/libro), con muestra de 15 páginas sin registro y, desde el 30/11/2026, la compra del e-book fuera de Argentina. Desde Argentina, mientras el e-book no está a la venta allá, muestra el enlace a la lista de espera, con clics `lista` ([libro por país](book-by-country.md)). El script de verificación prueba solo `pdf`. Conserva `?ref=` al ir a Pluma (`vtsecurity.com.ar/libro#comprar`) y al cambiar de idioma.
 - [PDF aprobado](https://valentorassa.com/libro/muestra-capitulo-1.pdf): SHA256 `6a862f3eff8d93bb257134e1c2316b40f314a0553bb13e4060158f98fbc53de3`.
 - [Captura real de página 2](https://valentorassa.com/libro/muestra/page-02.png): SHA256 `5906d74e1b702c1eedd301149de96d2d5f7b4f8b76ef326087b314e5371d04c9`.
 - Backend: [Pluma PR #51](https://github.com/ValentinTorassa/pluma/pull/51), integrado en `3c45e7586115191f0394b2ffdc8509760509ae4d` y desplegado en VT y Yanina.
