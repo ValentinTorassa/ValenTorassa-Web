@@ -96,6 +96,8 @@
     }
   ],
   "redirects": [
+    { "source": "/libro/", "destination": "/libro", "permanent": true },
+    { "source": "/en/libro/", "destination": "/en/libro", "permanent": true },
     {
       "source": "/:path(.*)",
       "has": [{ "type": "host", "value": "www\\.valentorassa\\.com" }],

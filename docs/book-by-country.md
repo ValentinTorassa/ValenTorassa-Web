@@ -56,7 +56,9 @@ then ask for the purchase again, as long as it names no price.
 
 - It goes by IP address: with a VPN, a visitor gets the page for the VPN's
   country. Pluma's purchase goes by IP too.
-- `/libro.html` no longer exists (it used to redirect to `/libro`).
+- `/libro/` used to be served from `libro.html` as well. Now that there is no
+  such file, `vercel.json` redirects it (and `/en/libro/`) to the path without
+  the slash. `/libro.html` still redirects to `/libro`.
 
 ## Checks after a change
 
@@ -65,5 +67,5 @@ then ask for the purchase again, as long as it names no price.
 curl -s https://valentorassa.com/libro | grep -o 'data-market="[a-z]*"'
 curl -s https://valentorassa.com/en/libro | grep -o 'data-market="[a-z]*"'
 curl -sI https://valentorassa.com/libro | head -1          # 200
-curl -sI https://valentorassa.com/libro/ | grep -i -E '^HTTP|^location'
+curl -sI https://valentorassa.com/libro/ | grep -i -E '^HTTP|^location'   # 308 to /libro
 ```
