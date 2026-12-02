@@ -10,7 +10,7 @@ const outputDirectory='test-results/book-click-live';
 mkdirSync(outputDirectory,{recursive:true});
 if (existsSync(join(outputDirectory,'receipt.json'))) throw Error('An earlier receipt exists. Review and preserve it before any further production click.');
 const events=(process.argv.find(arg=>arg.startsWith('--events='))?.slice('--events='.length) ?? 'pdf').split(',');
-if (!events.length || new Set(events).size!==events.length || events.some(event=>!['pdf'].includes(event))) throw Error('Events must be pdf: since 2026-11-30 /libro sells the e-book and has no waitlist link.');
+if (!events.length || new Set(events).size!==events.length || events.some(event=>!['pdf'].includes(event))) throw Error('Events must be pdf: the waitlist link is only on the Argentine /libro (docs/book-by-country.md).');
 async function withTimeout(promise, milliseconds) {
  let timer;
  try { return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Response body timed out; inspect the database before retrying')),milliseconds);})]); }
@@ -29,9 +29,11 @@ const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROM
 try {
  const page=await browser.newPage({viewport:{width:390,height:844}});
  await page.goto(receipt.url,{waitUntil:'networkidle'});
- receipt.purchaseHref=await page.locator('#comprar a.btn').getAttribute('href');
+ // /libro depends on the country it is opened from: the purchase outside Argentina, the waitlist from Argentina.
+ receipt.market=await page.evaluate(()=>document.documentElement.dataset.market);
+ receipt.purchaseHref=await page.locator(receipt.market==='ar'?'#lista a.btn':'#comprar a.btn').getAttribute('href');
  receipt.horizontalOverflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
- if(receipt.purchaseHref!=='https://vtsecurity.com.ar/libro?ref=muestra-pdf#comprar')throw Error('Attribution lost');
+ if(receipt.purchaseHref!==`https://vtsecurity.com.ar/libro?ref=muestra-pdf#${receipt.market==='ar'?'book-wait-h':'comprar'}`)throw Error('Attribution lost');
  if(await page.locator('form').count()!==0)throw Error('Unexpected form');
  for(const [event,selector] of [['pdf','.book-hero-actions a[href$=".pdf"]']].filter(([event])=>events.includes(event))){
   const pending={event,ref:'muestra-pdf',sentAt:new Date().toISOString()};receipt.events.push(pending);save();

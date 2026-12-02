@@ -16,7 +16,8 @@ import { expect, test, type Page } from '@playwright/test';
  * - charlas.html (src/charlas.tsx) is /charlas; the build also writes
  *   dist/charlas/<id>.html (and dist/en/charlas/<id>.html) for every talk and paper.
  * - speaker-kit.html (src/speakerKit.tsx) is /speaker-kit, the page for event organizers.
- * - libro.html (src/libro.tsx) is /libro: the upcoming book and its waitlist form.
+ * - libro.html (src/libro.tsx) is /libro: the book, rendered per market under
+ *   dist/geo/<market>/ and served by country (docs/book-by-country.md).
  * - links.html (src/links.tsx) is /links: the page every social bio points to.
  *   Production serves it at https://links.vtsecurity.com.ar/ and leaves it out
  *   of this site's sitemap (docs/links-domain.md).
@@ -185,7 +186,9 @@ test.describe('route coverage', () => {
     for (const loc of locs) {
       expect(loc, `sitemap entry ${loc}`).toMatch(/^(\/en)?(\/|\/(charlas|eventos|libro|speaker-kit)|\/charlas\/[a-z0-9-]+)$/);
       const file = loc.endsWith('/') ? `${loc}index.html` : `${loc}.html`;
-      expect(existsSync(path.join(repoRoot, 'dist', file.slice(1))), `built page ${loc}`).toBe(true);
+      // /libro is built once per market, under geo/<market>/ (docs/book-by-country.md).
+      const built = (name: string) => existsSync(path.join(repoRoot, 'dist', name.slice(1)));
+      expect(built(file) || (built(`/geo/intl${file}`) && built(`/geo/ar${file}`)), `built page ${loc}`).toBe(true);
     }
   });
 });

@@ -79,12 +79,12 @@ type SiteHeaderProps = {
   showBookBar?: boolean;
 };
 
-/** Strip above the header: the book is out, with the e-book price, linking to /libro#comprar. */
+/** Strip above the header: the book and its free chapter, linking to /libro (no price: see bookBarByLanguage). */
 export function BookBar({ language }: { language: Language }) {
   const bar = bookBarByLanguage[language];
   return (
     <aside className="book-bar" aria-label={bar.label}>
-      <a href={`${localePath(language, '/libro')}#comprar`}>
+      <a href={localePath(language, '/libro')}>
         <span className="book-bar-tag">{bar.tag}</span>
         <span className="book-bar-lead">{bar.lead}</span>
         <span className="book-bar-title" lang="es">{book.title}</span>

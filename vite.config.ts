@@ -1,7 +1,8 @@
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { access, mkdir, readFile, writeFile } from 'node:fs/promises'
+import type { IncomingHttpHeaders } from 'node:http'
+import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { build, defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -82,6 +83,36 @@ function vercelHeaderRules() {
   return (config.headers ?? []).map((rule) => ({ test: sourceToRegExp(rule.source), headers: rule.headers }))
 }
 
+type Condition = { type: string; key?: string; value?: string }
+
+/**
+ * vercel.json `rewrites` to a path of this site (the others go to other
+ * projects), compiled for the preview server, with their `has` and `missing`
+ * header conditions: /libro goes to geo/<market>/ by the visitor's country.
+ */
+function vercelRewriteRules() {
+  const config = JSON.parse(readFileSync(path.join(root, 'vercel.json'), 'utf8')) as {
+    rewrites?: Array<{ source: string; destination: string; has?: Condition[]; missing?: Condition[] }>
+  }
+  const holds = (headers: IncomingHttpHeaders, condition: Condition) => {
+    if (condition.type !== 'header' || !condition.key) {
+      throw new Error(`vercel.json: the preview server only checks header conditions, not ${JSON.stringify(condition)}`)
+    }
+    const value = headers[condition.key.toLowerCase()]
+    if (typeof value !== 'string') return false
+    return condition.value === undefined || new RegExp(`^(?:${condition.value})$`).test(value)
+  }
+  return (config.rewrites ?? [])
+    .filter((rule) => rule.destination.startsWith('/'))
+    .map((rule) => ({
+      test: sourceToRegExp(rule.source),
+      destination: rule.destination,
+      applies: (headers: IncomingHttpHeaders) =>
+        (rule.has ?? []).every((condition) => holds(headers, condition)) &&
+        !(rule.missing ?? []).some((condition) => holds(headers, condition)),
+    }))
+}
+
 /** What src/entry-server.tsx exports, as the build uses it. */
 type Route = { page: string; language: string; path: string; talkId?: string }
 type EntryServer = {
@@ -89,7 +120,8 @@ type EntryServer = {
   talkPages: Array<{ id: string }>
   socialImages: { talk(id: string): string }
   routes: Route[]
-  renderRoute(route: Route, today: string): { file: string; template: string; lang: string; head: string; html: string }
+  pageMarkets(route: Route): Array<string | undefined>
+  renderRoute(route: Route, today: string, market?: string): { file: string; template: string; lang: string; market?: string; head: string; html: string }
   renderNotFound(): string
   sitemapXml(today: string, committedOn: Record<string, string | undefined>): string
   llmsTxt(today: string): string
@@ -132,6 +164,19 @@ function staticPagesPlugin(): Plugin {
             res.setHeader(key, value)
           }
         }
+        next()
+      })
+      // Then the rewrites, like Vercel: only for a path with no file, the first rule that applies.
+      const rewriteRules = vercelRewriteRules()
+      const hasFile = (pathname: string) => {
+        const file = path.join(out, pathname)
+        return file.startsWith(out) && (isFile(file) || isFile(`${file}.html`) || isFile(path.join(file, 'index.html')))
+      }
+      server.middlewares.use((req, _res, next) => {
+        const url = new URL(req.url ?? '/', 'http://preview')
+        if (hasFile(url.pathname)) return next()
+        const rule = rewriteRules.find((rule) => rule.test.test(url.pathname) && rule.applies(req.headers))
+        if (rule) req.url = `${rule.destination}${url.search}`
         next()
       })
       server.middlewares.use((req, res, next) => {
@@ -186,7 +231,7 @@ function staticPagesPlugin(): Plugin {
       await writeFile(path.join(dist, 'talk-seo.json'), JSON.stringify(server.talkPages, null, 2))
 
       // Read every template before writing: index.html and charlas.html are also pages.
-      const pages = server.routes.map((route) => server.renderRoute(route, today))
+      const pages = server.routes.flatMap((route) => server.pageMarkets(route).map((market) => server.renderRoute(route, today, market)))
       const templates = new Map<string, string>()
       for (const { template } of pages) {
         if (!templates.has(template)) templates.set(template, await readFile(path.join(dist, template), 'utf8'))
@@ -198,12 +243,20 @@ function staticPagesPlugin(): Plugin {
           if (!pattern.test(html)) throw new Error(`${page.template}: no match for ${pattern}`)
           html = html.replace(pattern, () => value)
         }
-        replace(/<html lang="es"/, `<html lang="${page.lang}" data-rendered-on="${today}"`)
+        const market = page.market ? ` data-market="${page.market}"` : ''
+        replace(/<html lang="es"/, `<html lang="${page.lang}" data-rendered-on="${today}"${market}`)
         replace(/<!-- The build replaces this title[^>]*-->\s*<title>[^<]*<\/title>/, page.head)
         replace(/<div id="root"><\/div>/, `<div id="root">${page.html}</div>`)
         const file = path.join(dist, page.file)
         await mkdir(path.dirname(file), { recursive: true })
         await writeFile(file, html)
+      }
+
+      // A template no page was written to (libro.html: /libro is rendered per market, under geo/) would be
+      // served at its path as a page with nothing in it, and Vercel serves a file before any rewrite: remove it.
+      const written = new Set(pages.map((page) => page.file))
+      for (const template of templates.keys()) {
+        if (!written.has(template)) await rm(path.join(dist, template))
       }
 
       const notFound = await readFile(path.join(dist, '404.html'), 'utf8')
