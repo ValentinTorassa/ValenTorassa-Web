@@ -14,15 +14,41 @@ import { siteNav, type Language, type NavItem } from './siteContent';
  */
 
 /**
- * The e-book is sold on vtsecurity.com.ar/libro (#comprar): Mercado Pago in
- * pesos from Argentina, PayPal in dollars from the rest of Latin America. The
- * payment links live only in that project's Vercel environment, never in this
- * public repo, so every buy button here points to that section. An incoming
- * campaign ref travels along, like it used to for the waitlist.
+ * Where the visitor is, as far as the e-book goes: `ar` is Argentina and
+ * `intl` everyone else. The build renders /libro once per market and Vercel
+ * serves the one for the visitor's country (vercel.json rewrites, see
+ * docs/book-by-country.md). Every other page is the same for everyone.
+ */
+export type Market = 'ar' | 'intl';
+export const markets: Market[] = ['intl', 'ar'];
+
+/**
+ * Where the e-book is on sale. Argentina is not, for now: Pluma does not offer
+ * it there either (BOOK_EBOOK_PRICE and BOOK_EBOOK_PAYMENT_URL are out of its
+ * Production env). Where it is not on sale, /libro shows the book as in
+ * progress, with the waitlist on vtsecurity.com.ar, and no price. Switch a
+ * market on together with Pluma's env, and update the test that checks no
+ * page names Mercado Pago (tests/e2e/libro.spec.ts).
+ */
+export const ebookOnSale: Record<Market, boolean> = { ar: false, intl: true };
+export type SaleState = 'onSale' | 'waitlist';
+export const saleState = (market: Market): SaleState => (ebookOnSale[market] ? 'onSale' : 'waitlist');
+
+/**
+ * The e-book is sold on vtsecurity.com.ar/libro (#comprar): PayPal in dollars
+ * from outside Argentina (and Mercado Pago in pesos from Argentina, once it is
+ * on sale there). The payment links live only in that project's Vercel
+ * environment, never in this public repo, so every buy button here points to
+ * that section. The waitlist form is on the same page (#book-wait-h); Pluma
+ * shows it where the e-book is not on sale. An incoming campaign ref travels
+ * along to either.
  */
 export const purchaseUrl = 'https://vtsecurity.com.ar/libro?ref=web-libro#comprar';
 export const purchaseHref = (ref: string | null) =>
   ref ? `https://vtsecurity.com.ar/libro?ref=${encodeURIComponent(ref)}#comprar` : purchaseUrl;
+export const waitlistUrl = 'https://vtsecurity.com.ar/libro?ref=web-libro#book-wait-h';
+export const waitlistHref = (ref: string | null) =>
+  ref ? `https://vtsecurity.com.ar/libro?ref=${encodeURIComponent(ref)}#book-wait-h` : waitlistUrl;
 
 /**
  * Prices shown here. They must match BOOK_EBOOK_PRICE and BOOK_EBOOK_PRICE_USD
@@ -51,11 +77,15 @@ export const book = {
 };
 
 /**
- * Where the book stands, in the words every page uses: the eyebrow here and
- * the book line in the links page's terminal. Change it here, and only when
- * the owner announces the next step (see the copy rules above).
+ * Where the book stands, in the /libro eyebrow: out where the e-book is on
+ * sale, in progress where it is not yet (the words Pluma uses too). Change it
+ * here, and only when the owner announces the next step (see the copy rules
+ * above).
  */
-export const bookStatus: Record<Language, string> = { es: 'ya salió', en: 'out now' };
+export const bookStatus: Record<Language, Record<SaleState, string>> = {
+  es: { onSale: 'ya salió', waitlist: 'en preparación' },
+  en: { onSale: 'out now', waitlist: 'in progress' },
+};
 
 export const youtubeChannelUrl = 'https://www.youtube.com/@vtcibersecurity';
 export const sourceTalkHref = '/charlas/debconf26';
@@ -67,12 +97,13 @@ type LibroContent = {
   documentTitle: string;
   seo: { description: string; locale: 'es_AR' | 'en_US' };
   navItems: NavItem[];
-  eyebrow: string;
+  eyebrow: Record<SaleState, string>;
   /** Shown under the subtitle on the English page only. */
   languageNote?: string;
   lead: string[];
   coverAlt: string;
   buyCta: string;
+  waitlistCta: string;
   contentsCta: string;
   sample: {
     eyebrow: string;
@@ -80,7 +111,8 @@ type LibroContent = {
     text: string;
     cta: string;
     meta: string;
-    optional: string;
+    /** Under the sample: reading it needs no purchase, or no signup to the waitlist. */
+    optional: Record<SaleState, string>;
     previewAlt: string;
   };
   features: { title: string; items: string[] };
@@ -94,13 +126,22 @@ type LibroContent = {
   };
   audience: { title: string; text: string };
   details: { title: string; items: { label: string; value: string }[] };
+  /** Where the e-book is on sale: one way to pay per market. */
   purchase: {
     title: string;
     text: string;
-    options: { label: string; price: 'ars' | 'usd'; provider: string }[];
+    options: Record<Market, { label: string; price: 'ars' | 'usd'; provider: string }>;
     /** Label of the button that opens the purchase on vtsecurity.com.ar. */
     cta: string;
     note: string;
+  };
+  /** Where it is not on sale yet. */
+  waitlist: {
+    title: string;
+    text: string;
+    /** Label of the button that opens the form on vtsecurity.com.ar. */
+    cta: string;
+    privacy: string;
   };
   author: { title: string; text: string; talkLink: string; channelLink: string };
 };
@@ -114,13 +155,14 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       locale: 'es_AR',
     },
     navItems: siteNav('libro', 'es'),
-    eyebrow: `Libro · ${bookStatus.es}`,
+    eyebrow: { onSale: `Libro · ${bookStatus.es.onSale}`, waitlist: `Libro · ${bookStatus.es.waitlist}` },
     lead: [
       'El tablero está en verde. El servicio responde. El host figura como sano. Y aun así, el sistema no funciona. Pasa cuando una abstracción filtra. Algo que no se ve desde la capa en la que trabajás está fallando más abajo.',
       'Este libro recorre esas capas desde Linux, con comandos probados en Debian, diagramas y ejercicios cuyo resultado podés mostrar. No hace falta memorizar el kernel. Hace falta un mapa de lo que esconde cada abstracción.',
     ],
     coverAlt: `Tapa de ${book.title}: un iceberg con capas, cada una con un objeto`,
     buyCta: 'Comprar el e-book',
+    waitlistCta: 'Anotarme en la lista de espera',
     contentsCta: 'Ver el índice',
     sample: {
       eyebrow: 'Capítulo de muestra',
@@ -128,7 +170,10 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       text: '«Toda abstracción filtra»: un tablero en verde, un proceso que muere y una prueba para entender qué se estaba mirando mal. Con el texto, los dibujos y los ejemplos tal como están en el libro.',
       cta: 'Leer el capítulo gratis',
       meta: 'PDF · 15 páginas · sin registro',
-      optional: 'La muestra es libre: no hace falta registrarte ni comprar nada.',
+      optional: {
+        onSale: 'La muestra es libre: no hace falta registrarte ni comprar nada.',
+        waitlist: 'La lista del libro es opcional. Podés leer la muestra sin anotarte.',
+      },
       previewAlt: 'Página de apertura del capítulo 1, Toda abstracción filtra. Abrir la muestra completa en PDF.',
     },
     features: {
@@ -192,12 +237,18 @@ export const libroByLanguage: Record<Language, LibroContent> = {
     purchase: {
       title: 'Comprá el e-book',
       text: 'EPUB sin DRM, para leer en el celular, la compu o cualquier lector de libros electrónicos. El pago se hace en VT Security, mi blog, y después te mando el EPUB por mail en menos de 24 horas.',
-      options: [
-        { label: 'Desde Argentina', price: 'ars', provider: 'Mercado Pago' },
-        { label: 'Resto de Latinoamérica', price: 'usd', provider: 'PayPal' },
-      ],
+      options: {
+        ar: { label: 'Desde Argentina', price: 'ars', provider: 'Mercado Pago' },
+        intl: { label: 'Resto de Latinoamérica', price: 'usd', provider: 'PayPal' },
+      },
       cta: 'Comprar en VT Security',
-      note: 'Los dos medios de pago están en la misma página. Si el mail no te llega, escribime.',
+      note: 'Si el mail no te llega, escribime.',
+    },
+    waitlist: {
+      title: 'Anotate en la lista de espera',
+      text: 'Te aviso una sola vez cuando haya fecha, precio y dónde conseguirlo. Para anotarte, dejá tu mail en VT Security, mi blog. Vas a recibir un mail para confirmar.',
+      cta: 'Anotarme en VT Security',
+      privacy: 'La lista es mía, en un servidor propio. Te podés dar de baja con un clic desde cualquier mail.',
     },
     author: {
       title: 'Sobre el autor',
@@ -214,7 +265,7 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       locale: 'en_US',
     },
     navItems: siteNav('libro', 'en'),
-    eyebrow: `Book · ${bookStatus.en}`,
+    eyebrow: { onSale: `Book · ${bookStatus.en.onSale}`, waitlist: `Book · ${bookStatus.en.waitlist}` },
     languageNote: 'The book is in Spanish. In English, the title means “You can’t defend what you don’t understand.”',
     lead: [
       'The dashboard is green. The service responds. The host shows as healthy. And still, the system does not work. That happens when an abstraction leaks. Something you cannot see from the layer you work in is failing further down.',
@@ -222,6 +273,7 @@ export const libroByLanguage: Record<Language, LibroContent> = {
     ],
     coverAlt: `Cover of ${book.title}: an iceberg in layers, each one holding an object`,
     buyCta: 'Buy the e-book',
+    waitlistCta: 'Join the waitlist',
     contentsCta: 'See the contents',
     sample: {
       eyebrow: 'Sample chapter · in Spanish',
@@ -229,7 +281,10 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       text: '“Toda abstracción filtra”: a green dashboard, a process that dies, and a test to understand what was being overlooked. The text, illustrations and examples are exactly as they appear in the book.',
       cta: 'Read the free chapter',
       meta: 'PDF · 15 pages · no signup',
-      optional: 'The sample is free: no signup or purchase needed.',
+      optional: {
+        onSale: 'The sample is free: no signup or purchase needed.',
+        waitlist: 'The book waitlist is optional. You can read the sample without joining.',
+      },
       previewAlt: 'Opening page of chapter 1, Toda abstracción filtra. Open the complete sample PDF in Spanish.',
     },
     features: {
@@ -294,12 +349,18 @@ export const libroByLanguage: Record<Language, LibroContent> = {
     purchase: {
       title: 'Buy the e-book',
       text: 'The e-book is in Spanish: a DRM-free EPUB for your phone, computer or e-reader. You pay on VT Security, my blog, and I email you the EPUB within 24 hours.',
-      options: [
-        { label: 'From Argentina', price: 'ars', provider: 'Mercado Pago' },
-        { label: 'Rest of Latin America', price: 'usd', provider: 'PayPal' },
-      ],
+      options: {
+        ar: { label: 'From Argentina', price: 'ars', provider: 'Mercado Pago' },
+        intl: { label: 'Rest of Latin America', price: 'usd', provider: 'PayPal' },
+      },
       cta: 'Buy on VT Security',
-      note: 'Both payment options are on the same page, in Spanish. If the email does not arrive, write to me.',
+      note: 'The payment page is in Spanish. If the email does not arrive, write to me.',
+    },
+    waitlist: {
+      title: 'Join the waitlist',
+      text: 'I will write once, when there is a date, a price and a place to get it. To join, leave your email on VT Security, my blog (in Spanish). You will receive an email to confirm first.',
+      cta: 'Join on VT Security',
+      privacy: 'The list is mine, on my own server. You can unsubscribe with one click from any email.',
     },
     author: {
       title: 'About the author',
@@ -310,8 +371,13 @@ export const libroByLanguage: Record<Language, LibroContent> = {
   },
 };
 
-/** The strip above the header on every page but /libro (`BookBar` in siteChrome.tsx). */
+/**
+ * The strip above the header on every page but /libro (`BookBar` in
+ * siteChrome.tsx). Those pages are the same for every country, so the strip
+ * names no price and asks for no purchase: it leads to /libro, which shows
+ * what applies where the visitor is.
+ */
 export const bookBarByLanguage: Record<Language, { label: string; tag: string; lead: string; cta: string }> = {
-  es: { label: 'Anuncio del libro', tag: 'Nuevo', lead: 'Salió mi libro', cta: `Comprá el e-book · ${ebookPriceLabel.es.ars}` },
-  en: { label: 'Book announcement', tag: 'New', lead: 'My book is out', cta: `Get the e-book · ${ebookPriceLabel.en.usd}` },
+  es: { label: 'Anuncio del libro', tag: 'Nuevo', lead: 'Mi libro', cta: 'Leé el capítulo 1 gratis' },
+  en: { label: 'Book announcement', tag: 'New', lead: 'My book', cta: 'Read chapter 1 for free' },
 };

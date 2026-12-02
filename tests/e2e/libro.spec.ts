@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 
@@ -6,9 +6,17 @@ import { expect, test } from '@playwright/test';
  * /libro is the page for the book (src/LibroPage.tsx). Its purchase section
  * links to vtsecurity.com.ar/libro#comprar, where the payment links live (in
  * Pluma's Vercel env, never in this repo); nothing here takes a payment.
+ * It comes in one version per market (docs/book-by-country.md): a request with
+ * no country gets the one for outside Argentina, which sells the e-book; one
+ * from Argentina (CF-IPCountry: AR) gets the waitlist, while the e-book is not
+ * on sale there.
  */
 const PURCHASE = 'https://vtsecurity.com.ar/libro?ref=web-libro#comprar';
 const purchaseFor = (ref: string) => `https://vtsecurity.com.ar/libro?ref=${ref}#comprar`;
+const WAITLIST = 'https://vtsecurity.com.ar/libro?ref=web-libro#book-wait-h';
+const waitlistFor = (ref: string) => `https://vtsecurity.com.ar/libro?ref=${ref}#book-wait-h`;
+const FROM_ARGENTINA = { 'cf-ipcountry': 'AR' };
+const builtPages = ['dist/geo/intl/libro.html', 'dist/geo/intl/en/libro.html', 'dist/geo/ar/libro.html', 'dist/geo/ar/en/libro.html'];
 const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'viewport independent; run once');
 
 test.describe('/libro', () => {
@@ -33,11 +41,14 @@ test.describe('/libro', () => {
     await expect(page.locator('#autor a[href="https://www.youtube.com/@vtcibersecurity"]')).toBeVisible();
 
     // Buying comes first; reading the sample needs no signup or purchase.
+    // Outside Argentina: one way to pay, PayPal in dollars; no waitlist.
+    await expect(page.locator('html')).toHaveAttribute('data-market', 'intl');
     await expect(page.locator('.book-hero-actions a[href="#comprar"]')).toContainText('Comprar el e-book');
-    await expect(page.locator('.book-hero-actions a[href="#comprar"]')).toContainText('$ 8.500');
+    await expect(page.locator('.book-hero-actions a[href="#comprar"]')).toContainText('USD 5,61');
     await expect(page.locator('.book-hero-actions a[href="/libro/muestra-capitulo-1.pdf"]')).toHaveText('Leer el capítulo gratis');
-    await expect(page.locator('#comprar .book-buy-price')).toHaveText(['$ 8.500', 'USD 5,61']);
-    await expect(page.locator('#comprar .book-buy-provider')).toHaveText(['Mercado Pago', 'PayPal']);
+    await expect(page.locator('#comprar .book-buy-price')).toHaveText(['USD 5,61']);
+    await expect(page.locator('#comprar .book-buy-provider')).toHaveText(['PayPal']);
+    await expect(page.locator('#lista')).toHaveCount(0);
     await expect(page.locator('#muestra')).toContainText('PDF · 15 páginas · sin registro');
     await expect(page.locator('#muestra')).toContainText('no hace falta registrarte ni comprar nada.');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
@@ -143,24 +154,28 @@ test.describe('/libro', () => {
 
     // The payment links live in Pluma's Vercel env; the mailing list is never posted to from here.
     await expect(page.locator('form')).toHaveCount(0);
-    for (const file of ['dist/libro.html', 'dist/en/libro.html', 'dist/index.html']) {
+    for (const file of [...builtPages, 'dist/index.html']) {
       const html = readFileSync(path.join(process.cwd(), file), 'utf8');
       expect(html, file).not.toMatch(/news\.valentorassa\.com|subscription\/form/);
       expect(html, file).not.toMatch(/mpago\.l[ai]|mercadopago\.com|paypal\.(me|com)/);
+      // While the e-book is not on sale in Argentina (ebookOnSale.ar), no page names its price or Mercado Pago.
+      expect(html, file).not.toMatch(/Mercado Pago|\$\s?8\.500/);
     }
   });
 
-  test('a strip above the header on every page but /libro leads to the purchase', async ({ page }) => {
+  test('a strip above the header on every page but /libro leads to it, with no price', async ({ page }) => {
     desktopOnly();
+    // Those pages are the same in every country, so the strip asks for no purchase.
     for (const [url, href, cta] of [
-      ['/', '/libro#comprar', 'Comprá el e-book · $ 8.500'],
-      ['/eventos', '/libro#comprar', 'Comprá el e-book · $ 8.500'],
-      ['/en/', '/en/libro#comprar', 'Get the e-book · USD 5.61'],
+      ['/', '/libro', 'Leé el capítulo 1 gratis'],
+      ['/eventos', '/libro', 'Leé el capítulo 1 gratis'],
+      ['/en/', '/en/libro', 'Read chapter 1 for free'],
     ]) {
       await page.goto(url);
       const bar = page.locator('.book-bar a');
       await expect(bar, url).toHaveAttribute('href', href);
       await expect(bar.locator('.book-bar-cta'), url).toHaveText(cta);
+      await expect(bar, url).not.toContainText(/\$|USD|compr|buy|get the/i);
     }
     await page.goto('/libro');
     await expect(page.locator('.book-bar')).toHaveCount(0);
@@ -198,7 +213,7 @@ test.describe('/libro', () => {
     await expect(page.locator('h1')).toHaveAttribute('lang', 'es');
     await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_US');
     await expect(page.locator('#comprar').getByRole('link', { name: 'Buy on VT Security' })).toHaveAttribute('href', PURCHASE);
-    await expect(page.locator('#comprar .book-buy-price')).toHaveText(['$ 8.500', 'USD 5.61']);
+    await expect(page.locator('#comprar .book-buy-price')).toHaveText(['USD 5.61']);
 
     await page.locator('.language-toggle').click();
     await expect(page).toHaveURL(/\/libro$/);
@@ -232,13 +247,19 @@ test.describe('/libro', () => {
   test('has its own crawlable metadata, social image and sitemap entry', () => {
     desktopOnly();
     const root = process.cwd();
-    const html = readFileSync(path.join(root, 'dist/libro.html'), 'utf8');
+    // Vercel serves a file before any rewrite: a dist/libro.html would be /libro for every country.
+    expect(existsSync(path.join(root, 'dist/libro.html'))).toBe(false);
+    expect(existsSync(path.join(root, 'dist/en/libro.html'))).toBe(false);
     const url = 'https://valentorassa.com/libro';
-    expect(html).toContain('<title>No podés defender lo que no entendés · Valentín Torassa</title>');
-    expect(html).toContain(`<link rel="canonical" href="${url}"`);
-    expect(html).toContain(`<meta property="og:url" content="${url}"`);
-    expect(html).toContain('<meta property="og:image" content="https://valentorassa.com/og-libro.png"');
-    expect(html).toContain('<meta name="robots" content="index, follow"');
+    for (const file of ['dist/geo/intl/libro.html', 'dist/geo/ar/libro.html']) {
+      const html = readFileSync(path.join(root, file), 'utf8');
+      expect(html, file).toContain('<title>No podés defender lo que no entendés · Valentín Torassa</title>');
+      expect(html, file).toContain(`<link rel="canonical" href="${url}"`);
+      expect(html, file).toContain(`<meta property="og:url" content="${url}"`);
+      expect(html, file).toContain('<meta property="og:image" content="https://valentorassa.com/og-libro.png"');
+      expect(html, file).toContain('<meta name="robots" content="index, follow"');
+    }
+    expect(readFileSync(path.join(root, 'dist/robots.txt'), 'utf8')).toContain('Disallow: /geo/');
     const image = readFileSync(path.join(root, 'dist/og-libro.png'));
     expect(image.readUInt32BE(16)).toBe(1200);
     expect(image.readUInt32BE(20)).toBe(630);
@@ -252,5 +273,102 @@ test.describe('/libro', () => {
     await expect(page.locator('.nav-links a[href="/libro"]')).toHaveText('Libro');
     await page.goto('/libro?lang=es');
     await expect(page.locator('.nav-links a[aria-current="page"]')).toHaveAttribute('href', '/libro');
+  });
+});
+
+test.describe('/libro by country', () => {
+  test('Argentina gets the waitlist; any other country, or none, the purchase', async ({ request }) => {
+    desktopOnly();
+    const market = async (url: string, headers: Record<string, string>) =>
+      (await (await request.get(url, { headers })).text()).match(/<html[^>]* data-market="([a-z]+)"/)?.[1];
+    // Through Cloudflare (valentorassa.com), its CF-IPCountry decides.
+    expect(await market('/libro', {})).toBe('intl');
+    expect(await market('/libro', { 'cf-ipcountry': 'AR' })).toBe('ar');
+    expect(await market('/en/libro', { 'cf-ipcountry': 'AR' })).toBe('ar');
+    for (const country of ['CL', 'MX', 'ES', 'UY', 'US', 'XX', 'T1']) {
+      expect(await market('/libro', { 'cf-ipcountry': country }), country).toBe('intl');
+    }
+    // Straight to Vercel, with no Cloudflare header, Vercel's own country decides; behind Cloudflare it would be Cloudflare's.
+    expect(await market('/libro', { 'x-vercel-ip-country': 'AR' })).toBe('ar');
+    expect(await market('/libro', { 'cf-ipcountry': 'UY', 'x-vercel-ip-country': 'AR' })).toBe('intl');
+    expect(await market('/libro?ref=links-ig', { 'cf-ipcountry': 'AR' })).toBe('ar');
+  });
+
+  test('each version hydrates without a mismatch', async ({ browser }) => {
+    desktopOnly();
+    for (const headers of [{}, FROM_ARGENTINA]) {
+      const context = await browser.newContext({ extraHTTPHeaders: headers });
+      const page = await context.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('console', (message) => {
+        if (message.type() === 'error') errors.push(message.text());
+      });
+      for (const url of ['/libro', '/en/libro']) {
+        await page.goto(url);
+        await page.waitForLoadState('networkidle');
+      }
+      expect(errors.filter((error) => /hydrat|Minified React error|did not match/i.test(error)), JSON.stringify(headers)).toEqual([]);
+      await context.close();
+    }
+  });
+});
+
+test.describe('/libro from Argentina', () => {
+  test.use({ extraHTTPHeaders: FROM_ARGENTINA });
+
+  test('shows the book in progress and the waitlist, with no price or purchase, and fits the viewport', async ({ page }) => {
+    await page.goto('/libro');
+    await expect(page.locator('html')).toHaveAttribute('data-market', 'ar');
+    await expect(page.locator('.book-hero .eyebrow')).toHaveText('Libro · en preparación');
+    await expect(page.locator('.book-hero-actions a')).toHaveText(['Leer el capítulo gratis', 'Anotarme en la lista de espera', 'Ver el índice']);
+    await expect(page.locator('#comprar')).toHaveCount(0);
+    await expect(page.locator('.book-hero-price')).toHaveCount(0);
+    await expect(page.locator('#lista h2')).toHaveText('Anotate en la lista de espera');
+    await expect(page.locator('#lista a.btn')).toHaveAttribute('href', WAITLIST);
+    await expect(page.locator('#muestra')).toContainText('Podés leer la muestra sin anotarte.');
+    await expect(page.locator('#indice .book-toc-part li')).toHaveCount(12);
+    expect(await page.locator('body').innerText()).not.toMatch(/compr|\$|USD|Mercado Pago|PayPal/i);
+    await expect(page.locator('form')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  });
+
+  test('in English too', async ({ page }) => {
+    desktopOnly();
+    await page.goto('/en/libro');
+    await expect(page.locator('html')).toHaveAttribute('data-market', 'ar');
+    await expect(page.locator('.book-hero .eyebrow')).toHaveText('Book · in progress');
+    await expect(page.locator('#comprar')).toHaveCount(0);
+    await expect(page.locator('#lista h2')).toHaveText('Join the waitlist');
+    await expect(page.locator('#lista a.btn')).toHaveAttribute('href', WAITLIST);
+    expect(await page.locator('body').innerText()).not.toMatch(/\bbuy\b|\$|USD|Mercado Pago|PayPal/i);
+  });
+
+  test('carries a campaign ref to the waitlist and counts the click as lista', async ({ page }) => {
+    desktopOnly();
+    const events: unknown[] = [];
+    await page.route('https://vtsecurity.com.ar/api/book-click', async (route) => {
+      events.push(route.request().postDataJSON());
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"counted":true}' });
+    });
+    await page.goto('/libro?ref=muestra-linkedin');
+    await expect(page.locator('#lista a.btn')).toHaveAttribute('href', waitlistFor('muestra-linkedin'));
+    await page.locator('.language-toggle').click();
+    await expect(page).toHaveURL(/\/en\/libro\?ref=muestra-linkedin$/);
+    await expect(page.locator('#lista a.btn')).toHaveAttribute('href', waitlistFor('muestra-linkedin'));
+    await page.evaluate(() => {
+      const link = document.querySelector<HTMLAnchorElement>('#lista a.btn')!;
+      link.addEventListener('click', (event) => event.preventDefault());
+      link.click();
+    });
+    await expect.poll(() => events.length).toBe(1);
+    expect(events).toEqual([{ event: 'lista', ref: 'muestra-linkedin' }]);
+  });
+
+  test('the strip on the other pages is the same as everywhere', async ({ page }) => {
+    desktopOnly();
+    await page.goto('/');
+    await expect(page.locator('.book-bar a')).toHaveAttribute('href', '/libro');
+    await expect(page.locator('.book-bar')).not.toContainText(/\$|USD|compr/i);
   });
 });

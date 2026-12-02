@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+# /libro per country (docs/book-by-country.md): crawl it at /libro, not at its files.
+Disallow: /geo/
 
 Sitemap: https://valentorassa.com/sitemap.xml
