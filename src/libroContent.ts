@@ -99,7 +99,7 @@ type LibroContent = {
   lead: string[];
   coverAlt: string;
   buyCta: string;
-  printPresale: { eyebrow: string; title: string; price: string; delivery: string; cta: string };
+  printPresale: { eyebrow: string; title: string; price: string; area: string; delivery: string; cta: string };
   waitlistCta: string;
   contentsCta: string;
   sample: {
@@ -160,10 +160,11 @@ export const libroByLanguage: Record<Language, LibroContent> = {
     coverAlt: `Tapa de ${book.title}: un iceberg con capas, cada una con un objeto`,
     buyCta: 'Comprar el e-book',
     printPresale: {
-      eyebrow: 'Libro · preventa en Rosario',
+      eyebrow: 'Libro · preventa',
       title: 'Preventa del impreso',
       price: `$\u00a0${printPresalePriceArs.toLocaleString('es-AR')}`,
-      delivery: 'Solo Rosario. Desde el 16 de diciembre podés retirar el libro en la presentación en la Tecnoteca, acordar un punto de entrega o pedir envío a domicilio dentro de la ciudad.',
+      area: 'Solo en Rosario',
+      delivery: 'Desde el 16 de diciembre podés retirar el libro en la presentación en la Tecnoteca, acordar un punto de entrega o pedir envío a domicilio dentro de la ciudad.',
       cta: 'Ver disponibilidad en VT Security',
     },
     waitlistCta: 'Anotarme en la lista de espera',
@@ -278,10 +279,11 @@ export const libroByLanguage: Record<Language, LibroContent> = {
     coverAlt: `Cover of ${book.title}: an iceberg in layers, each one holding an object`,
     buyCta: 'Buy the e-book',
     printPresale: {
-      eyebrow: 'Book · Rosario pre-order',
+      eyebrow: 'Book · pre-order',
       title: 'Print pre-order',
       price: `ARS\u00a0${printPresalePriceArs.toLocaleString('en-US')}`,
-      delivery: 'Rosario only. From December 16, pick up your copy at the Tecnoteca launch, arrange a meeting point in Rosario, or have it delivered within the city.',
+      area: 'Rosario only',
+      delivery: 'From December 16, pick up your copy at the Tecnoteca launch, arrange a pickup point, or have it delivered within the city.',
       cta: 'Check availability on VT Security',
     },
     waitlistCta: 'Join the waitlist',

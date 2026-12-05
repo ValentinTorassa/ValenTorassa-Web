@@ -326,13 +326,15 @@ test.describe('/libro from Argentina', () => {
   test('offers the Rosario print pre-order and the e-book waitlist, and fits the viewport', async ({ page }) => {
     await page.goto('/libro');
     await expect(page.locator('html')).toHaveAttribute('data-market', 'ar');
-    await expect(page.locator('.book-hero .eyebrow')).toHaveText('Libro · preventa en Rosario');
+    await expect(page.locator('.book-hero .eyebrow')).toHaveText('Libro · preventa');
     const primary = page.locator('.book-hero-actions .btn-primary');
     await expect(primary).toHaveAttribute('href', '#preventa');
     await expect(primary).toContainText('Preventa del impreso');
+    await expect(primary).toHaveAccessibleName(/solo en rosario/i);
     await expect(primary).toContainText('$ 30.000');
     await expect(page.locator('.book-hero-actions a[href="#lista"]')).toHaveCount(0);
-    await expect(page.locator('#preventa')).toContainText('Rosario');
+    await expect(page.locator('#preventa-area')).toBeVisible();
+    await expect(page.locator('#preventa a.btn')).toHaveAccessibleDescription(/solo en rosario/i);
     await expect(page.locator('#preventa')).toContainText('$ 30.000');
     await expect(page.locator('#preventa a.btn')).toHaveAttribute('href', presaleFor());
     await expect(page.locator('#comprar')).toHaveCount(0);
@@ -349,12 +351,14 @@ test.describe('/libro from Argentina', () => {
     desktopOnly();
     await page.goto('/en/libro');
     await expect(page.locator('html')).toHaveAttribute('data-market', 'ar');
-    await expect(page.locator('.book-hero .eyebrow')).toHaveText('Book · Rosario pre-order');
+    await expect(page.locator('.book-hero .eyebrow')).toHaveText('Book · pre-order');
     const primary = page.locator('.book-hero-actions .btn-primary');
     await expect(primary).toHaveAttribute('href', '#preventa');
     await expect(primary).toContainText('Print pre-order');
+    await expect(primary).toHaveAccessibleName(/rosario only/i);
     await expect(primary).toContainText('ARS 30,000');
-    await expect(page.locator('#preventa')).toContainText('Rosario');
+    await expect(page.locator('#preventa-area')).toBeVisible();
+    await expect(page.locator('#preventa a.btn')).toHaveAccessibleDescription(/rosario only/i);
     await expect(page.locator('#preventa')).toContainText('ARS 30,000');
     await expect(page.locator('#preventa a.btn')).toHaveAttribute('href', presaleFor());
     await expect(page.locator('#comprar')).toHaveCount(0);

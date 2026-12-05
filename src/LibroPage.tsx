@@ -78,7 +78,10 @@ function LibroPage({ language, market }: { language: Language; market: Market })
               {printPresale && (
                 <a className="btn btn-primary" href="#preventa">
                   <ShoppingBag aria-hidden="true" />
-                  {printPresale.title}
+                  <span className="book-presale-label">
+                    {printPresale.title}
+                    <strong className="book-presale-area">{printPresale.area}</strong>
+                  </span>
                   <span className="book-hero-price">{printPresale.price}</span>
                 </a>
               )}
@@ -124,8 +127,11 @@ function LibroPage({ language, market }: { language: Language; market: Market })
                 <p>{printPresale.delivery}</p>
               </div>
               <div className="book-buy-action">
-                <strong className="book-buy-price">{printPresale.price}</strong>
-                <a className="btn btn-primary" href={plumaBookHref('preventa', referral)} target="_blank" rel="noopener noreferrer">
+                <div className="book-presale-terms">
+                  <strong className="book-buy-price">{printPresale.price}</strong>
+                  <strong className="book-presale-area" id="preventa-area">{printPresale.area}</strong>
+                </div>
+                <a className="btn btn-primary" href={plumaBookHref('preventa', referral)} aria-describedby="preventa-area" target="_blank" rel="noopener noreferrer">
                   {printPresale.cta}
                   <ArrowUpRight aria-hidden="true" />
                 </a>
