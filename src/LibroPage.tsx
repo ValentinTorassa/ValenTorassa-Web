@@ -13,7 +13,7 @@ import portraitAvif176 from './assets/author-176.avif';
 import portraitAvif264 from './assets/author-264.avif';
 import portraitWebp176 from './assets/author-176.webp';
 import portraitWebp264 from './assets/author-264.webp';
-import { book, ebookPriceLabel, libroByLanguage, purchaseHref, saleState, samplePdfUrl, sourceTalkHref, waitlistHref, youtubeChannelUrl, type Market } from './libroContent';
+import { book, ebookPriceLabel, libroByLanguage, plumaBookHref, saleState, samplePdfUrl, sourceTalkHref, youtubeChannelUrl, type Market } from './libroContent';
 import { counterpartPath, localePath } from './site';
 import { siteChromeByLanguage, type Language } from './siteContent';
 import { SiteFooter, SiteHeader } from './siteChrome';
@@ -26,8 +26,8 @@ const coverSizes = '(min-width: 900px) 340px, 200px';
 /**
  * /libro for one market (see `Market`): the build renders it for each, and the
  * client hydrates with the one in <html data-market>. Where the e-book is on
- * sale, it is a buy button and a purchase section; where it is not yet, the
- * waitlist instead, with no price.
+ * sale, visitors see its purchase section. Argentina also has a separate
+ * print pre-order, with availability checked on VT Security.
  */
 function LibroPage({ language, market }: { language: Language; market: Market }) {
   const page = libroByLanguage[language];
@@ -35,6 +35,7 @@ function LibroPage({ language, market }: { language: Language; market: Market })
   const { contents, sample, purchase, waitlist, author } = page;
   const state = saleState(market);
   const onSale = state === 'onSale';
+  const printPresale = market === 'ar' ? page.printPresale : null;
   const option = purchase.options[market];
   const price = ebookPriceLabel[language][option.price];
   // Keep the server render stable, then carry the campaign tag to vtsecurity.com.ar.
@@ -43,8 +44,8 @@ function LibroPage({ language, market }: { language: Language; market: Market })
     const ref = new URLSearchParams(window.location.search).get('ref');
     if (ref && /^[a-zA-Z0-9_-]{1,80}$/.test(ref)) setReferral(ref);
   }, []);
-  const buyUrl = purchaseHref(referral);
-  const waitlistUrl = waitlistHref(referral);
+  const buyUrl = plumaBookHref('comprar', referral);
+  const waitlistUrl = plumaBookHref('book-wait-h', referral);
   const languagePath = counterpartPath(localePath(language, '/libro'));
   const languageHref = referral ? `${languagePath}?ref=${encodeURIComponent(referral)}` : languagePath;
   const recordClick = (event: 'pdf' | 'lista') => {
@@ -66,7 +67,7 @@ function LibroPage({ language, market }: { language: Language; market: Market })
       <main className="book-page">
         <header className="book-hero" id="top">
           <div className="book-hero-text">
-            <span className="eyebrow">{page.eyebrow[state]}</span>
+            <span className="eyebrow">{printPresale?.eyebrow ?? page.eyebrow[state]}</span>
             <h1 lang="es">{book.title}</h1>
             <p className="book-subtitle" lang="es">{book.subtitle}</p>
             {page.languageNote ? <p className="book-language-note">{page.languageNote}</p> : null}
@@ -74,6 +75,16 @@ function LibroPage({ language, market }: { language: Language; market: Market })
               {page.lead.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
             <div className="book-hero-actions">
+              {printPresale && (
+                <a className="btn btn-primary" href="#preventa">
+                  <ShoppingBag aria-hidden="true" />
+                  <span className="book-presale-label">
+                    {printPresale.title}
+                    <strong className="book-presale-area">{printPresale.area}</strong>
+                  </span>
+                  <span className="book-hero-price">{printPresale.price}</span>
+                </a>
+              )}
               {onSale ? (
                 <a className="btn btn-primary" href="#comprar">
                   <ShoppingBag aria-hidden="true" />
@@ -81,11 +92,11 @@ function LibroPage({ language, market }: { language: Language; market: Market })
                   <span className="book-hero-price">{price}</span>
                 </a>
               ) : null}
-              <a className={onSale ? 'btn btn-secondary' : 'btn btn-primary'} href={samplePdfUrl} target="_blank" rel="noopener noreferrer" onClick={() => recordClick('pdf')}>
+              <a className={onSale || printPresale ? 'btn btn-secondary' : 'btn btn-primary'} href={samplePdfUrl} target="_blank" rel="noopener noreferrer" onClick={() => recordClick('pdf')}>
                 <BookOpenText aria-hidden="true" />
                 {sample.cta}
               </a>
-              {onSale ? null : (
+              {!onSale && !printPresale && (
                 <a className="btn btn-secondary" href="#lista">
                   <Mail aria-hidden="true" />
                   {page.waitlistCta}
@@ -107,6 +118,34 @@ function LibroPage({ language, market }: { language: Language; market: Market })
             </picture>
           </figure>
         </header>
+
+        {printPresale && (
+          <section className="book-section" id="preventa" aria-labelledby="preventa-title">
+            <div className="book-card book-buy">
+              <div className="book-buy-text">
+                <h2 id="preventa-title">{printPresale.title}</h2>
+                <dl className="book-presale-delivery" id="preventa-entrega">
+                  {printPresale.delivery.map(({ when, how }) => (
+                    <div key={when}>
+                      <dt>{when}</dt>
+                      <dd>{how}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+              <div className="book-buy-action">
+                <div className="book-presale-terms">
+                  <strong className="book-buy-price">{printPresale.price}</strong>
+                  <strong className="book-presale-area" id="preventa-area">{printPresale.area}</strong>
+                </div>
+                <a className="btn btn-primary" href={plumaBookHref('preventa', referral)} aria-describedby="preventa-area preventa-entrega" target="_blank" rel="noopener noreferrer">
+                  {printPresale.cta}
+                  <ArrowUpRight aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </section>
+        )}
 
         {onSale ? (
           <section className="book-section" id="comprar" aria-labelledby="comprar-title">

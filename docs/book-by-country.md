@@ -5,7 +5,7 @@ the same rule as Pluma's `vtsecurity.com.ar/libro`, where the payment happens:
 
 | Visitor | What the page shows | Built file |
 | --- | --- | --- |
-| From Argentina | The book as in progress (`Libro · en preparación`), the waitlist on `vtsecurity.com.ar/libro#book-wait-h`, no price and no buy button | `dist/geo/ar/libro.html` |
+| From Argentina | The ARS 30,000 print pre-order for Rosario, with availability at `vtsecurity.com.ar/libro#preventa`, and the e-book waitlist at `#book-wait-h` | `dist/geo/ar/libro.html` |
 | From anywhere else | The book as out, a buy button and the purchase: USD 5,61 with PayPal on `vtsecurity.com.ar/libro#comprar` | `dist/geo/intl/libro.html` |
 
 The English page follows the same rule (`dist/geo/<market>/en/libro.html`).
@@ -48,9 +48,9 @@ Set `ebookOnSale.ar` in `src/libroContent.ts` to `true` when Pluma sells the
 e-book in Argentina again (`BOOK_EBOOK_PRICE` and `BOOK_EBOOK_PAYMENT_URL` back
 in its Production env). The Argentine version then shows the purchase with the
 price in pesos and Mercado Pago (`purchase.options.ar`) instead of the
-waitlist. In the same change, update the test in `tests/e2e/libro.spec.ts`
-that checks no page names Mercado Pago or the price in pesos. The strip could
-then ask for the purchase again, as long as it names no price.
+waitlist. In the same change, update the e-book price assertion in
+`tests/e2e/libro.spec.ts`. The print link leads to Pluma, which checks stock
+before showing the payment button.
 
 ## Limits
 
