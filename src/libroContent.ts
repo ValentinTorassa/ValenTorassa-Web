@@ -25,10 +25,8 @@ export const markets: Market[] = ['intl', 'ar'];
 /**
  * Where the e-book is on sale. Argentina is not, for now: Pluma does not offer
  * it there either (BOOK_EBOOK_PRICE and BOOK_EBOOK_PAYMENT_URL are out of its
- * Production env). Where it is not on sale, /libro shows the book as in
- * progress, with the waitlist on vtsecurity.com.ar, and no price. Switch a
- * market on together with Pluma's env, and update the test that checks no
- * page names Mercado Pago (tests/e2e/libro.spec.ts).
+ * Production env). The Argentine e-book waitlist is independent of the
+ * Rosario print pre-order.
  */
 export const ebookOnSale: Record<Market, boolean> = { ar: false, intl: true };
 export type SaleState = 'onSale' | 'waitlist';
@@ -41,14 +39,10 @@ export const saleState = (market: Market): SaleState => (ebookOnSale[market] ? '
  * environment, never in this public repo, so every buy button here points to
  * that section. The waitlist form is on the same page (#book-wait-h); Pluma
  * shows it where the e-book is not on sale. An incoming campaign ref travels
- * along to either.
+ * along to each section, including #preventa for the print edition.
  */
-export const purchaseUrl = 'https://vtsecurity.com.ar/libro?ref=web-libro#comprar';
-export const purchaseHref = (ref: string | null) =>
-  ref ? `https://vtsecurity.com.ar/libro?ref=${encodeURIComponent(ref)}#comprar` : purchaseUrl;
-export const waitlistUrl = 'https://vtsecurity.com.ar/libro?ref=web-libro#book-wait-h';
-export const waitlistHref = (ref: string | null) =>
-  ref ? `https://vtsecurity.com.ar/libro?ref=${encodeURIComponent(ref)}#book-wait-h` : waitlistUrl;
+export const plumaBookHref = (section: 'comprar' | 'preventa' | 'book-wait-h', ref: string | null) =>
+  `https://vtsecurity.com.ar/libro?ref=${encodeURIComponent(ref || 'web-libro')}#${section}`;
 
 /**
  * Prices shown here. They must match BOOK_EBOOK_PRICE and BOOK_EBOOK_PRICE_USD
@@ -68,6 +62,8 @@ export const ebookPriceLabel: Record<Language, { ars: string; usd: string }> = {
 };
 
 export const samplePdfUrl = '/libro/muestra-capitulo-1.pdf';
+
+const printPresalePriceArs = 30_000;
 
 export const book = {
   title: 'No podés defender lo que no entendés',
@@ -103,6 +99,14 @@ type LibroContent = {
   lead: string[];
   coverAlt: string;
   buyCta: string;
+  printPresale: {
+    eyebrow: string;
+    title: string;
+    price: string;
+    area: string;
+    delivery: { when: string; how: string }[];
+    cta: string;
+  };
   waitlistCta: string;
   contentsCta: string;
   sample: {
@@ -162,6 +166,17 @@ export const libroByLanguage: Record<Language, LibroContent> = {
     ],
     coverAlt: `Tapa de ${book.title}: un iceberg con capas, cada una con un objeto`,
     buyCta: 'Comprar el e-book',
+    printPresale: {
+      eyebrow: 'Preventa · primer retiro el 16 de diciembre en la Tecnoteca',
+      title: 'Preventa del impreso',
+      price: `$\u00a0${printPresalePriceArs.toLocaleString('es-AR')}`,
+      area: 'Solo en Rosario',
+      delivery: [
+        { when: 'El 16 de diciembre', how: 'Retirá tu ejemplar en la presentación del libro en la Tecnoteca.' },
+        { when: 'Después del 16 de diciembre', how: 'Coordiná un punto de retiro o pedí envío a domicilio dentro de Rosario.' },
+      ],
+      cta: 'Ver disponibilidad en VT Security',
+    },
     waitlistCta: 'Anotarme en la lista de espera',
     contentsCta: 'Ver el índice',
     sample: {
@@ -246,7 +261,7 @@ export const libroByLanguage: Record<Language, LibroContent> = {
     },
     waitlist: {
       title: 'Anotate en la lista de espera',
-      text: 'Te aviso una sola vez cuando haya fecha, precio y dónde conseguirlo. Para anotarte, dejá tu mail en VT Security, mi blog. Vas a recibir un mail para confirmar.',
+      text: 'Te aviso cuando puedas comprar el e-book en Argentina. Para anotarte, dejá tu mail en VT Security, mi blog. Vas a recibir un mail para confirmar.',
       cta: 'Anotarme en VT Security',
       privacy: 'La lista es mía, en un servidor propio. Te podés dar de baja con un clic desde cualquier mail.',
     },
@@ -273,6 +288,17 @@ export const libroByLanguage: Record<Language, LibroContent> = {
     ],
     coverAlt: `Cover of ${book.title}: an iceberg in layers, each one holding an object`,
     buyCta: 'Buy the e-book',
+    printPresale: {
+      eyebrow: 'Pre-order · first pickup on December 16 at the Tecnoteca',
+      title: 'Print pre-order',
+      price: `ARS\u00a0${printPresalePriceArs.toLocaleString('en-US')}`,
+      area: 'Rosario only',
+      delivery: [
+        { when: 'December 16', how: 'Pick up your copy at the book launch at the Tecnoteca.' },
+        { when: 'After December 16', how: 'Arrange a pickup location or have your copy delivered to your home in Rosario.' },
+      ],
+      cta: 'Check availability on VT Security',
+    },
     waitlistCta: 'Join the waitlist',
     contentsCta: 'See the contents',
     sample: {
@@ -358,7 +384,7 @@ export const libroByLanguage: Record<Language, LibroContent> = {
     },
     waitlist: {
       title: 'Join the waitlist',
-      text: 'I will write once, when there is a date, a price and a place to get it. To join, leave your email on VT Security, my blog (in Spanish). You will receive an email to confirm first.',
+      text: 'I will email you when the e-book goes on sale in Argentina. Sign up on VT Security, my blog (in Spanish), and confirm through the email you receive.',
       cta: 'Join on VT Security',
       privacy: 'The list is mine, on my own server. You can unsubscribe with one click from any email.',
     },
