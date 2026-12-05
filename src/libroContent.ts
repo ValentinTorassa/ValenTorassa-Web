@@ -99,7 +99,14 @@ type LibroContent = {
   lead: string[];
   coverAlt: string;
   buyCta: string;
-  printPresale: { eyebrow: string; title: string; price: string; area: string; delivery: string; cta: string };
+  printPresale: {
+    eyebrow: string;
+    title: string;
+    price: string;
+    area: string;
+    delivery: { when: string; how: string }[];
+    cta: string;
+  };
   waitlistCta: string;
   contentsCta: string;
   sample: {
@@ -160,11 +167,14 @@ export const libroByLanguage: Record<Language, LibroContent> = {
     coverAlt: `Tapa de ${book.title}: un iceberg con capas, cada una con un objeto`,
     buyCta: 'Comprar el e-book',
     printPresale: {
-      eyebrow: 'Libro · preventa',
+      eyebrow: 'Preventa · primer retiro el 16 de diciembre en la Tecnoteca',
       title: 'Preventa del impreso',
       price: `$\u00a0${printPresalePriceArs.toLocaleString('es-AR')}`,
       area: 'Solo en Rosario',
-      delivery: 'Desde el 16 de diciembre podés retirar el libro en la presentación en la Tecnoteca, acordar un punto de entrega o pedir envío a domicilio dentro de la ciudad.',
+      delivery: [
+        { when: 'El 16 de diciembre', how: 'Retirá tu ejemplar en la presentación del libro en la Tecnoteca.' },
+        { when: 'Después del 16 de diciembre', how: 'Coordiná un punto de retiro o pedí envío a domicilio dentro de Rosario.' },
+      ],
       cta: 'Ver disponibilidad en VT Security',
     },
     waitlistCta: 'Anotarme en la lista de espera',
@@ -279,11 +289,14 @@ export const libroByLanguage: Record<Language, LibroContent> = {
     coverAlt: `Cover of ${book.title}: an iceberg in layers, each one holding an object`,
     buyCta: 'Buy the e-book',
     printPresale: {
-      eyebrow: 'Book · pre-order',
+      eyebrow: 'Pre-order · first pickup on December 16 at the Tecnoteca',
       title: 'Print pre-order',
       price: `ARS\u00a0${printPresalePriceArs.toLocaleString('en-US')}`,
       area: 'Rosario only',
-      delivery: 'From December 16, pick up your copy at the Tecnoteca launch, arrange a pickup point, or have it delivered within the city.',
+      delivery: [
+        { when: 'December 16', how: 'Pick up your copy at the book launch at the Tecnoteca.' },
+        { when: 'After December 16', how: 'Arrange a pickup location or have your copy delivered to your home in Rosario.' },
+      ],
       cta: 'Check availability on VT Security',
     },
     waitlistCta: 'Join the waitlist',

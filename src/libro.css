@@ -393,6 +393,22 @@
   color: var(--accent-2);
 }
 
+.book-presale-delivery {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.book-presale-delivery dt {
+  font-weight: 600;
+}
+
+.book-presale-delivery dd {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+
 .book-buy {
   display: grid;
   gap: 22px;
