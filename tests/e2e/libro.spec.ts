@@ -8,11 +8,12 @@ import { expect, test } from '@playwright/test';
  * Pluma's Vercel env, never in this repo); nothing here takes a payment.
  * It comes in one version per market (docs/book-by-country.md): a request with
  * no country gets the one for outside Argentina, which sells the e-book; one
- * from Argentina (CF-IPCountry: AR) gets the waitlist, while the e-book is not
- * on sale there.
+ * from Argentina (CF-IPCountry: AR) gets the Rosario print pre-order and the
+ * waitlist for the e-book.
  */
 const PURCHASE = 'https://vtsecurity.com.ar/libro?ref=web-libro#comprar';
 const purchaseFor = (ref: string) => `https://vtsecurity.com.ar/libro?ref=${ref}#comprar`;
+const presaleFor = (ref = 'web-libro') => `https://vtsecurity.com.ar/libro?ref=${ref}#preventa`;
 const WAITLIST = 'https://vtsecurity.com.ar/libro?ref=web-libro#book-wait-h';
 const waitlistFor = (ref: string) => `https://vtsecurity.com.ar/libro?ref=${ref}#book-wait-h`;
 const FROM_ARGENTINA = { 'cf-ipcountry': 'AR' };
@@ -49,6 +50,7 @@ test.describe('/libro', () => {
     await expect(page.locator('#comprar .book-buy-price')).toHaveText(['USD 5,61']);
     await expect(page.locator('#comprar .book-buy-provider')).toHaveText(['PayPal']);
     await expect(page.locator('#lista')).toHaveCount(0);
+    await expect(page.locator('#preventa')).toHaveCount(0);
     await expect(page.locator('#muestra')).toContainText('PDF · 15 páginas · sin registro');
     await expect(page.locator('#muestra')).toContainText('no hace falta registrarte ni comprar nada.');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
@@ -158,8 +160,12 @@ test.describe('/libro', () => {
       const html = readFileSync(path.join(process.cwd(), file), 'utf8');
       expect(html, file).not.toMatch(/news\.valentorassa\.com|subscription\/form/);
       expect(html, file).not.toMatch(/mpago\.l[ai]|mercadopago\.com|paypal\.(me|com)/);
-      // While the e-book is not on sale in Argentina (ebookOnSale.ar), no page names its price or Mercado Pago.
-      expect(html, file).not.toMatch(/Mercado Pago|\$\s?8\.500/);
+      expect(html, file).not.toMatch(/\$\s?8\.500|ARS\s?8,500/);
+      if (file.startsWith('dist/geo/ar/')) {
+        expect(html, file).toContain(`href="${presaleFor()}"`);
+      } else {
+        expect(html, file).not.toContain(presaleFor());
+      }
     }
   });
 
@@ -277,7 +283,7 @@ test.describe('/libro', () => {
 });
 
 test.describe('/libro by country', () => {
-  test('Argentina gets the waitlist; any other country, or none, the purchase', async ({ request }) => {
+  test('routes Argentina to the print pre-order and other countries to the e-book', async ({ request }) => {
     desktopOnly();
     const market = async (url: string, headers: Record<string, string>) =>
       (await (await request.get(url, { headers })).text()).match(/<html[^>]* data-market="([a-z]+)"/)?.[1];
@@ -317,18 +323,24 @@ test.describe('/libro by country', () => {
 test.describe('/libro from Argentina', () => {
   test.use({ extraHTTPHeaders: FROM_ARGENTINA });
 
-  test('shows the book in progress and the waitlist, with no price or purchase, and fits the viewport', async ({ page }) => {
+  test('offers the Rosario print pre-order and the e-book waitlist, and fits the viewport', async ({ page }) => {
     await page.goto('/libro');
     await expect(page.locator('html')).toHaveAttribute('data-market', 'ar');
-    await expect(page.locator('.book-hero .eyebrow')).toHaveText('Libro · en preparación');
-    await expect(page.locator('.book-hero-actions a')).toHaveText(['Leer el capítulo gratis', 'Anotarme en la lista de espera', 'Ver el índice']);
+    await expect(page.locator('.book-hero .eyebrow')).toHaveText('Libro · preventa en Rosario');
+    const primary = page.locator('.book-hero-actions .btn-primary');
+    await expect(primary).toHaveAttribute('href', '#preventa');
+    await expect(primary).toContainText('Preventa del impreso');
+    await expect(primary).toContainText('$ 30.000');
+    await expect(page.locator('.book-hero-actions a[href="#lista"]')).toHaveCount(0);
+    await expect(page.locator('#preventa')).toContainText('Rosario');
+    await expect(page.locator('#preventa')).toContainText('$ 30.000');
+    await expect(page.locator('#preventa a.btn')).toHaveAttribute('href', presaleFor());
     await expect(page.locator('#comprar')).toHaveCount(0);
-    await expect(page.locator('.book-hero-price')).toHaveCount(0);
-    await expect(page.locator('#lista h2')).toHaveText('Anotate en la lista de espera');
+    await expect(page.locator('#lista h2')).toContainText('lista de espera');
     await expect(page.locator('#lista a.btn')).toHaveAttribute('href', WAITLIST);
     await expect(page.locator('#muestra')).toContainText('Podés leer la muestra sin anotarte.');
     await expect(page.locator('#indice .book-toc-part li')).toHaveCount(12);
-    expect(await page.locator('body').innerText()).not.toMatch(/compr|\$|USD|Mercado Pago|PayPal/i);
+    await expect(page.locator('main')).not.toContainText(/USD|PayPal/);
     await expect(page.locator('form')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   });
@@ -337,14 +349,21 @@ test.describe('/libro from Argentina', () => {
     desktopOnly();
     await page.goto('/en/libro');
     await expect(page.locator('html')).toHaveAttribute('data-market', 'ar');
-    await expect(page.locator('.book-hero .eyebrow')).toHaveText('Book · in progress');
+    await expect(page.locator('.book-hero .eyebrow')).toHaveText('Book · Rosario pre-order');
+    const primary = page.locator('.book-hero-actions .btn-primary');
+    await expect(primary).toHaveAttribute('href', '#preventa');
+    await expect(primary).toContainText('Print pre-order');
+    await expect(primary).toContainText('ARS 30,000');
+    await expect(page.locator('#preventa')).toContainText('Rosario');
+    await expect(page.locator('#preventa')).toContainText('ARS 30,000');
+    await expect(page.locator('#preventa a.btn')).toHaveAttribute('href', presaleFor());
     await expect(page.locator('#comprar')).toHaveCount(0);
-    await expect(page.locator('#lista h2')).toHaveText('Join the waitlist');
+    await expect(page.locator('#lista h2')).toContainText('waitlist');
     await expect(page.locator('#lista a.btn')).toHaveAttribute('href', WAITLIST);
-    expect(await page.locator('body').innerText()).not.toMatch(/\bbuy\b|\$|USD|Mercado Pago|PayPal/i);
+    await expect(page.locator('main')).not.toContainText(/USD|PayPal/);
   });
 
-  test('carries a campaign ref to the waitlist and counts the click as lista', async ({ page }) => {
+  test('preserves the campaign ref for the pre-order and the waitlist across languages', async ({ page }) => {
     desktopOnly();
     const events: unknown[] = [];
     await page.route('https://vtsecurity.com.ar/api/book-click', async (route) => {
@@ -352,9 +371,11 @@ test.describe('/libro from Argentina', () => {
       await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"counted":true}' });
     });
     await page.goto('/libro?ref=muestra-linkedin');
+    await expect(page.locator('#preventa a.btn')).toHaveAttribute('href', presaleFor('muestra-linkedin'));
     await expect(page.locator('#lista a.btn')).toHaveAttribute('href', waitlistFor('muestra-linkedin'));
     await page.locator('.language-toggle').click();
     await expect(page).toHaveURL(/\/en\/libro\?ref=muestra-linkedin$/);
+    await expect(page.locator('#preventa a.btn')).toHaveAttribute('href', presaleFor('muestra-linkedin'));
     await expect(page.locator('#lista a.btn')).toHaveAttribute('href', waitlistFor('muestra-linkedin'));
     await page.evaluate(() => {
       const link = document.querySelector<HTMLAnchorElement>('#lista a.btn')!;
@@ -363,6 +384,8 @@ test.describe('/libro from Argentina', () => {
     });
     await expect.poll(() => events.length).toBe(1);
     expect(events).toEqual([{ event: 'lista', ref: 'muestra-linkedin' }]);
+    await page.goto('/libro?ref=reader%40example.com');
+    await expect(page.locator('#preventa a.btn')).toHaveAttribute('href', presaleFor());
   });
 
   test('the strip on the other pages is the same as everywhere', async ({ page }) => {
