@@ -99,8 +99,10 @@ for page in PAGES:
     draw.rectangle((0, 0, WIDTH, 8), fill=accent)
     draw.rectangle((60, 65, 65, 545), fill="#264338")
 
-    source = ROOT / "public/charlas" / page["id"] / "still.webp"
-    if source.exists():
+    folder = ROOT / "public/charlas" / page["id"]
+    # card.webp: a square of the Tux, for a still whose centre crop cuts the Tux.
+    source = next((f for f in (folder / "card.webp", folder / "still.webp") if f.exists()), None)
+    if source:
         with Image.open(source) as original:
             crop = ImageOps.fit(original.convert("RGB"), (440, 440), method=Image.Resampling.LANCZOS)
         image.paste(crop, (710, 100))

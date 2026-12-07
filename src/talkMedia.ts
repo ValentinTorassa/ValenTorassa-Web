@@ -69,6 +69,11 @@ const base = (id: string) => `/charlas/${id}`;
 const firewall = 'https://github.com/ValentinTorassa/VT-Agent-Firewall';
 
 export const talkMedia: Record<string, TalkMedia> = {
+  'libro-tecnoteca-2026': {
+    icon: 'book',
+    still: `${base('libro-tecnoteca-2026')}/still.webp`,
+    thumb: `${base('libro-tecnoteca-2026')}/thumb.webp`,
+  },
   'convergente-2026': {
     deck: `${base('convergente-2026')}/slides`,
     icon: 'branch',
