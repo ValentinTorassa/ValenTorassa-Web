@@ -1,43 +1,47 @@
-/* dist/404.html (src/NotFoundPage.tsx): the site's dark page with one message. */
+/* dist/404.html (src/NotFoundPage.tsx): one message, the ways back, and the number set large
+   with a blinking cursor. No script: what moves here is CSS. */
 
 .not-found {
-  position: relative;
-  z-index: 1;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: clamp(64px, 14vh, 140px) 16px 80px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 40px clamp(40px, 6vw, 96px);
+  min-height: calc(100svh - var(--top));
+  padding-block: clamp(48px, 10vh, 120px);
 }
+.not-found-text { display: grid; justify-items: start; gap: 22px; min-width: 0; }
+.not-found h1 { font: 600 clamp(42px, 6vw, 80px)/.98 var(--sans); letter-spacing: -.045em; text-wrap: balance; }
+.not-found-text > p { max-width: 32em; color: var(--text-2); font-size: clamp(17px, 1.5vw, 19px); line-height: 1.6; text-wrap: pretty; }
+.not-found-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.not-found-text > .not-found-en { margin-top: 18px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+.not-found-en a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; transition: text-decoration-color .2s; }
+.not-found-en a:hover { text-decoration-color: currentColor; }
 
-.not-found h1 {
-  margin: 0 0 14px;
-  font-family: var(--display);
-  font-size: clamp(2.2rem, 6vw, 3.4rem);
-  font-weight: 700;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
+.not-found-code {
+  color: var(--surface-2);
+  font: 600 clamp(120px, 17vw, 260px)/.8 var(--sans);
+  letter-spacing: -.07em;
+  white-space: nowrap;
+  -webkit-text-stroke: 1px var(--line-2);
+  user-select: none;
 }
-
-.not-found p {
-  max-width: 62ch;
-  margin: 0;
-  color: var(--muted);
+.not-found-code i {
+  display: inline-block;
+  width: .07em;
+  height: .72em;
+  margin-left: .06em;
+  background: var(--teal);
+  vertical-align: -.02em;
+  animation: not-found-caret 1.2s steps(1) infinite;
 }
+@keyframes not-found-caret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .not-found-code i { animation: none; } }
 
-.not-found-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 28px 0 36px;
+@media (max-width: 899px) {
+  .not-found { gap: 32px 40px; }
 }
-
-.not-found-en {
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-  font-size: 0.95rem;
-}
-
-.not-found-en a {
-  color: var(--accent-2);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+/* in one column the number would sit right over the eyebrow that already says 404 */
+@media (max-width: 699px) {
+  .not-found { grid-template-columns: minmax(0, 1fr); padding-block: 40px 64px; }
+  .not-found-code { display: none; }
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import {
   ArrowRight,
   ArrowLeft,
@@ -266,6 +266,7 @@ function CharlasPage({ language, talkId }: CharlasPageProps) {
   const motionAllowed = useMotionAllowed();
   const selectedRef = useRef(selected);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const iconsRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<HubScene | null>(null);
   const cardRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -287,9 +288,10 @@ function CharlasPage({ language, talkId }: CharlasPageProps) {
   // Photos are of the talk itself, so they appear from its day on.
   const photos = dayHasCome ? media.photos ?? [] : [];
   const date = formatTalkDate(talk, language, currentYear);
+  const when = [date, formatTalkTime(talk)].filter(Boolean).join(', ');
   const meta = [
     formatTalkPlace(talk, language) || talk.city,
-    [date, formatTalkTime(talk)].filter(Boolean).join(', '),
+    when,
     media.slides ? copy.slides(media.slides) : '',
     talk.track ?? '',
     coauthors.length ? copy.coauthors(coauthors) : '',
@@ -333,13 +335,34 @@ function CharlasPage({ language, talkId }: CharlasPageProps) {
   const iconMarkup = (index: number) =>
     iconsRef.current?.querySelector(`[data-icon="${iconOf(roster[index])}"]`)?.outerHTML;
 
-  // The 3D backdrop loads after the page is on screen, and only on this page.
+  // The 3D backdrop loads after the page is on screen, and only on this page. Its icon sits in
+  // the room «Charlas» leaves on its right, and its disc slips behind the window.
   useEffect(() => {
     let cancelled = false;
     let scene: HubScene | null = null;
+    const anchor = () => {
+      const title = document.querySelector<HTMLElement>('.hub-info .hub-title')?.getBoundingClientRect();
+      if (!title || !title.width) return null;
+      if (window.innerWidth < 600) {
+        // a phone: a small icon in the room right of the word, its disc running off the edge
+        const room = window.innerWidth - title.right;
+        const size = Math.max(80, Math.min(96, room * 0.6));
+        return { x: title.right + room * 0.5, y: title.top + title.height * 0.5, size, disc: { x: 0.66, y: 0.12 } };
+      }
+      if (window.innerWidth < 900) {
+        // a tablet: it rises into the free room right of the count, clear of the title under it
+        const size = Math.max(140, title.height * 2.6);
+        return { x: title.right + size * 0.78, y: title.bottom - size * 0.5, size, disc: { x: 0.72, y: 0.36 } };
+      }
+      // a desktop: next to «Charlas», never lower than the word (the talk's title is right under
+      // it), with the disc slipping behind the window
+      const size = Math.max(120, title.height * 1.9);
+      const y = Math.min(title.top + title.height * 0.44, title.bottom + 8 - size / 2);
+      return { x: title.right + size * 0.64, y, size, disc: { x: 0.8, y: 0.34 } };
+    };
     void import('./hubScene').then(async ({ createHubScene }) => {
       if (cancelled || !canvasRef.current) return;
-      scene = await createHubScene(canvasRef.current, reducedMotion());
+      scene = await createHubScene(canvasRef.current, reducedMotion(), anchor);
       if (cancelled) {
         scene?.dispose();
         return;
@@ -489,7 +512,15 @@ function CharlasPage({ language, talkId }: CharlasPageProps) {
               </h2>
             </>
           )}
-          <p className="hub-meta">{meta.join(' · ')}</p>
+          {/* One piece of the line each: a break falls between pieces, and the dot stays with the one before it. */}
+          <p className="hub-meta">
+            {meta.map((item, index) => (
+              <Fragment key={`${index}:${item}`}>
+                {index ? ' ' : null}
+                <span className={item === when ? 'is-when' : undefined}>{item}</span>
+              </Fragment>
+            ))}
+          </p>
           {talk.recognition ? <p className="hub-note">{talk.recognition[language]}</p> : null}
 
           <div className="hub-actions">
@@ -567,14 +598,6 @@ function CharlasPage({ language, talkId }: CharlasPageProps) {
                 {reelPaused ? copy.playReelLabel : copy.pauseReelLabel}
               </button>
             ) : null}
-            <a className="hub-link" href={localePath(language, '/eventos')}>
-              {copy.eventsLabel}
-              <ArrowUpRight aria-hidden="true" />
-            </a>
-            <a className="hub-link" href={localePath(language, '/speaker-kit')}>
-              {copy.speakerKitLabel}
-              <ArrowUpRight aria-hidden="true" />
-            </a>
           </div>
           {photos.length ? <TalkPhotos key={talk.id} photos={photos} language={language} copy={copy} /> : null}
           <p className="hub-apuntes">
@@ -585,16 +608,10 @@ function CharlasPage({ language, talkId }: CharlasPageProps) {
               <ArrowUpRight aria-hidden="true" />
             </a>
           </p>
-          <p className="hub-hint">
-            <kbd>Enter</kbd> {copy.hintOpen}
-            <kbd>←</kbd>
-            <kbd>→</kbd> {copy.hintMove}
-            <kbd>↑</kbd>
-            <kbd>↓</kbd> {copy.hintYear}
-          </p>
         </section>
 
         <div
+          ref={stageRef}
           className="hub-stage"
           aria-hidden="true"
           onPointerDown={(event) => {
@@ -611,88 +628,117 @@ function CharlasPage({ language, talkId }: CharlasPageProps) {
           }}
           onPointerCancel={() => { swipeStartRef.current = null; }}
         >
+          {/* A quiet window around the deck: three dots, where it was given, and its length. */}
           <div className="hub-screen" key={talk.id}>
-            {showReel ? (
-              <video ref={reelRef} src={media.reel} poster={media.poster} autoPlay={!reelPaused} muted loop playsInline />
-            ) : deckHasReleased && media.poster ? (
-              <img src={media.poster} alt="" />
-            ) : dayHasCome && media.page ? (
-              <img src={media.page} alt="" />
-            ) : media.still ? (
-              <img src={media.still} alt="" />
-            ) : media.cover ? (
-              <img src={media.cover} alt="" />
-            ) : (
-              <div className="hub-titlecard">
-                <span>{[talk.event, talk.track].filter(Boolean).join(' · ')}</span>
-                <strong>{talk.title[language]}</strong>
-                <em>{glyph(talk)}</em>
-              </div>
-            )}
-            <span className="hub-corner tl" />
-            <span className="hub-corner br" />
-            {media.slides ? <span className="hub-screen-count">01 / {pad(media.slides)}</span> : null}
+            <div className="hub-screen-bar">
+              <i />
+              <i />
+              <i />
+              <span className="hub-screen-title">{[talk.event, talk.track].filter(Boolean).join(' · ')}</span>
+              {media.slides ? <span className="hub-screen-count">01 / {pad(media.slides)}</span> : null}
+            </div>
+            <div className="hub-screen-media">
+              {showReel ? (
+                <video ref={reelRef} src={media.reel} poster={media.poster} autoPlay={!reelPaused} muted loop playsInline />
+              ) : deckHasReleased && media.poster ? (
+                <img src={media.poster} alt="" />
+              ) : dayHasCome && media.page ? (
+                <img src={media.page} alt="" />
+              ) : media.still ? (
+                <img src={media.still} alt="" />
+              ) : media.cover ? (
+                <img src={media.cover} alt="" />
+              ) : (
+                <div className="hub-titlecard">
+                  <span>{[talk.event, talk.track].filter(Boolean).join(' · ')}</span>
+                  <strong>{talk.title[language]}</strong>
+                  <em>{glyph(talk)}</em>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </main>
 
-      <nav className="hub-deck" aria-label={copy.listLabel}>
-        <div className="hub-deck-row" role="listbox" aria-label={copy.listLabel} aria-activedescendant={`card-${talk.id}`}>
-          {yearStarts.map((start, group) => {
-            const end = yearStarts[group + 1] ?? roster.length;
-            const year = yearOf(roster[start]);
-            // Each year opens with a cut: the year, big, that stays at the left while its entries
-            // scroll past and jumps to the first of them when clicked.
-            return (
-              <div key={year} className="deck-group" role="group" aria-label={year}>
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  className={`deck-year${year === yearOf(talk) ? ' is-current' : ''}`}
-                  aria-label={copy.yearLabel(year)}
-                  onClick={() => select(start)}
-                >
-                  {year}
-                </button>
-                {roster.slice(start, end).map((item, offset) => {
-                  const index = start + offset;
-                  const itemMedia = mediaOf(item);
-                  const picture = itemMedia.thumb ?? itemMedia.cover;
-                  const isSelected = index === selected;
-                  return (
-                    <button
-                      key={item.id}
-                      ref={(element) => {
-                        cardRefs.current[index] = element;
-                      }}
-                      id={`card-${item.id}`}
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      tabIndex={isSelected ? 0 : -1}
-                      className={`deck-card${isSelected ? ' is-selected' : ''}`}
-                      onClick={() => select(index)}
-                    >
-                      <span className="deck-thumb">
-                        {picture ? (
-                          <img src={picture} alt="" loading="lazy" decoding="async" />
-                        ) : (
-                          <em>{glyph(item)}</em>
-                        )}
-                      </span>
-                      <span className="deck-label">
-                        {item.kind !== 'talk' ? `${copy.kinds[item.kind]} · ${item.event}` : item.track ?? item.event}
-                      </span>
-                      <span className="deck-date">{formatTalkDate(item, language, year)}</span>
-                      <span className="sr-only">{item.title[language]}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            );
-          })}
+      <div className="hub-tray">
+        <div className="hub-tray-head">
+          <p className="hub-hint">
+            <kbd>Enter</kbd> {copy.hintOpen}
+            <kbd>←</kbd>
+            <kbd>→</kbd> {copy.hintMove}
+            <kbd>↑</kbd>
+            <kbd>↓</kbd> {copy.hintYear}
+          </p>
+          <div className="hub-pages">
+            <a className="hub-link" href={localePath(language, '/eventos')}>
+              {copy.eventsLabel}
+              <ArrowUpRight aria-hidden="true" />
+            </a>
+            <a className="hub-link" href={localePath(language, '/speaker-kit')}>
+              {copy.speakerKitLabel}
+              <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
         </div>
-      </nav>
+
+        <nav className="hub-deck" aria-label={copy.listLabel}>
+          <div className="hub-deck-row" role="listbox" aria-label={copy.listLabel} aria-activedescendant={`card-${talk.id}`}>
+            {yearStarts.map((start, group) => {
+              const end = yearStarts[group + 1] ?? roster.length;
+              const year = yearOf(roster[start]);
+              // Each year opens with a cut: the year, big, that stays at the left while its entries
+              // scroll past and jumps to the first of them when clicked.
+              return (
+                <div key={year} className="deck-group" role="group" aria-label={year}>
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    className={`deck-year${year === yearOf(talk) ? ' is-current' : ''}`}
+                    aria-label={copy.yearLabel(year)}
+                    onClick={() => select(start)}
+                  >
+                    {year}
+                  </button>
+                  {roster.slice(start, end).map((item, offset) => {
+                    const index = start + offset;
+                    const itemMedia = mediaOf(item);
+                    const picture = itemMedia.thumb ?? itemMedia.cover;
+                    const isSelected = index === selected;
+                    return (
+                      <button
+                        key={item.id}
+                        ref={(element) => {
+                          cardRefs.current[index] = element;
+                        }}
+                        id={`card-${item.id}`}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        tabIndex={isSelected ? 0 : -1}
+                        className={`deck-card${isSelected ? ' is-selected' : ''}`}
+                        onClick={() => select(index)}
+                      >
+                        <span className="deck-thumb">
+                          {picture ? (
+                            <img src={picture} alt="" loading="lazy" decoding="async" />
+                          ) : (
+                            <em>{glyph(item)}</em>
+                          )}
+                        </span>
+                        <span className="deck-label">
+                          {item.kind !== 'talk' ? `${copy.kinds[item.kind]} · ${item.event}` : item.track ?? item.event}
+                        </span>
+                        <span className="deck-date">{formatTalkDate(item, language, year)}</span>
+                        <span className="sr-only">{item.title[language]}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
 
       <div hidden ref={iconsRef}>
         {Object.entries(ICONS).map(([key, Icon]) => (

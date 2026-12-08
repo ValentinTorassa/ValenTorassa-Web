@@ -386,7 +386,7 @@ test.describe('security headers', () => {
   });
 });
 
-test('home leads to nine selected projects and the private dashboard without a GitHub API request', async ({ page }) => {
+test('home keeps every project on one shelf at the same level, Cyber Monsters among the first, and makes no GitHub API request', async ({ page }) => {
   test.skip(test.info().project.name !== 'desktop', 'viewport independent; run once');
 
   const apiRequests: string[] = [];
@@ -398,20 +398,38 @@ test('home leads to nine selected projects and the private dashboard without a G
   await expect(page.locator('.hero-avatar')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Explore projects' })).toHaveAttribute('href', '#research');
   await expect(page.getByRole('link', { name: 'Read the blog' })).toHaveAttribute('href', 'https://vtsecurity.com.ar');
-  await expect(page.locator('#research h4')).toHaveText([
+
+  // No project is featured above the rest: the shelf is the section. The nine repositories with
+  // Cyber Monsters second, Legios and its apps, the private dashboard and the rest.
+  await expect(page.locator('#research .spot')).toHaveCount(0);
+  await expect(page.locator('#research .shelf h4')).toHaveText([
     'blackice',
+    'Cyber Monsters',
     'Open-Security-Labs',
-    'VT-Agent-Firewall',
     'comandle',
+    'VT-Agent-Firewall',
     'VT-Security-Fixes',
     'VT-SecretShare',
     'pluma',
     'VT-Ragnaros',
     'VT-Lens',
+    'Legios',
+    'quartermaster',
+    'archivist',
+    'tidbit',
     'VT-Radar',
+    'Podman contribution',
+    'Dotfiles',
+    'Homelab',
   ]);
+  // Cyber Monsters is a card like the others: it links its site and no repository, which is private,
+  // and it is not marked private, since anyone can open the site.
+  const monsters = page.locator('#research .repo-card').filter({ has: page.locator('h4', { hasText: 'Cyber Monsters' }) });
+  await expect(monsters.locator('a')).toHaveCount(1);
+  await expect(monsters.locator('a[href="https://cybermonsters.vtsecurity.com.ar"]')).toHaveText('cybermonsters.vtsecurity.com.ar');
+  await expect(monsters.locator('.repo-private-badge')).toHaveCount(0);
   const projectVisuals = page.locator('#research .repo-card-media img');
-  await expect(projectVisuals).toHaveCount(8);
+  await expect(projectVisuals).toHaveCount(14);
   await expect(page.locator('#research .repo-card-media-label')).toHaveCount(0);
   for (const visual of await projectVisuals.all()) {
     await visual.scrollIntoViewIfNeeded();
@@ -449,6 +467,96 @@ test('project cards link the live site and the repository, with no case-study pa
   const card = page.locator('#research .repo-card').filter({ hasText: 'VT-SecretShare' });
   await expect(card.locator('a[href="https://secretshare.valentorassa.com"]')).toHaveText('secretshare.valentorassa.com');
   await expect(card.locator('a[href="https://github.com/ValentinTorassa/VT-SecretShare"]')).toHaveText('Repositorio');
-  await expect(page.locator('#research button')).toHaveCount(0);
+  // The only controls are the topic chips and the shelf's two arrows: no case-study panel.
+  await expect(page.locator('#research .proj-filters button')).toHaveCount(6);
+  await expect(page.locator('#research .shelf-arrow')).toHaveCount(2);
+  await expect(page.locator('#research button')).toHaveCount(8);
   await expect(page.locator('#research')).not.toContainText(/Evidencia|Explorar proyecto/);
+});
+
+test('the project shelf filters by topic, moves with its arrows and the index lists every project', async ({ page }) => {
+  test.skip(test.info().project.name !== 'desktop', 'viewport independent; run once');
+
+  await page.goto('/');
+  const shelf = page.locator('#research .shelf');
+  const track = shelf.locator('.shelf-track');
+  const filters = page.locator('#research .proj-filters');
+  const shown = () => shelf.locator('.shelf-list > li:not([hidden]) h4').allInnerTexts();
+  await shelf.scrollIntoViewIfNeeded();
+
+  const previous = shelf.getByRole('button', { name: 'Ver anteriores' });
+  await expect(previous).toBeDisabled();
+  await shelf.getByRole('button', { name: 'Ver siguientes' }).click();
+  await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  await expect(previous).toBeEnabled();
+
+  // A topic keeps only its projects and brings the shelf back to its first card.
+  await filters.getByRole('button', { name: /^Seguridad/ }).click();
+  await expect(filters.getByRole('button', { name: /^Seguridad/ })).toHaveAttribute('aria-pressed', 'true');
+  expect(await shown()).toEqual(['blackice', 'Cyber Monsters', 'Open-Security-Labs', 'VT-Agent-Firewall', 'VT-Security-Fixes', 'VT-SecretShare']);
+  await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBe(0);
+  await filters.getByRole('button', { name: /^Legios/ }).click();
+  expect(await shown()).toEqual(['comandle', 'Legios', 'quartermaster', 'archivist', 'tidbit']);
+  await filters.getByRole('button', { name: /^Todos/ }).click();
+  await expect(shelf.locator('.shelf-list > li:not([hidden])')).toHaveCount(18);
+
+  // The full index stays closed until opened, then lists every project, in the shelf's order, with its links.
+  const index = page.locator('#research .proj-index');
+  await expect(index.locator('.proj-index-list')).toBeHidden();
+  await index.locator('summary').click();
+  const rows = index.locator('.proj-index-list > li');
+  await expect(rows).toHaveCount(18);
+  await expect(rows.nth(0).locator('.nm')).toContainText('blackice');
+  await expect(rows.nth(1).locator('.nm')).toContainText('Cyber Monsters');
+  await expect(rows.nth(1).locator('a')).toHaveAttribute('href', 'https://cybermonsters.vtsecurity.com.ar');
+  await expect(index.locator('a[href="https://github.com/podman-container-tools/podman/pull/28637"]')).toHaveCount(1);
+  await expect(index.locator('a[href="https://github.com/ValentinTorassa/VT-SecretShare"]')).toHaveAccessibleName('Repositorio: VT-SecretShare');
+});
+
+test('the talks section: the next talk as a ticket, the recognition list, and the other talks, each with its Tux', async ({ page }) => {
+  test.skip(test.info().project.name !== 'desktop', 'viewport independent; run once');
+
+  // 8 Dec 2026, noon in Argentina: the book presentation at Tecnoteca, on the 16th, is next.
+  await page.clock.setFixedTime(new Date('2026-12-08T15:00:00Z'));
+  await page.goto('/');
+  const section = page.locator('#talks');
+
+  const ticket = section.locator('.talk-ticket');
+  await expect(ticket.locator('h4 a')).toHaveAttribute('href', '/charlas/libro-tecnoteca-2026');
+  await expect(ticket.locator('.talk-stub')).toHaveAttribute('datetime', '2026-12-16');
+  await expect(ticket.locator('.talk-ticket-k')).toHaveText('faltan 8 días');
+  await expect(ticket.locator('.talk-ticket-where')).toHaveText('Tecnoteca Rosario · LAB 2 · 16:00-17:30');
+  await expect(ticket.getByRole('link', { name: 'Pedí tu lugar' })).toHaveAttribute('href', 'https://luma.com/qvbvetbz');
+  await expect(ticket.locator('.talk-ticket-pic img')).toHaveAttribute('src', '/charlas/libro-tecnoteca-2026/thumb.webp');
+
+  // Recognition: IBM's programme, then the talks' own, newest first, each to its page.
+  const awards = section.locator('.award-list > li');
+  await expect(awards.locator('.award-name')).toHaveText(['IBM Rising Champions', 'Expositor Distinguido en Seguridad Informática', 'Mejor Exposición']);
+  await expect(awards.locator('.award-year')).toHaveText(['2026', '2024', '2024']);
+  await expect(awards.first().locator('a')).toHaveAttribute('href', 'https://developer.ibm.com/community/ibm-rising-champions/');
+  await expect(awards.nth(1).locator('a')).toHaveAttribute('href', '/charlas/cacic-2024');
+  await expect(awards.nth(2).locator('a')).toHaveAttribute('href', '/charlas/sacs-jaiio-2024');
+
+  // The other talks are cards, each a link to its page and topped by the Tux of its announcement
+  // (decorative: the title says what the card is).
+  const first = section.locator('.talk-shelf .talk').first();
+  await expect(first.locator('h4 a')).toHaveAttribute('href', '/charlas/rossec-2026');
+  await expect(first.locator('img.talk-pic')).toHaveAttribute('src', '/charlas/rossec-2026/thumb.webp');
+  await expect(first.locator('img.talk-pic')).toHaveAttribute('alt', '');
+});
+
+test('the community programmes under the certifications: AWS Community Builder, then IBM Rising Champions', async ({ page }) => {
+  test.skip(test.info().project.name !== 'desktop', 'viewport independent; run once');
+  for (const path of ['/', '/en/']) {
+    await page.goto(path);
+    const rows = page.locator('.community');
+    await expect(rows.locator('a')).toHaveText(['AWS Community Builder', 'IBM Rising Champions']);
+    await expect(rows.nth(0).locator('a')).toHaveAttribute('href', 'https://builder.aws.com/community/vtsecurity');
+    await expect(rows.nth(1).locator('a')).toHaveAttribute('href', 'https://developer.ibm.com/community/ibm-rising-champions/');
+    // IBM's own badge (small enough that the build inlines it), beside the name that says what it is
+    const badge = rows.nth(1).locator('img.community-badge');
+    await badge.scrollIntoViewIfNeeded();
+    await expect.poll(() => badge.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(144);
+    await expect(rows.nth(1)).toContainText('IBM Contributor 2026');
+  }
 });

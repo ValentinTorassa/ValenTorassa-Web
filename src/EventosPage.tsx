@@ -1,4 +1,4 @@
-import { Clock3 } from 'lucide-react';
+import { ArrowRight, Clock3 } from 'lucide-react';
 import { eventsPageByLanguage, talkLabelsByLanguage } from './eventsContent';
 import { talks } from './events';
 import { splitTalks } from './eventSchedule';
@@ -27,46 +27,60 @@ function EventosPage({ language }: { language: Language }) {
       />
 
       <main className="events-page">
-        <header className="events-hero" id="top">
-          <span className="eyebrow">{copy.eyebrow}</span>
-          <h1>{copy.title}</h1>
-          <p>{copy.intro}</p>
-          <p className="events-timezone">
-            <Clock3 aria-hidden="true" />
-            {copy.timezoneNote}
-          </p>
-          <div className="events-hero-links">
-            <a className="events-archive-link" href={localePath(language, '/charlas')}>{copy.archiveLabel} <span aria-hidden="true">↗</span></a>
-            <a className="events-archive-link" href={localePath(language, '/speaker-kit')}>{copy.speakerKitLabel} <span aria-hidden="true">↗</span></a>
+        <header className="events-hero wrap" id="top">
+          <div className="events-hero-text">
+            <span className="eyebrow">{copy.eyebrow}</span>
+            <h1>{copy.title}</h1>
+            <p>{copy.intro}</p>
+          </div>
+          <div className="events-hero-side">
+            <p className="events-timezone">
+              <Clock3 aria-hidden="true" />
+              {copy.timezoneNote}
+            </p>
+            <div className="events-hero-links">
+              <a className="events-archive-link" href={localePath(language, '/charlas')}>
+                {copy.archiveLabel}
+                <ArrowRight aria-hidden="true" />
+              </a>
+              <a className="events-archive-link" href={localePath(language, '/speaker-kit')}>
+                {copy.speakerKitLabel}
+                <ArrowRight aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </header>
 
         <section className="events-section" id="proximas" aria-labelledby="proximas-title">
-          <div className="events-section-head">
-            <h2 id="proximas-title">{copy.upcomingTitle}</h2>
-            <span className="events-count">{upcoming.length}</span>
+          <div className="wrap">
+            <div className="events-section-head">
+              <h2 id="proximas-title">{copy.upcomingTitle}</h2>
+              <span className="events-count">{upcoming.length}</span>
+            </div>
+            {upcoming.length > 0 ? (
+              <TalkList talks={upcoming} language={language} labels={labels} today={today} isPast={false} featureFirst />
+            ) : (
+              <p className="events-empty">{copy.emptyUpcoming}</p>
+            )}
           </div>
-          {upcoming.length > 0 ? (
-            <TalkList talks={upcoming} language={language} labels={labels} today={today} isPast={false} />
-          ) : (
-            <p className="events-empty">{copy.emptyUpcoming}</p>
-          )}
         </section>
 
         <section className="events-section is-past" id="pasadas" aria-labelledby="pasadas-title">
-          <div className="events-section-head">
-            <h2 id="pasadas-title">{copy.pastTitle}</h2>
-            <span className="events-count">{past.length}</span>
+          <div className="wrap">
+            <div className="events-section-head">
+              <h2 id="pasadas-title">{copy.pastTitle}</h2>
+              <span className="events-count">{past.length}</span>
+            </div>
+            {past.length > 0 ? (
+              <TalkList talks={past} language={language} labels={labels} today={today} isPast />
+            ) : (
+              <p className="events-empty">{copy.emptyPast}</p>
+            )}
           </div>
-          {past.length > 0 ? (
-            <TalkList talks={past} language={language} labels={labels} today={today} isPast />
-          ) : (
-            <p className="events-empty">{copy.emptyPast}</p>
-          )}
         </section>
       </main>
 
-      <SiteFooter backToTopLabel={siteContent.footer.backToTopLabel} />
+      <SiteFooter language={language} backToTopLabel={siteContent.footer.backToTopLabel} navItems={copy.navItems} />
     </div>
   );
 }

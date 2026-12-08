@@ -39,6 +39,9 @@ import comandleScreenshot from './assets/projects/comandle.webp';
 import quartermasterScreenshot from './assets/projects/quartermaster.webp';
 import archivistScreenshot from './assets/projects/archivist.webp';
 import tidbitScreenshot from './assets/projects/tidbit.webp';
+// Cyber Monsters: a flipped card on the live site, in each language, at 1280×800.
+import cyberMonstersEs from './assets/projects/cyber-monsters-es.webp';
+import cyberMonstersEn from './assets/projects/cyber-monsters-en.webp';
 
 import { siteChromeByLanguage, siteNav, type HeaderLabels, type Language, type NavItem } from './siteContent';
 
@@ -46,6 +49,9 @@ export type StackTag = string | {
   label: string;
   icon?: IconType;
 };
+
+/** The topics the project shelf filters by. A project can sit under several. */
+export type ProjectTopic = 'security' | 'ai' | 'linux' | 'web' | 'legios';
 
 export type FeaturedRepo = {
   name: string;
@@ -55,7 +61,7 @@ export type FeaturedRepo = {
   languageColor: string;
   tags: StackTag[];
   tone: string;
-  featured?: boolean;
+  topics: ProjectTopic[];
   previewImage?: string;
   previewKind?: 'screenshot' | 'photo';
   previewAlt?: string;
@@ -72,8 +78,14 @@ export type FeaturedRepo = {
  */
 export type PrivateProject = Omit<
   FeaturedRepo,
-  'href' | 'featured' | 'siteHref'
+  'href' | 'siteHref'
 >;
+
+/** Work with a public site and private code (Cyber Monsters): its card links the site, never a repository. */
+export type SiteProject = Omit<FeaturedRepo, 'href' | 'siteHref'> & { siteHref: string };
+
+/** A distinction that is not a talk's (the talks' own come from events.ts). */
+export type Recognition = { name: string; at: string; year: string; href: string };
 
 type PageContent = {
   documentTitle: string;
@@ -113,6 +125,8 @@ type PageContent = {
       /** Public writing about this role, shown under the description. */
       writing?: { label: string; links: Array<{ label: string; href: string }> };
     }>;
+    /** Heading over the roles before the current one. */
+    earlierLabel: string;
   };
   education: {
     eyebrow: string;
@@ -127,8 +141,8 @@ type PageContent = {
       icon: IconType;
       tone: string;
     }>;
-    /** A community programme, shown under the certifications: it is not one. */
-    community: { label: string; name: string; text: string; href: string };
+    /** The community programmes, shown under the certifications (they are not ones): AWS, then IBM. */
+    communities: { label: string; name: string; text: string; href: string; kind: 'aws' | 'ibm' }[];
   };
   stack: {
     eyebrow: string;
@@ -145,35 +159,48 @@ type PageContent = {
     talksEyebrow: string;
     talksTitle: string;
     talksIntro: string;
-    upcomingTalksLabel: string;
-    previousTalksLabel: string;
     nextTalkLabel: string;
     allTalksLabel: string;
     hubLabel: string;
     /** Link to /speaker-kit, the page for event organizers. */
     speakerKitLabel: string;
     openTalkLabel: string;
-    openProjectLabel: string;
     openRepoLabel: string;
-    additionalLabel: string;
     contributionLabel: string;
     contributionProof: string;
     githubProfileLabel: string;
     repos: FeaturedRepo[];
-    /** Heading over the private-work cards, below the open-source grid. */
-    privateWorkLabel: string;
     /** Shown where a public card links its repository. */
     privateCodeLabel: string;
     privateProjects: PrivateProject[];
-    /** Legios, the open source studio with Sol Soletti, below the featured grid. */
+    /** Legios, the open source studio with Sol Soletti: its card and apps sit in the project shelf. */
     legios: {
       label: string;
+      kind: string;
       intro: string;
       links: Array<{ label: string; href: string }>;
-      projects: Array<{ name: string; href: string; repo: string; image: string; alt: string; text: string }>;
+      projects: Array<{ name: string; href: string; repo: string; image: string; alt: string; text: string; topics: ProjectTopic[] }>;
     };
-    /** Extra rows in "More work", after the Podman contribution. */
-    moreWork: Array<{ label: string; text: string; links: Array<{ label: string; href: string }> }>;
+    /** Extra work after the Podman contribution, at the end of the shelf. */
+    moreWork: Array<{ label: string; kind: string; text: string; topics: ProjectTopic[]; links: Array<{ label: string; href: string }> }>;
+    /** What the Podman card says it is. */
+    contributionKind: string;
+    /** Public sites with private code, on the shelf right after the first repository. */
+    siteProjects: SiteProject[];
+    /** The list beside the next talk: these, then every talk with a recognition, newest first. */
+    recognitionTitle: string;
+    recognitions: Recognition[];
+    /** The filter over the shelf: its name and one word per topic. */
+    filtersLabel: string;
+    topicLabels: Record<'all' | ProjectTopic, string>;
+    shelfLabel: string;
+    /** The full list under the shelf, closed until opened. */
+    indexLabel: string;
+    indexHint: string;
+    moreTalksLabel: string;
+    /** The arrows of every shelf on the page. */
+    shelfPrevious: string;
+    shelfNext: string;
   };
   contact: {
     eyebrow: string;
@@ -183,7 +210,6 @@ type PageContent = {
     copyEmailLabel: string;
     copiedEmailLabel: string;
     socialLabel: string;
-    youtubeLabel: string;
     timezone: string;
   };
   footer: {
@@ -242,7 +268,7 @@ const repoFacts = {
     languageColor: '#ff7a45',
     tags: [{ label: 'Astro', icon: SiAstro }, 'Linux', 'Networking', 'Security'],
     tone: 'learning',
-    featured: true,
+    topics: ['security', 'linux'] as ProjectTopic[],
     previewImage: openSecurityLabsPreview,
     previewKind: 'screenshot' as const,
     previewAddress: 'securitylabs.valentorassa.com',
@@ -255,6 +281,7 @@ const repoFacts = {
     languageColor: '#89e051',
     tags: ['DEP-3', 'Ubuntu', 'CVE', 'Patch provenance'],
     tone: 'security',
+    topics: ['security', 'linux'] as ProjectTopic[],
     previewImage: securityFixesScreenshot,
     previewKind: 'screenshot' as const,
     previewAddress: 'github.com/ValentinTorassa/VT-Security-Fixes',
@@ -266,6 +293,7 @@ const repoFacts = {
     languageColor: '#00add8',
     tags: [{ label: 'Go', icon: SiGo }, { label: 'Redis', icon: SiRedis }, 'WebCrypto', 'One-time links'],
     tone: 'security',
+    topics: ['security', 'web'] as ProjectTopic[],
     siteHref: 'https://secretshare.valentorassa.com',
     previewImage: secretShareScreenshot,
     previewKind: 'screenshot' as const,
@@ -278,6 +306,7 @@ const repoFacts = {
     languageColor: '#3178c6',
     tags: ['Next.js', 'TypeScript', 'Turso', 'Publishing API'],
     tone: 'product',
+    topics: ['web'] as ProjectTopic[],
     siteHref: 'https://vtsecurity.com.ar',
     previewImage: plumaScreenshot,
     previewKind: 'screenshot' as const,
@@ -290,6 +319,7 @@ const repoFacts = {
     languageColor: '#f7c95a',
     tags: ['Linux', 'USB', 'libusb', 'systemd'],
     tone: 'systems',
+    topics: ['linux'] as ProjectTopic[],
     previewImage: ragnarosPhoto,
     previewKind: 'photo' as const,
     previewAddress: 'VT-Ragnaros / USB',
@@ -301,6 +331,7 @@ const repoFacts = {
     languageColor: '#d98a54',
     tags: ['Rust', 'Linux /proc', 'Processes', 'Networks'],
     tone: 'systems',
+    topics: ['linux'] as ProjectTopic[],
     previewImage: lensScreenshot,
     previewKind: 'screenshot' as const,
     previewAddress: 'VT-Lens / demo',
@@ -312,7 +343,7 @@ const repoFacts = {
     languageColor: '#f05138',
     tags: [{ label: 'Swift', icon: SiSwift }, 'macOS', 'Network Extension', 'AI agents'],
     tone: 'security',
-    featured: true,
+    topics: ['security', 'ai'] as ProjectTopic[],
     siteHref: 'https://blackice-macos.vercel.app',
     previewImage: blackiceScreenshot,
     previewKind: 'screenshot' as const,
@@ -325,6 +356,7 @@ const repoFacts = {
     languageColor: '#f7c95a',
     tags: ['MCP', 'Prompt injection', 'Default-deny', 'Audit log'],
     tone: 'security',
+    topics: ['security', 'ai'] as ProjectTopic[],
     previewImage: agentFirewallDemo,
     previewKind: 'screenshot' as const,
     previewAddress: 'VT-Agent-Firewall / demo',
@@ -336,6 +368,7 @@ const repoFacts = {
     languageColor: '#f1e05a',
     tags: ['Linux', 'Terminal', 'Web', 'Legios'],
     tone: 'learning',
+    topics: ['linux', 'web', 'legios'] as ProjectTopic[],
     siteHref: 'https://comandle.valentorassa.com/?ref=portfolio',
     previewImage: comandleScreenshot,
     previewKind: 'screenshot' as const,
@@ -355,14 +388,14 @@ const esRepos: FeaturedRepo[] = [
     description: 'Laboratorios abiertos en español para aprender Linux, redes, backend y seguridad viendo cómo funcionan los sistemas por dentro. Son seis rutas; los ejercicios se hacen en tu máquina y no hace falta crear una cuenta.',
   },
   {
-    ...repoFacts.agentFirewall,
-    previewAlt: 'Demo de VT-Agent-Firewall en la terminal: cada pedido del agente, permitido o bloqueado, con su regla',
-    description: 'Gateway local entre un agente de IA y sus herramientas: archivos, shell, red y MCP. Bloquea lo que la política no permite, pide aprobación humana y registra cada decisión. Es un laboratorio, probado contra 58 casos de prompt injection; no está pensado para producción.',
-  },
-  {
     ...repoFacts.comandle,
     previewAlt: 'Pantalla de comandle con el tablero vacío del comando del día y el teclado',
     description: 'Adiviná el comando de Linux o de seguridad del día en seis intentos, desde la terminal o el navegador. Al final te explica qué hace. Lleva más de 1.500 partidas.',
+  },
+  {
+    ...repoFacts.agentFirewall,
+    previewAlt: 'Demo de VT-Agent-Firewall en la terminal: cada pedido del agente, permitido o bloqueado, con su regla',
+    description: 'Gateway local entre un agente de IA y sus herramientas: archivos, shell, red y MCP. Bloquea lo que la política no permite, pide aprobación humana y registra cada decisión. Es un laboratorio, probado contra 58 casos de prompt injection; no está pensado para producción.',
   },
   {
     ...repoFacts.securityFixes,
@@ -403,14 +436,14 @@ const enRepos: FeaturedRepo[] = [
     description: 'Open Spanish-language labs for learning Linux, networking, backend systems, and security by seeing how they work underneath. Six learning paths; the exercises run on your own machine, with no account needed.',
   },
   {
-    ...repoFacts.agentFirewall,
-    previewAlt: 'VT-Agent-Firewall demo in the terminal: each agent request, allowed or blocked, with its rule',
-    description: 'A local gateway between an AI agent and its tools: files, shell, network, and MCP. It blocks whatever the policy does not allow, asks a human for approval, and logs every decision. It is a lab, tested against 58 prompt injection cases, and not meant for production.',
-  },
-  {
     ...repoFacts.comandle,
     previewAlt: 'comandle with the empty board for the command of the day and the keyboard',
     description: 'Guess the Linux or security command of the day in six tries, from the terminal or the browser. At the end it explains what the command does. More than 1,500 games played so far.',
+  },
+  {
+    ...repoFacts.agentFirewall,
+    previewAlt: 'VT-Agent-Firewall demo in the terminal: each agent request, allowed or blocked, with its rule',
+    description: 'A local gateway between an AI agent and its tools: files, shell, network, and MCP. It blocks whatever the policy does not allow, asks a human for approval, and logs every decision. It is a lab, tested against 58 prompt injection cases, and not meant for production.',
   },
   {
     ...repoFacts.securityFixes,
@@ -445,6 +478,7 @@ const radarFacts = {
   languageColor: '#3178c6',
   tags: ['Next.js', 'TypeScript', 'Tailscale', 'Gatus'],
   tone: 'product',
+  topics: ['web'] as ProjectTopic[],
   previewImage: radarAudienceScreenshot,
   previewKind: 'screenshot' as const,
   previewSize: { width: 2143, height: 734 },
@@ -476,10 +510,25 @@ const teramotPosts = [
 
 const awsBuilderProfile = 'https://builder.aws.com/community/vtsecurity';
 const legiosApps = {
-  quartermaster: { name: 'quartermaster', href: 'https://quartermaster.legios.com.ar/', repo: 'https://github.com/legiosai/quartermaster', image: quartermasterScreenshot },
-  archivist: { name: 'archivist', href: 'https://archivist.legios.com.ar/', repo: 'https://github.com/legiosai/archivist', image: archivistScreenshot },
-  tidbit: { name: 'tidbit', href: 'https://tidbit.legios.com.ar/', repo: 'https://github.com/legiosai/tidbit', image: tidbitScreenshot },
+  quartermaster: { name: 'quartermaster', href: 'https://quartermaster.legios.com.ar/', repo: 'https://github.com/legiosai/quartermaster', image: quartermasterScreenshot, topics: ['ai', 'legios'] as ProjectTopic[] },
+  archivist: { name: 'archivist', href: 'https://archivist.legios.com.ar/', repo: 'https://github.com/legiosai/archivist', image: archivistScreenshot, topics: ['web', 'legios'] as ProjectTopic[] },
+  tidbit: { name: 'tidbit', href: 'https://tidbit.legios.com.ar/', repo: 'https://github.com/legiosai/tidbit', image: tidbitScreenshot, topics: ['web', 'legios'] as ProjectTopic[] },
 };
+/** Cyber Monsters: the site is public and the code is not, so its card links the site only. The
+ * pages are built by a Python pipeline. */
+const cyberMonstersFacts = {
+  name: 'Cyber Monsters',
+  siteHref: 'https://cybermonsters.vtsecurity.com.ar',
+  language: 'Python',
+  languageColor: '#f7c95a',
+  tags: ['CISA KEV', 'CVE', 'CVSS'],
+  tone: 'security',
+  topics: ['security'] as ProjectTopic[],
+  previewKind: 'screenshot' as const,
+  previewAddress: 'cybermonsters.vtsecurity.com.ar',
+};
+/** IBM Rising Champions: on 3 Dec 2026 IBM wrote that he earned one or more badges in the 2026 program. */
+const ibmRisingChampions = { name: 'IBM Rising Champions', at: 'IBM Developer', year: '2026', href: 'https://developer.ibm.com/community/ibm-rising-champions/' };
 const legiosLinks = [
   { label: 'legios.com.ar', href: 'https://legios.com.ar/' },
   { label: 'github.com/legiosai', href: 'https://github.com/legiosai' },
@@ -513,7 +562,7 @@ export const contentByLanguage: Record<Language, PageContent> = {
       photoAlt: 'Valentín Torassa Colombero',
       text: [
         'Soy Valentín. Trabajo en seguridad cloud y backend, y hoy lidero ciberseguridad y compliance en Teramot.',
-        'Doy charlas sobre seguridad en agentes de IA y comparto lo que aprendo en el blog.',
+        'Doy charlas sobre seguridad en agentes de IA y comparto lo que aprendo en mi blog.',
       ],
     },
     experience: {
@@ -564,6 +613,7 @@ export const contentByLanguage: Record<Language, PageContent> = {
           hideCompanyLabel: true,
         },
       ],
+      earlierLabel: 'Antes',
     },
     education: {
       eyebrow: 'formación',
@@ -591,12 +641,10 @@ export const contentByLanguage: Record<Language, PageContent> = {
           status: 'Certificado obtenido',
         },
       ],
-      community: {
-        label: 'Comunidad',
-        name: 'AWS Community Builder',
-        text: 'Primer año en el programa.',
-        href: awsBuilderProfile,
-      },
+      communities: [
+        { label: 'Comunidad', name: 'AWS Community Builder', text: 'Primer año en el programa.', href: awsBuilderProfile, kind: 'aws' },
+        { label: 'Comunidad', name: ibmRisingChampions.name, text: 'Insignia IBM Contributor 2026.', href: ibmRisingChampions.href, kind: 'ibm' },
+      ],
       certifications: [
         {
           name: 'CompTIA Security+',
@@ -655,26 +703,41 @@ export const contentByLanguage: Record<Language, PageContent> = {
       title: 'Proyectos seleccionados',
       talksEyebrow: 'charlas',
       talksTitle: 'Charlas y reconocimiento',
-      talksIntro: 'En 2026 di charlas en Ekoparty (cinco), DebConf26, CACIC, JCC, Hacking Day y ROS:SEC, y clases invitadas en la UAI. Cada charla tiene su página con las slides.',
-      upcomingTalksLabel: 'Próximas charlas',
-      previousTalksLabel: 'Charlas y reconocimientos anteriores',
+      talksIntro: 'Muchas de mis charlas salen de algo que construí: el firewall para agentes, los parches para Ubuntu, el aporte a Podman. Cada una tiene su página con las slides.',
       nextTalkLabel: 'Próxima charla',
       allTalksLabel: 'Ver todas las charlas',
-      hubLabel: 'Explorar las charlas y sus slides',
+      hubLabel: 'Slides y papers',
       speakerKitLabel: 'Invitarme a tu evento',
       openTalkLabel: 'Ver agenda oficial',
-      openProjectLabel: 'Abrir Open Security Labs',
       openRepoLabel: 'Repositorio',
-      additionalLabel: 'Más trabajo',
       contributionLabel: 'Contribución a Podman',
       contributionProof: 'Soporte de reintentos para manifest push, integrado upstream.',
+      contributionKind: 'Contribución',
       githubProfileLabel: 'Ver todos los repositorios',
+      siteProjects: [
+        {
+          ...cyberMonstersFacts,
+          previewImage: cyberMonstersEs,
+          previewAlt: 'Una carta de Cyber Monsters dada vuelta: el monstruo a la izquierda y, a la derecha, el truco contado como una historia, la gravedad, la chance de ataque y cómo se arregla',
+          description: 'Cada lunes, cinco vulnerabilidades que ya se están explotando, convertidas en cartas de monstruo. Son las que más importan entre las que CISA sumó la semana anterior a su catálogo KEV, explicadas en simple, en español y en inglés.',
+        },
+      ],
+      recognitionTitle: 'Reconocimientos',
+      recognitions: [ibmRisingChampions],
+      filtersLabel: 'Filtrar por tema',
+      topicLabels: { all: 'Todos', security: 'Seguridad', ai: 'IA y agentes', linux: 'Linux', web: 'Web', legios: 'Legios' },
+      shelfLabel: 'Proyectos',
+      indexLabel: 'Índice completo',
+      indexHint: 'Cada proyecto con su descripción y sus enlaces',
+      moreTalksLabel: 'Más charlas',
+      shelfPrevious: 'Ver anteriores',
+      shelfNext: 'Ver siguientes',
       repos: esRepos,
-      privateWorkLabel: 'trabajo privado',
       privateCodeLabel: 'Acceso privado',
       privateProjects: esPrivateProjects,
       legios: {
         label: 'Legios',
+        kind: 'Estudio open source',
         intro: 'Legios es el estudio open source que armamos con Sol Soletti. Publicamos las herramientas que primero necesitamos nosotros; comandle también es de Legios.',
         links: legiosLinks,
         projects: [
@@ -686,12 +749,16 @@ export const contentByLanguage: Record<Language, PageContent> = {
       moreWork: [
         {
           label: 'Dotfiles',
+          kind: 'Configuración',
           text: 'Mi configuración de terminal y editor para macOS y Linux.',
+          topics: ['linux'],
           links: devSetupLinks,
         },
         {
           label: 'Homelab',
+          kind: 'Infraestructura',
           text: 'Mi servidor casero como plano reproducible: monitoreo, restore probado cada semana y un standby frío en AWS.',
+          topics: ['linux'],
           links: [
             { label: 'Repositorio', href: 'https://github.com/ValentinTorassa/homelab-blueprint' },
             { label: 'Artículo en AWS Builder Center', href: awsStandbyArticle },
@@ -707,7 +774,6 @@ export const contentByLanguage: Record<Language, PageContent> = {
       copyEmailLabel: 'Copiar email',
       copiedEmailLabel: 'Email copiado',
       socialLabel: 'Perfiles sociales',
-      youtubeLabel: 'Ver en YouTube',
       timezone: 'UTC-3 · Rosario',
     },
     footer: siteChromeByLanguage.es.footer,
@@ -733,7 +799,7 @@ export const contentByLanguage: Record<Language, PageContent> = {
       photoAlt: 'Valentín Torassa Colombero',
       text: [
         "I'm Valentín. I work on cloud security and backend systems, and I lead cybersecurity and compliance at Teramot.",
-        'I give talks on security for AI agents and share what I learn on the blog.',
+        'I give talks on security for AI agents and share what I learn on my blog.',
       ],
     },
     experience: {
@@ -784,6 +850,7 @@ export const contentByLanguage: Record<Language, PageContent> = {
           hideCompanyLabel: true,
         },
       ],
+      earlierLabel: 'Before',
     },
     education: {
       eyebrow: 'education',
@@ -811,12 +878,10 @@ export const contentByLanguage: Record<Language, PageContent> = {
           status: 'Certificate obtained',
         },
       ],
-      community: {
-        label: 'Community',
-        name: 'AWS Community Builder',
-        text: 'First year in the programme.',
-        href: awsBuilderProfile,
-      },
+      communities: [
+        { label: 'Community', name: 'AWS Community Builder', text: 'First year in the programme.', href: awsBuilderProfile, kind: 'aws' },
+        { label: 'Community', name: ibmRisingChampions.name, text: 'IBM Contributor 2026 badge.', href: ibmRisingChampions.href, kind: 'ibm' },
+      ],
       certifications: [
         {
           name: 'CompTIA Security+',
@@ -875,26 +940,41 @@ export const contentByLanguage: Record<Language, PageContent> = {
       title: 'Selected work',
       talksEyebrow: 'talks',
       talksTitle: 'Talks and recognition',
-      talksIntro: 'In 2026 I spoke at Ekoparty (five talks), DebConf26, CACIC, JCC, Hacking Day, and ROS:SEC, and gave guest classes at UAI. Each talk has its own page with the slides.',
-      upcomingTalksLabel: 'Upcoming talks',
-      previousTalksLabel: 'Previous talks and recognition',
+      talksIntro: 'Many of my talks come out of something I built: the agent firewall, the Ubuntu patches, the Podman contribution. Each one has its own page with the slides.',
       nextTalkLabel: 'Upcoming talk',
       allTalksLabel: 'See all talks',
-      hubLabel: 'Browse the talks and their slides',
+      hubLabel: 'Slides and papers',
       speakerKitLabel: 'Invite me to your event',
       openTalkLabel: 'View official schedule',
-      openProjectLabel: 'Open Open Security Labs',
       openRepoLabel: 'Repository',
-      additionalLabel: 'More work',
       contributionLabel: 'Podman contribution',
       contributionProof: 'Retry support for manifest push, merged upstream.',
+      contributionKind: 'Contribution',
       githubProfileLabel: 'View all repositories',
+      siteProjects: [
+        {
+          ...cyberMonstersFacts,
+          previewImage: cyberMonstersEn,
+          previewAlt: 'A flipped Cyber Monsters card: the monster on the left and, on the right, the trick told as a story, the severity, the attack odds, and how to fix it',
+          description: 'Every Monday, five vulnerabilities that are already being exploited, turned into monster cards. They are the ones that matter most among those CISA added to its KEV catalog the week before, explained in plain words, in Spanish and English.',
+        },
+      ],
+      recognitionTitle: 'Recognition',
+      recognitions: [ibmRisingChampions],
+      filtersLabel: 'Filter by topic',
+      topicLabels: { all: 'All', security: 'Security', ai: 'AI and agents', linux: 'Linux', web: 'Web', legios: 'Legios' },
+      shelfLabel: 'Projects',
+      indexLabel: 'Full index',
+      indexHint: 'Every project with its description and links',
+      moreTalksLabel: 'More talks',
+      shelfPrevious: 'Show previous',
+      shelfNext: 'Show next',
       repos: enRepos,
-      privateWorkLabel: 'private work',
       privateCodeLabel: 'Private access',
       privateProjects: enPrivateProjects,
       legios: {
         label: 'Legios',
+        kind: 'Open source studio',
         intro: 'Legios is the open source studio Sol Soletti and I started. We publish the tools we needed first ourselves; comandle is a Legios project too.',
         links: legiosLinks,
         projects: [
@@ -906,12 +986,16 @@ export const contentByLanguage: Record<Language, PageContent> = {
       moreWork: [
         {
           label: 'Dotfiles',
+          kind: 'Setup',
           text: 'My terminal and editor setup for macOS and Linux.',
+          topics: ['linux'],
           links: devSetupLinks,
         },
         {
           label: 'Homelab',
+          kind: 'Infrastructure',
           text: 'My home server as a reproducible blueprint: monitoring, a restore tested every week, and a cold standby in AWS.',
+          topics: ['linux'],
           links: [
             { label: 'Repository', href: 'https://github.com/ValentinTorassa/homelab-blueprint' },
             { label: 'Article on AWS Builder Center', href: awsStandbyArticle },
@@ -927,7 +1011,6 @@ export const contentByLanguage: Record<Language, PageContent> = {
       copyEmailLabel: 'Copy email',
       copiedEmailLabel: 'Email copied',
       socialLabel: 'Social profiles',
-      youtubeLabel: 'Watch on YouTube',
       timezone: 'UTC-3 · Rosario',
     },
     footer: siteChromeByLanguage.en.footer,

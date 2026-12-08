@@ -21,7 +21,7 @@ import { countBookClick } from './bookMetrics';
 
 const coverAvif = `${coverAvif360} 360w, ${coverAvif540} 540w, ${coverAvif720} 720w`;
 const coverWebp = `${coverWebp360} 360w, ${coverWebp540} 540w, ${coverWebp720} 720w`;
-const coverSizes = '(min-width: 900px) 340px, 200px';
+const coverSizes = '(min-width: 900px) 380px, 260px';
 
 /**
  * /libro for one market (see `Market`): the build renders it for each, and the
@@ -110,12 +110,17 @@ function LibroPage({ language, market }: { language: Language; market: Market })
             <p className="book-sample-meta">{sample.meta}</p>
           </div>
 
+          {/* The printed book as an object on the page: the cover, the block of pages and the back cover behind it. */}
           <figure className="book-cover">
-            <picture>
-              <source type="image/avif" srcSet={coverAvif} sizes={coverSizes} />
-              <source type="image/webp" srcSet={coverWebp} sizes={coverSizes} />
-              <img src={coverFallback} alt={page.coverAlt} width={540} height={714} decoding="async" fetchPriority="high" />
-            </picture>
+            <div className="book-object">
+              <span className="book-back" aria-hidden="true" />
+              <span className="book-pages" aria-hidden="true" />
+              <picture>
+                <source type="image/avif" srcSet={coverAvif} sizes={coverSizes} />
+                <source type="image/webp" srcSet={coverWebp} sizes={coverSizes} />
+                <img src={coverFallback} alt={page.coverAlt} width={540} height={714} decoding="async" fetchPriority="high" />
+              </picture>
+            </div>
           </figure>
         </header>
 
@@ -261,22 +266,24 @@ function LibroPage({ language, market }: { language: Language; market: Market })
           </div>
         </section>
 
-        <section className="book-section book-audience" id="para-quien" aria-labelledby="para-quien-title">
-          <h2 id="para-quien-title">{page.audience.title}</h2>
-          <p>{page.audience.text}</p>
-        </section>
+        <div className="book-pair">
+          <section className="book-section book-audience" id="para-quien" aria-labelledby="para-quien-title">
+            <h2 id="para-quien-title">{page.audience.title}</h2>
+            <p>{page.audience.text}</p>
+          </section>
 
-        <section className="book-section" id="ficha" aria-labelledby="ficha-title">
-          <h2 id="ficha-title">{page.details.title}</h2>
-          <dl className="book-card book-details">
-            {page.details.items.map((item) => (
-              <div key={item.label}>
-                <dt>{item.label}</dt>
-                <dd>{item.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+          <section className="book-section" id="ficha" aria-labelledby="ficha-title">
+            <h2 id="ficha-title">{page.details.title}</h2>
+            <dl className="book-card book-details">
+              {page.details.items.map((item) => (
+                <div key={item.label}>
+                  <dt>{item.label}</dt>
+                  <dd>{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </div>
 
         <section className="book-section" id="autor" aria-labelledby="autor-title">
           <div className="book-card book-author">
@@ -303,7 +310,7 @@ function LibroPage({ language, market }: { language: Language; market: Market })
         </section>
       </main>
 
-      <SiteFooter backToTopLabel={siteContent.footer.backToTopLabel} />
+      <SiteFooter language={language} backToTopLabel={siteContent.footer.backToTopLabel} navItems={page.navItems} />
     </div>
   );
 }

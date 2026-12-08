@@ -1,26 +1,17 @@
 /*
- * /charlas: a 3D stage. The deck plays on a tilted screen on the right, the
- * dots behind it draw the talk's icon (src/hubScene.ts), the text sits bottom
- * left, and the selector runs along the bottom. Same ground, accent and
- * corners as the rest of the site: graphite, one teal, 4px, no glows.
+ * /charlas and /charlas/<id>: one screen on a desktop. The talk on the left, its deck (or reel,
+ * poster, paper) in a window on the right, and the selector along the bottom, in a tray. The
+ * dots that peek out from behind the window draw the talk's icon (src/hubScene.ts).
+ * Tokens and the shared pieces come from index.css: white by default, dark with the moon.
  */
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 .hub {
-  --mint: #62dfd2;
-  --deck-h: 150px;
-  --paper: #f3f1ea;
+  /* a wider measure than the other pages: the deck wants the room */
+  --w: 1360px;
+  --hub-inline: max(var(--pad), calc((100vw - var(--w)) / 2));
+  --tray-bg: var(--surface);
+  /* what the window has to leave free: header, tray, its own bar and some air */
+  --hub-chrome: 372px;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -28,12 +19,17 @@
   height: 100vh;
   height: 100dvh;
   min-height: 640px;
-  background: radial-gradient(ellipse 80% 70% at 50% 42%, #14161a 0%, #0b0c0e 60%, #060607 100%);
-  color: var(--paper);
   overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
 }
 
+/* The dots: a fixed layer behind everything, coloured from here so the theme can change them. */
 .hub-canvas {
+  --hub-dots: #5b4bd0;
+  --hub-dots-alpha: .34;
+  --hub-disc: #3fcbbd;
+  --hub-disc-alpha: .9;
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -42,160 +38,229 @@
   pointer-events: none;
 }
 
-/* ── top ─────────────────────────────────────────────────────────────────── */
-
-.hub > .topbar {
-  --bar-inline: 56px;
+:root[data-theme='dark'] .hub-canvas {
+  --hub-dots: #a99cff;
+  --hub-dots-alpha: .72;
+  --hub-disc: #62dfd2;
+  --hub-disc-alpha: .82;
 }
 
-/* ── main: text on the left, screen on the right ─────────────────────────── */
+/* ── main: the talk on the left, its window on the right ───────────────── */
 
 .hub-main {
   position: relative;
   z-index: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  align-items: end;
-  gap: 40px;
-  padding: 0 56px;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  align-items: center;
+  gap: clamp(32px, 4.4vw, 72px);
+  padding: clamp(16px, 3vh, 36px) var(--hub-inline);
 }
 
 .hub-info {
-  align-self: end;
-  max-width: 660px;
-  padding-bottom: 30px;
+  min-width: 0;
+  max-width: 560px;
 }
 
 .hub-count {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 0 0 18px;
+  margin: 0 0 22px;
   color: var(--muted);
-  font-family: var(--mono);
-  font-size: 1rem;
+  font: 500 12.5px/1 var(--mono);
+  letter-spacing: .08em;
   font-variant-numeric: tabular-nums;
 }
 
-/* The count stays on one line; a long kind label («Resumen extendido») wraps instead. */
 .hub-index {
   white-space: nowrap;
 }
 
+/* the same small square as the section eyebrows */
 .hub-count i {
-  width: 10px;
-  height: 10px;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--teal);
+}
+
+/* «Próxima», or the kind of a paper of its own: a chip like the ones on /eventos */
+.hub-soon {
+  --chip: var(--teal-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--chip) 38%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--chip) 8%, transparent);
+  color: var(--chip);
+  font: 500 11px/1 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hub-soon:not(.is-paper)::before {
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--mint);
+  background: currentColor;
+  content: '';
+}
+
+.hub-soon.is-paper {
+  --chip: var(--violet-text);
 }
 
 .hub-touch-controls {
   display: none;
 }
 
-.hub-soon {
-  color: var(--mint);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-/* A paper or poster of its own, in the tone of its page. */
-.hub-soon.is-paper {
-  color: var(--paper);
-}
-
 /* «Charlas»: the h1 of /charlas, and a plain line on /charlas/<id>, where the talk's title is the h1. */
 .hub-info .hub-title {
+  /* as wide as the word: the dots sit in the room it leaves */
+  width: fit-content;
   margin: 0;
-  font-family: var(--display);
-  font-size: clamp(3.4rem, 7vw, 6.6rem);
-  font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.04em;
+  font: 600 clamp(56px, 6.6vw, 104px)/.9 var(--sans);
+  letter-spacing: -.05em;
+  color: var(--text);
 }
 
 .hub-name {
-  margin: 22px 0 12px;
-  font-family: var(--display);
-  font-size: clamp(1.4rem, 2.3vw, 2.15rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  margin: 26px 0 12px;
+  font: 600 clamp(22px, 2.1vw, 31px)/1.16 var(--sans);
+  letter-spacing: -.022em;
+  color: var(--text);
   text-wrap: balance;
-  animation: hub-rise 0.45s ease both;
+  animation: hub-rise .5s var(--ease) both;
 }
 
 .hub-name.is-long {
-  font-size: clamp(1.2rem, 1.85vw, 1.7rem);
+  font-size: clamp(19px, 1.7vw, 24px);
+  line-height: 1.22;
 }
 
 .hub-meta {
   margin: 0;
   color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.95rem;
-  line-height: 1.6;
+  font: 400 13.5px/1.65 var(--mono);
+  text-wrap: pretty;
 }
 
+/* the day and the hours stay together: «11:15-12:00» never breaks at its dash */
+.hub-meta .is-when {
+  white-space: nowrap;
+}
+
+.hub-meta span:not(:last-child)::after {
+  color: var(--faint);
+  content: '\00a0·';
+}
+
+/* a recognition the talk got */
 .hub-note {
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: 0.95rem;
+  display: flex;
+  gap: 10px;
+  margin: 12px 0 0;
+  color: var(--amber-text);
+  font: 500 14.5px/1.45 var(--sans);
+}
+
+.hub-note::before {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-top: .52em;
+  border-radius: 2px;
+  background: var(--amber);
+  content: '';
 }
 
 .hub-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
-  margin-top: 30px;
+  gap: 10px 22px;
+  margin-top: 28px;
 }
 
+/* the main button: the deck, or the paper */
 .hub-open {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 24px;
-  border-radius: 4px;
-  background: var(--mint);
-  color: #04211d;
-  font-size: 1.02rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background-color 0.2s ease;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--teal);
+  color: var(--on-accent);
+  font: 500 14.5px/1 var(--mono);
+  white-space: nowrap;
+  transition: background-color .2s ease, transform .2s var(--ease);
 }
 
 .hub-open svg {
-  width: 20px;
-  height: 20px;
+  width: 17px;
+  height: 17px;
+  transition: transform .2s var(--ease);
 }
 
 a.hub-open:hover,
 a.hub-open:focus-visible {
-  background: #86e8de;
+  background: color-mix(in srgb, var(--teal) 84%, var(--text));
 }
 
+a.hub-open:hover svg {
+  transform: translateX(3px);
+}
+
+a.hub-open:active {
+  transform: translateY(1px);
+}
+
+/* no deck yet, or none public */
 .hub-open.is-off {
-  padding: 14px 22px;
-  border: 1px solid var(--line);
+  border: 1px dashed var(--line-2);
   background: transparent;
   color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: 13.5px;
 }
 
 .hub-link {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  min-height: 30px;
+  color: var(--text-2);
+  font: 500 13.5px/1.2 var(--mono);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: color .2s ease, text-decoration-color .2s ease;
+}
+
+.hub-link svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
   color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.9rem;
-  text-decoration: none;
+  transition: color .2s ease;
+}
+
+.hub-link:hover,
+.hub-link:focus-visible {
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+
+.hub-link:hover svg {
+  color: var(--text);
 }
 
 /* The reel's pause control reads like the links around it. */
@@ -206,22 +271,12 @@ a.hub-open:focus-visible {
   cursor: pointer;
 }
 
-.hub-link svg {
-  width: 16px;
-  height: 16px;
-}
-
-.hub-link:hover,
-.hub-link:focus-visible {
-  color: var(--paper);
-}
-
 /* The talk's photos: small, under its links. Each opens full size over the page. */
 .hub-photos {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin: 24px 0 0;
+  margin: 26px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -229,40 +284,47 @@ a.hub-open:focus-visible {
 .hub-photos a {
   display: block;
   overflow: hidden;
-  border-radius: 4px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
-  opacity: 0.8;
-  transition: opacity 0.2s ease, box-shadow 0.2s ease;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--line);
+  transition: transform .25s var(--ease), box-shadow .25s ease;
 }
 
 .hub-photos a:hover,
 .hub-photos a:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--paper);
-  opacity: 1;
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px var(--line-2), var(--shadow);
+}
+
+.hub-photos a:focus-visible {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--brand-text);
 }
 
 /* width and height come from the photo, so the strip holds its place while the thumbs load. */
 .hub-photos img {
   display: block;
   width: auto;
-  height: 72px;
+  height: 76px;
 }
 
+/* the photo, full size, over a dimmed page */
 .hub-photo-dialog {
   width: fit-content;
   max-width: calc(100vw - 32px);
   max-height: calc(100dvh - 32px);
   padding: 0;
   overflow: auto;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 4px;
-  background: #0b0c0e;
-  color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 40px 100px -40px rgba(0, 0, 0, .6);
 }
 
 .hub-photo-dialog::backdrop {
-  background: rgba(6, 6, 7, 0.88);
+  background: rgba(11, 12, 14, .78);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 
 .hub-photo-dialog:focus-visible {
@@ -278,7 +340,7 @@ a.hub-open:focus-visible {
   width: auto;
   max-width: min(calc(100vw - 34px), 1280px);
   height: auto;
-  max-height: calc(100dvh - 96px);
+  max-height: calc(100dvh - 100px);
 }
 
 .hub-photo-dialog figcaption {
@@ -286,20 +348,21 @@ a.hub-open:focus-visible {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 14px;
-  padding: 14px 16px 16px;
+  padding: 14px 18px 16px;
+  border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 0.92rem;
-  line-height: 1.4;
+  font: italic 400 16px/1.4 var(--serif);
 }
 
 .hub-photo-count {
-  color: var(--paper);
-  font-family: var(--mono);
-  font-size: 0.85rem;
+  color: var(--text-2);
+  font: 500 11.5px/1 var(--mono);
+  font-style: normal;
+  letter-spacing: .08em;
   font-variant-numeric: tabular-nums;
 }
 
-/* Over the photo's top right corner, like the screen's corner marks. */
+/* Over the photo's top right corner. */
 .hub-photo-controls {
   position: absolute;
   top: 12px;
@@ -314,19 +377,22 @@ a.hub-open:focus-visible {
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 4px;
-  background: rgba(10, 11, 12, 0.72);
-  color: var(--paper);
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 10px;
+  background: rgba(11, 12, 14, .62);
+  color: #fff;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   cursor: pointer;
+  transition: background-color .2s ease;
 }
 
 .hub-photo-controls button:hover {
-  background: rgba(10, 11, 12, 0.92);
+  background: rgba(11, 12, 14, .86);
 }
 
 .hub-photo-controls button:focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--teal);
   outline-offset: 2px;
 }
 
@@ -340,12 +406,17 @@ a.hub-open:focus-visible {
   overflow: hidden;
 }
 
+/* Apuntes: a quiet box under the talk, the newsletter its slides go out with */
 .hub-apuntes {
-  max-width: 560px;
-  margin: 20px 0 0;
-  color: var(--muted);
-  font-size: 0.92rem;
+  max-width: 540px;
+  margin: 26px 0 0;
+  padding: 12px 16px 13px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r);
+  color: var(--text-2);
+  font-size: 14.5px;
   line-height: 1.6;
+  text-wrap: pretty;
 }
 
 .hub-apuntes > svg {
@@ -354,19 +425,20 @@ a.hub-open:focus-visible {
   height: 16px;
   margin-right: 8px;
   vertical-align: -3px;
-  color: var(--mint);
+  color: var(--teal-text);
 }
 
 .hub-apuntes a {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  color: var(--teal-text);
+  font: 500 13.5px/1.2 var(--mono);
   white-space: nowrap;
-  color: var(--mint);
-  font-family: var(--mono);
-  font-size: 0.88rem;
-  text-decoration: none;
-  border-bottom: 1px solid rgba(98, 223, 210, 0.35);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 4px;
+  transition: text-decoration-color .2s ease;
 }
 
 .hub-apuntes a svg {
@@ -376,57 +448,78 @@ a.hub-open:focus-visible {
 
 .hub-apuntes a:hover,
 .hub-apuntes a:focus-visible {
-  border-bottom-color: var(--mint);
+  text-decoration-color: currentColor;
 }
 
-.hub-hint {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 22px 0 0;
-  color: var(--faint);
-  font-family: var(--mono);
-  font-size: 0.9rem;
-}
-
-.hub-hint kbd {
-  padding: 3px 9px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  color: var(--paper);
-  font-family: var(--mono);
-  font-size: 0.85rem;
-}
-
-.hub-hint kbd:nth-of-type(2) {
-  margin-left: 14px;
-}
-
-/* ── the tilted screen ───────────────────────────────────────────────────── */
+/* ── the window: a quiet frame around the deck ──────────────────────────── */
 
 .hub-stage {
-  align-self: center;
   justify-self: end;
-  width: min(100%, 1040px, calc((100dvh - 250px) * 16 / 9));
+  width: min(100%, 960px, calc((100dvh - var(--hub-chrome)) * 16 / 9));
   min-width: 0;
-  perspective: 1800px;
-  perspective-origin: 30% 50%;
 }
 
 .hub-screen {
   position: relative;
-  aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 4px;
-  background: #11141c;
-  box-shadow: 0 40px 90px -50px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  transform: rotateY(-17deg) rotateX(2deg);
-  transform-origin: 60% 50%;
-  animation: hub-enter 0.75s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(14, 16, 20, .05), 0 44px 80px -46px rgba(14, 16, 20, .5);
+  animation: hub-enter .6s var(--ease) both;
 }
 
-.hub-screen video,
-.hub-screen > img {
+:root[data-theme='dark'] .hub-screen {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 44px 90px -40px rgba(0, 0, 0, .9);
+}
+
+.hub-screen-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font: 400 11.5px/1 var(--mono);
+}
+
+.hub-screen-bar > i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--line-2);
+}
+
+.hub-screen-title {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: calc(100% - 210px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.hub-screen-count {
+  margin-left: auto;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.hub-screen-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.hub-screen-media > video,
+.hub-screen-media > img {
   position: absolute;
   inset: 0;
   display: block;
@@ -435,16 +528,7 @@ a.hub-open:focus-visible {
   object-fit: cover;
 }
 
-/* Light edges on light pictures would hide the corner marks; a soft shade keeps them readable. */
-.hub-screen::after {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(8, 9, 10, 0.42) 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  content: '';
-  pointer-events: none;
-}
-
+/* A talk with no picture: its event and title, set like a title slide. */
 .hub-titlecard {
   position: absolute;
   inset: 0;
@@ -453,73 +537,39 @@ a.hub-open:focus-visible {
   justify-content: flex-end;
   gap: 14px;
   padding: 7% 8%;
-  background: linear-gradient(140deg, #1b1d22 0%, #131417 55%, #0c0d0f 100%);
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--text) 14%, transparent) 1px, transparent 1.4px) 0 0 / 18px 18px,
+    linear-gradient(140deg, var(--bg) 0%, var(--surface-2) 100%);
 }
 
 .hub-titlecard span {
-  color: rgba(243, 241, 234, 0.7);
-  font-family: var(--mono);
-  font-size: clamp(0.7rem, 1.1vw, 0.95rem);
+  color: var(--muted);
+  font: 500 clamp(11px, 1vw, 13.5px)/1.3 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
 }
 
 .hub-titlecard strong {
-  max-width: 80%;
-  font-family: var(--display);
-  font-size: clamp(1.3rem, 2.7vw, 2.6rem);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  max-width: 82%;
+  color: var(--text);
+  font: 600 clamp(22px, 2.7vw, 42px)/1.04 var(--sans);
+  letter-spacing: -.03em;
+  text-wrap: balance;
 }
 
 .hub-titlecard em {
   position: absolute;
-  top: 9%;
-  right: 8%;
-  color: var(--mint);
-  font-family: var(--display);
-  font-size: clamp(2rem, 5vw, 4.4rem);
+  top: 8%;
+  right: 7%;
+  color: var(--teal-text);
+  font: 600 clamp(34px, 5vw, 72px)/1 var(--sans);
   font-style: normal;
-  font-weight: 600;
-  opacity: 0.85;
-}
-
-.hub-corner {
-  position: absolute;
-  z-index: 1;
-  width: 14px;
-  height: 14px;
-  border-color: rgba(255, 255, 255, 0.7);
-  border-style: solid;
-  pointer-events: none;
-}
-
-.hub-corner.tl {
-  top: 14px;
-  right: 14px;
-  border-width: 1.5px 1.5px 0 0;
-}
-
-.hub-corner.br {
-  bottom: 14px;
-  left: 14px;
-  border-width: 0 0 1.5px 1.5px;
-}
-
-.hub-screen-count {
-  position: absolute;
-  z-index: 1;
-  top: 16px;
-  right: 40px;
-  padding: 2px 7px;
-  border-radius: 3px;
-  background: rgba(10, 11, 12, 0.6);
-  color: rgba(255, 255, 255, 0.85);
-  font-family: var(--mono);
-  font-size: 0.72rem;
+  letter-spacing: -.04em;
 }
 
 @keyframes hub-enter {
-  from { opacity: 0; transform: rotateY(-42deg) rotateX(4deg) translateX(90px) translateZ(-120px); }
-  to { opacity: 1; transform: rotateY(-17deg) rotateX(2deg); }
+  from { opacity: 0; transform: translateY(16px) scale(.985); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes hub-rise {
@@ -527,28 +577,79 @@ a.hub-open:focus-visible {
   to { opacity: 1; transform: none; }
 }
 
-/* ── the selector ────────────────────────────────────────────────────────── */
+/* ── the tray: keys, the two pages next door and the selector ───────────── */
 
-.hub-deck {
+.hub-tray {
   position: relative;
   z-index: 2;
   min-width: 0;
-  padding: 18px 0 24px;
-  background: linear-gradient(180deg, transparent, rgba(9, 10, 11, 0.92) 40%);
+  border-top: 1px solid var(--line);
+  background: var(--tray-bg);
+}
+
+.hub-tray-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 24px;
+  padding: 12px var(--hub-inline) 0;
+}
+
+.hub-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--muted);
+  font: 400 12.5px/1 var(--mono);
+}
+
+.hub-hint kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: 500 11.5px/1 var(--mono);
+}
+
+.hub-hint kbd:nth-of-type(2),
+.hub-hint kbd:nth-of-type(4) {
+  margin-left: 12px;
+}
+
+.hub-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 22px;
+  margin-left: auto;
+}
+
+.hub-deck {
+  position: relative;
+  min-width: 0;
+  padding: 6px 0 18px;
 }
 
 .hub-deck-row {
-  --card-w: 170px;
+  --card-w: 164px;
   position: relative;
   display: flex;
   /* Cards fade out at the edges instead of being cut. */
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
   gap: 14px;
-  padding: 10px 0 6px;
+  padding: 10px 0 8px;
   overflow-x: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
+  scrollbar-color: var(--line-2) transparent;
 }
 
 /*
@@ -572,27 +673,35 @@ a.hub-open:focus-visible {
 /* The cut that opens each year: the year, big, over a rule. Clicking it jumps to the year. */
 .deck-year {
   position: sticky;
-  left: 30px;
+  left: 26px;
   z-index: 1;
   display: flex;
   flex: none;
   align-items: flex-start;
   align-self: stretch;
   margin-left: 10px;
-  padding: 10px 28px 0 18px;
+  padding: 4px 26px 0 16px;
   border: 0;
-  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 1px solid var(--line-2);
   /* The entries slide under it and fade, instead of showing through the numbers. */
-  background: linear-gradient(90deg, #0a0b0c 72%, rgba(10, 11, 12, 0));
-  color: rgba(243, 241, 234, 0.22);
-  font-family: var(--display);
-  font-size: 3.4rem;
-  font-weight: 600;
-  letter-spacing: -0.05em;
-  line-height: 0.82;
+  background: linear-gradient(90deg, var(--tray-bg) 86%, color-mix(in srgb, var(--tray-bg) 0%, transparent));
+  color: var(--line-2);
+  font: 600 52px/.84 var(--sans);
+  letter-spacing: -.05em;
   text-align: left;
   cursor: pointer;
-  transition: color 0.25s ease, border-color 0.25s ease;
+  transition: color .25s ease, border-color .25s ease;
+}
+
+/* Covers the gap on its left, so a card that slid past a stuck cut does not show beside it. */
+.deck-year::before {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  bottom: 0;
+  width: 24px;
+  background: var(--tray-bg);
+  content: '';
 }
 
 .deck-group:first-child .deck-year {
@@ -600,16 +709,16 @@ a.hub-open:focus-visible {
 }
 
 .deck-year:hover {
-  color: rgba(243, 241, 234, 0.5);
+  color: var(--faint);
 }
 
 .deck-year.is-current {
-  border-left-color: var(--mint);
-  color: var(--paper);
+  border-left-color: var(--teal);
+  color: var(--text);
 }
 
 .deck-year:focus-visible {
-  outline: 1px solid var(--paper);
+  outline: 2px solid var(--brand-text);
   outline-offset: 4px;
 }
 
@@ -617,26 +726,19 @@ a.hub-open:focus-visible {
   display: flex;
   flex: none;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
   width: var(--card-w);
   padding: 0;
   border: 0;
   background: none;
-  color: var(--muted);
+  color: var(--text-2);
   text-align: left;
   cursor: pointer;
-  opacity: 0.55;
-  transition: opacity 0.2s ease, transform 0.25s ease;
+  transition: transform .25s var(--ease);
 }
 
-.deck-card:hover,
-.deck-card:focus-visible,
-.deck-card.is-selected {
-  opacity: 1;
-}
-
-.deck-card.is-selected {
-  color: var(--paper);
+.deck-card:hover {
+  transform: translateY(-3px);
 }
 
 .deck-card:focus-visible {
@@ -649,9 +751,10 @@ a.hub-open:focus-visible {
   place-items: center;
   overflow: hidden;
   aspect-ratio: 16 / 9;
-  border-radius: 4px;
-  background: #15171b;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  border-radius: 9px;
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--line);
+  transition: box-shadow .2s ease;
 }
 
 .deck-thumb img {
@@ -663,82 +766,85 @@ a.hub-open:focus-visible {
 }
 
 .deck-thumb em {
-  color: rgba(236, 238, 241, 0.7);
-  font-family: var(--display);
-  font-size: 1.3rem;
+  color: var(--muted);
+  font: 600 21px/1 var(--sans);
   font-style: normal;
-  font-weight: 600;
+  letter-spacing: -.02em;
+}
+
+.deck-card:hover .deck-thumb {
+  box-shadow: 0 0 0 1px var(--line-2), 0 10px 22px -14px rgba(14, 16, 20, .45);
 }
 
 .deck-card.is-selected .deck-thumb {
-  box-shadow: 0 0 0 2px var(--mint);
+  box-shadow: 0 0 0 2px var(--tray-bg), 0 0 0 4px var(--teal);
 }
 
 .deck-card:focus-visible .deck-thumb {
-  box-shadow: 0 0 0 2px var(--paper);
+  box-shadow: 0 0 0 2px var(--tray-bg), 0 0 0 4px var(--text);
 }
 
 .deck-label,
 .deck-date {
   overflow: hidden;
-  font-family: var(--mono);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .deck-label {
-  font-size: 0.74rem;
+  font: 500 12px/1.25 var(--mono);
+}
+
+.deck-card.is-selected .deck-label {
+  color: var(--text);
 }
 
 .deck-date {
   color: var(--faint);
-  font-size: 0.68rem;
+  font: 400 11px/1.2 var(--mono);
 }
 
-/* ── narrow screens: screen on top, text, then the selector ──────────────── */
+.deck-card.is-selected .deck-date {
+  color: var(--teal-text);
+}
+
+/* ── narrow screens: the window on top, the talk, then the tray ─────────── */
 
 @media (max-width: 899px) {
   .hub {
     height: auto;
     min-height: 100dvh;
     overflow: visible;
-    /* The screen swings in from the side: never let that widen the page. */
+    /* The window rises in from below: never let anything widen the page. */
     overflow-x: clip;
-  }
-
-  .hub-stage {
-    justify-self: stretch;
-    width: 100%;
-  }
-
-  .hub > .topbar {
-    --bar-inline: 18px;
   }
 
   .hub-main {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     align-items: start;
-    gap: 18px;
-    padding: 26px 18px 0;
+    gap: 22px;
+    padding: 20px var(--pad) 30px;
   }
 
   .hub-stage {
     order: -1;
-    perspective-origin: 50% 50%;
-  }
-
-  .hub-screen {
-    transform: rotateY(-9deg) rotateX(2deg);
-    animation-name: hub-enter-narrow;
+    justify-self: stretch;
+    width: 100%;
+    touch-action: pan-y;
   }
 
   .hub-info {
-    padding-bottom: 10px;
+    max-width: none;
+  }
+
+  .hub-apuntes {
+    max-width: 560px;
   }
 
   .hub-count {
     min-height: 44px;
+    margin-bottom: 12px;
   }
 
   .hub-touch-controls {
@@ -753,20 +859,25 @@ a.hub-open:focus-visible {
     width: 44px;
     height: 44px;
     padding: 0;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 4px;
-    background: rgba(17, 18, 21, 0.9);
-    color: var(--paper);
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
     cursor: pointer;
+    transition: border-color .2s ease, background-color .2s ease;
+  }
+
+  .hub-touch-controls button:active {
+    background: var(--surface-2);
   }
 
   .hub-touch-controls button:focus-visible {
-    outline: 2px solid var(--mint);
+    outline: 2px solid var(--brand-text);
     outline-offset: 2px;
   }
 
   .hub-touch-controls button:disabled {
-    opacity: 0.35;
+    opacity: .35;
     cursor: default;
   }
 
@@ -775,12 +886,8 @@ a.hub-open:focus-visible {
     height: 20px;
   }
 
-  .hub-stage {
-    touch-action: pan-y;
-  }
-
   .hub-name {
-    margin-top: 14px;
+    margin-top: 16px;
   }
 
   .hub-actions {
@@ -795,67 +902,101 @@ a.hub-open:focus-visible {
     display: none;
   }
 
+  .hub-tray-head {
+    padding-top: 16px;
+  }
+
+  .hub-pages {
+    margin-left: 0;
+  }
+
   .hub-deck-row {
-    --card-w: 132px;
+    --card-w: 136px;
   }
 
   /* On a phone a wide cut would cover the centered card: the year turns into a thin vertical tab. */
   .deck-year {
     left: 6px;
     align-items: center;
-    padding: 0 16px 0 8px;
-    font-size: 1.9rem;
+    padding: 0 14px 0 8px;
+    border-left: 0;
+    border-right: 1px solid var(--line-2);
+    background: linear-gradient(270deg, var(--tray-bg) 82%, color-mix(in srgb, var(--tray-bg) 0%, transparent));
+    font-size: 30px;
     transform: rotate(180deg);
     writing-mode: vertical-rl;
-    background: linear-gradient(270deg, #0a0b0c 60%, rgba(10, 11, 12, 0));
-    border-left: 0;
-    border-right: 1px solid rgba(255, 255, 255, 0.14);
   }
 
   .deck-year.is-current {
-    border-right-color: var(--mint);
+    border-right-color: var(--teal);
   }
 }
 
-@keyframes hub-enter-narrow {
-  from { opacity: 0; transform: rotateY(-30deg) translateX(40px); }
-  to { opacity: 1; transform: rotateY(-9deg) rotateX(2deg); }
+@media (max-width: 600px) {
+  .hub-screen {
+    border-radius: 12px;
+  }
+
+  .hub-screen-bar {
+    height: 30px;
+    padding: 0 11px;
+  }
+
+  .hub-screen-bar > i {
+    width: 8px;
+    height: 8px;
+  }
+
+  .hub-screen-title {
+    max-width: calc(100% - 150px);
+  }
+
+  .hub-photos img {
+    height: 68px;
+  }
+}
+
+/* Wide screens: a wider measure, so the window grows with the screen. */
+@media (min-width: 1680px) {
+  .hub {
+    --w: 1520px;
+  }
 }
 
 /* Short desktop screens (1280×720 and the like): the same layout, tighter. */
 @media (min-width: 900px) and (max-height: 820px) {
-  .hub-info {
-    padding-bottom: 14px;
+  .hub {
+    --hub-chrome: 318px;
   }
 
   .hub-count {
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
 
   .hub-info .hub-title {
-    font-size: clamp(2.8rem, 5vw, 4.2rem);
+    font-size: clamp(46px, 5vw, 72px);
   }
 
   .hub-name {
-    margin: 12px 0 8px;
-    font-size: clamp(1.2rem, 1.9vw, 1.65rem);
+    margin: 16px 0 8px;
+    font-size: clamp(20px, 1.8vw, 26px);
   }
 
   .hub-name.is-long {
-    font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+    font-size: clamp(17px, 1.45vw, 21px);
   }
 
   .hub-meta {
-    font-size: 0.85rem;
+    font-size: 12.5px;
   }
 
   .hub-actions {
-    margin-top: 16px;
+    margin-top: 18px;
   }
 
   .hub-open {
-    padding: 12px 22px;
-    font-size: 1rem;
+    min-height: 42px;
+    padding: 0 18px;
   }
 
   .hub-photos {
@@ -866,23 +1007,40 @@ a.hub-open:focus-visible {
     height: 56px;
   }
 
+  .hub-apuntes {
+    margin-top: 16px;
+    padding: 9px 14px 10px;
+    font-size: 13.5px;
+  }
+
   .hub-hint {
     display: none;
   }
 
+  .hub-tray-head {
+    padding-top: 8px;
+  }
+
   .hub-deck {
-    padding: 8px 0 14px;
+    padding: 2px 0 12px;
   }
 
   .hub-deck-row {
-    --card-w: 148px;
+    --card-w: 144px;
+  }
+
+  .deck-year {
+    font-size: 44px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hub-stage,
   .hub-screen,
   .hub-name {
     animation: none;
+  }
+
+  .deck-card:hover {
+    transform: none;
   }
 }

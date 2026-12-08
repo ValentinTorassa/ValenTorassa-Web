@@ -1,6 +1,7 @@
 import type { IconType } from 'react-icons';
 import { FaEnvelope, FaLink, FaLinkedinIn, FaPenNib } from 'react-icons/fa6';
 import { SiBluesky, SiDevdotto, SiFacebook, SiGithub, SiInstagram, SiOrcid, SiThreads, SiTiktok, SiX, SiYoutube } from 'react-icons/si';
+import { contactEmail } from './contactAddress';
 import { localePath } from './site';
 
 export type Language = 'es' | 'en';
@@ -19,6 +20,8 @@ export type HeaderLabels = {
   englishLabel: string;
   menuLabel: string;
   closeMenuLabel: string;
+  /** The moon in the header: a toggle, pressed while the page is dark. */
+  themeLabel: string;
 };
 
 /**
@@ -54,7 +57,7 @@ export function siteNav(page: SitePage, language: Language): NavItem[] {
   ];
 }
 
-export const contactEmail = 'valentin.torassa.colombero@gmail.com';
+export { contactEmail };
 
 /** The full-size headshot: the speaker kit download and the Person image. A fixed URL in public/, so it never depends on a page importing it. */
 export const headshotPath = '/valentin-torassa-colombero.jpg';
@@ -163,6 +166,7 @@ export const siteChromeByLanguage = {
       englishLabel: 'Inglés de Estados Unidos',
       menuLabel: 'Abrir navegación',
       closeMenuLabel: 'Cerrar navegación',
+      themeLabel: 'Modo oscuro',
     },
     footer: {
       tagline: 'Seguridad · sistemas · open source',
@@ -179,6 +183,7 @@ export const siteChromeByLanguage = {
       englishLabel: 'United States English',
       menuLabel: 'Open navigation',
       closeMenuLabel: 'Close navigation',
+      themeLabel: 'Dark mode',
     },
     footer: {
       tagline: 'Security · systems · open source',
