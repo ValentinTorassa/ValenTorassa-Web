@@ -77,6 +77,8 @@ export type Terminal = Part & {
   /** Goes up when something under a resting pointer may have changed (the floppy moved). */
   changes: () => number;
   probe: Record<string, (arg?: number) => Vector3>;
+  /** The knobs, the switch and the eject button, where they are: a finger near one works it. */
+  controls: { target: Target; at: () => Vector3 }[];
 };
 
 export async function buildTerminal(stage: Stage, copy: HeroCopy, markUrl: string): Promise<Terminal> {
@@ -296,6 +298,10 @@ export async function buildTerminal(stage: Stage, copy: HeroCopy, markUrl: strin
     screenTex.needsUpdate = true;
   };
 
+  // A phone has no keys to listen to: a tap on the screen focuses a field its keyboard types into.
+  // The field holds the line, so the keyboard's own backspace and corrections work, and the screen
+  // shows it; Enter runs it. It sits on the screen, invisible (hero.css), made on the first tap.
+  let field: HTMLInputElement | null = null;
   const focus = () => {
     if (tty.state.focused || powerTarget < 1) return;
     tty.state.focused = true;
@@ -306,8 +312,44 @@ export async function buildTerminal(stage: Stage, copy: HeroCopy, markUrl: strin
     if (!tty.state.focused) return;
     tty.state.focused = false;
     stage.box.classList.remove('is-typing');
+    if (field && document.activeElement === field) field.blur();
     redraw();
   };
+  function keyboard() {
+    if (!field) {
+      const f = document.createElement('input');
+      f.type = 'text';
+      f.className = 'tty-field';
+      f.tabIndex = -1;
+      f.maxLength = 40;
+      f.autocomplete = 'off';
+      f.spellcheck = false;
+      f.enterKeyHint = 'go';
+      f.setAttribute('autocapitalize', 'none');
+      f.setAttribute('autocorrect', 'off');
+      f.addEventListener('input', () => {
+        tty.setInput(f.value);
+        redraw();
+      });
+      f.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const action = tty.enter();
+          f.value = '';
+          act(action);
+        } else if (e.key === 'Escape') f.blur();
+      });
+      // the keyboard closed (its own button, the back gesture): the computer lets go too
+      f.addEventListener('blur', blur);
+      stage.box.append(f);
+      field = f;
+    }
+    field.value = tty.state.input;
+    field.focus({ preventScroll: true });
+  }
+  // a tap on the canvas while typing must not take the focus from the field, closing the keyboard
+  const keepField = (e: MouseEvent) => { if (field && document.activeElement === field) e.preventDefault(); };
+  stage.canvas.addEventListener('mousedown', keepField);
   let pending = 0;
   /** Until when the drive's light is on (the clock's time, ms: it must go out where frames are few). */
   let diskUntil = 0;
@@ -338,8 +380,12 @@ export async function buildTerminal(stage: Stage, copy: HeroCopy, markUrl: strin
   const screenTarget: Target = {
     id: 'screen',
     cursor: 'pointer',
-    // a click takes the keyboard, and takes down a picture if one is up
-    click: () => { if (tty.hide()) redraw(); focus(); },
+    // a click takes the keyboard (a finger's opens the phone's), and takes down a picture if one is up
+    click: (e) => {
+      if (tty.hide()) redraw();
+      focus();
+      if (e && e.pointerType !== 'mouse' && tty.state.focused) keyboard();
+    },
     grab: monitorTarget,
   };
   const menuTargets: Target[] = copy.menu.map((_, i) => ({
@@ -645,6 +691,8 @@ export async function buildTerminal(stage: Stage, copy: HeroCopy, markUrl: strin
     window.clearTimeout(dueDown);
     document.removeEventListener('keydown', onKeyDown);
     document.removeEventListener('pointerdown', onPointerDown, true);
+    stage.canvas.removeEventListener('mousedown', keepField);
+    field?.remove();
     stage.box.classList.remove('is-typing');
   }
 
@@ -657,6 +705,12 @@ export async function buildTerminal(stage: Stage, copy: HeroCopy, markUrl: strin
     resolve,
     frame,
     probe,
+    controls: [
+      { target: powerTarget_, at: probe.power },
+      { target: knobTargets[0], at: () => probe.knob(0) },
+      { target: knobTargets[1], at: () => probe.knob(1) },
+      { target: ejectTarget, at: probe.eject },
+    ],
     dispose,
   };
 
