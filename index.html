@@ -4,7 +4,10 @@
     <meta charset="UTF-8" />
     <!-- Dark unless the visitor chose the white page (src/theme.ts); hashed in vercel.json. -->
     <script>try{if(localStorage.getItem('vt-theme')==='light')delete document.documentElement.dataset.theme}catch(e){}</script>
-    <link rel="icon" type="image/png" href="/icon.png" />
+    <!-- The hero's computer (public/icon.svg; the PNGs come from it: scripts/generate-icons.mjs) -->
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- The build replaces this title with the page's head (title, description, canonical, hreflang, Open Graph, JSON-LD): src/seo.ts. -->
     <title>Valentín Torassa Colombero · Ciberseguridad y Backend</title>

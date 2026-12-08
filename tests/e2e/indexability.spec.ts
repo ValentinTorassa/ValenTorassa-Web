@@ -270,6 +270,23 @@ test.describe('site files', () => {
     expect(await page.locator('h1').evaluate((h1) => getComputedStyle(h1).fontFamily)).toContain('IBM Plex Sans');
   });
 
+  test('the page icon is the hero computer: an SVG, a PNG fallback and the iPhone icon', async ({ request }) => {
+    once();
+    const html = await rawHtml(request, '/');
+    expect(html).toContain('<link rel="icon" type="image/svg+xml" href="/icon.svg" />');
+    expect(html).toContain('<link rel="icon" type="image/png" sizes="512x512" href="/icon.png" />');
+    expect(html).toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png" />');
+    const svg = await request.get('/icon.svg');
+    expect(svg.ok()).toBe(true);
+    expect(svg.headers()['content-type']).toContain('image/svg+xml');
+    // the screen's phosphor green
+    expect(await svg.text()).toContain('#67ff93');
+    for (const [file, size] of [['/icon.png', 512], ['/apple-touch-icon.png', 180]] as const) {
+      const png = await (await request.get(file)).body();
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)], file).toEqual([size, size]);
+    }
+  });
+
   test('share images are the new files, 1200×630 and under 300 KB', async ({ request }) => {
     once();
     for (const pathname of ['/', '/charlas', '/eventos', '/en/', '/en/charlas', '/en/eventos']) {
