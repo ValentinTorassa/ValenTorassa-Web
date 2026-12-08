@@ -122,3 +122,28 @@ for (const id of publicDecks) {
     await expect.poll(layout, { timeout: 15_000 }).toEqual({ width: 390, offScreen: [] });
   });
 }
+
+test('the home, /charlas and /eventos share a card of the current design, in the page language', () => {
+  test.skip(test.info().project.name !== 'desktop', 'build artifact check; run once');
+  const root = process.cwd();
+  const pages = [
+    ['dist/index.html', 'og-valentin-torassa-2026-12.jpg'],
+    ['dist/en/index.html', 'og-valentin-torassa-2026-12-en.jpg'],
+    ['dist/charlas.html', 'og-charlas-2026-12.jpg'],
+    ['dist/en/charlas.html', 'og-charlas-2026-12-en.jpg'],
+    ['dist/eventos.html', 'og-eventos-2026-12.jpg'],
+    ['dist/en/eventos.html', 'og-eventos-2026-12-en.jpg'],
+  ];
+  for (const [file, card] of pages) {
+    const html = readFileSync(path.join(root, file), 'utf8');
+    expect(html, file).toContain(`<meta property="og:image" content="https://valentorassa.com/${card}"`);
+    expect(html, file).toContain(`<meta name="twitter:image" content="https://valentorassa.com/${card}"`);
+    const image = readFileSync(path.join(root, 'dist', card));
+    expect(jpegSize(image), card).toEqual({ width: 1200, height: 630 });
+    // WhatsApp stops showing previews somewhere past 300 KB
+    expect(image.length, card).toBeLessThan(300_000);
+  }
+  for (const old of ['og-valentin-torassa-2026-10.jpg', 'og-charlas-2026-10.jpg', 'og-eventos-2026-10.jpg']) {
+    expect(existsSync(path.join(root, 'dist', old)), old).toBe(false);
+  }
+});

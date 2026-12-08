@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- The share cards of /charlas and /eventos (1200×630), in the site's dark theme. scripts/generate-site-og.mjs
+     opens this file with ?page=charlas|eventos&lang=es|en and fills it from CARDS below. -->
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background: #0b0c0e; color: #f2f4f7; font-family: 'IBM Plex Sans', sans-serif;
+    display: grid; grid-template-columns: 1fr 560px; gap: 48px; align-items: center; padding: 64px 64px 64px 72px;
+    position: relative;
+  }
+  body::before { content: ''; position: absolute; left: 40px; top: 64px; bottom: 64px; width: 2px; background: #1d3b38; }
+  .copy { display: flex; flex-direction: column; height: 100%; justify-content: space-between; }
+  .eyebrow { font: 600 20px/1 'IBM Plex Mono', monospace; letter-spacing: .14em; color: #62dfd2; display: flex; align-items: center; gap: 12px; }
+  .eyebrow::before { content: ''; width: 10px; height: 10px; background: #62dfd2; border-radius: 2px; }
+  h1 { font: 700 78px/1.02 'IBM Plex Sans', sans-serif; letter-spacing: -.025em; margin-top: 28px; }
+  p { font: 400 26px/1.4 'IBM Plex Sans', sans-serif; color: #c9ced6; margin-top: 22px; max-width: 520px; }
+  .url { font: 600 20px/1 'IBM Plex Mono', monospace; letter-spacing: .08em; color: #98a1ad; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; border: 1px solid #323843; display: block; }
+  .grid img.on { outline: 3px solid #62dfd2; outline-offset: 3px; }
+  .ticket { border: 1px solid #323843; border-radius: 14px; background: #111317; overflow: hidden; }
+  .ticket img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+  .ticket .row { display: flex; justify-content: space-between; gap: 16px; padding: 18px 22px; font: 500 18px/1.2 'IBM Plex Mono', monospace; color: #98a1ad; border-top: 1px dashed #323843; }
+  .ticket .row b { color: #62dfd2; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div>
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1 id="title"></h1>
+      <p id="text"></p>
+    </div>
+    <div class="url" id="url"></div>
+  </div>
+  <div id="art"></div>
+<script>
+  const CARDS = {
+    charlas: {
+      es: { eyebrow: 'CHARLAS Y PAPERS', title: 'Elegí una charla', text: 'De qué trata cada una, cuándo y dónde fue, y sus slides o el paper.', url: 'VALENTORASSA.COM / CHARLAS' },
+      en: { eyebrow: 'TALKS AND PAPERS', title: 'Pick a talk', text: 'What each one is about, when and where it was, and its slides or the paper.', url: 'VALENTORASSA.COM / EN / CHARLAS' },
+      grid: ['libro-tecnoteca-2026', 'hacking-day-2026', 'cacic-2026-ubuntu', 'ekoparty-2026-cyberfinance', 'jcc-2026', 'debconf26', 'rossec-2026', 'ekoparty-2026-bluespace', 'joven-argentina-fnga-2026'],
+    },
+    eventos: {
+      es: { eyebrow: 'AGENDA', title: 'Eventos y charlas', text: 'Dónde me vas a ver: charlas, clases y presentaciones de papers.', url: 'VALENTORASSA.COM / EVENTOS', row: ['fecha · lugar · estado', 'UTC-3'] },
+      en: { eyebrow: 'EVENTS', title: 'Events and talks', text: 'Where you can see me: talks, classes and paper presentations.', url: 'VALENTORASSA.COM / EN / EVENTOS', row: ['date · place · status', 'UTC-3'] },
+      ticket: 'uai-clase-invitada-2026-09',
+    },
+  };
+  const q = new URLSearchParams(location.search);
+  const card = CARDS[q.get('page')];
+  const c = card[q.get('lang') || 'es'];
+  const pic = (id, file) => `../../public/charlas/${id}/${file}`;
+  document.documentElement.lang = q.get('lang') || 'es';
+  for (const k of ['eyebrow', 'title', 'text', 'url']) document.getElementById(k).textContent = c[k];
+  const art = document.getElementById('art');
+  if (card.grid) {
+    art.className = 'grid';
+    art.innerHTML = card.grid.map((id, i) => `<img src="${pic(id, 'thumb.webp')}" class="${i ? '' : 'on'}" alt="">`).join('');
+  } else {
+    art.className = 'ticket';
+    art.innerHTML = `<img src="${pic(card.ticket, 'still.webp')}" alt=""><div class="row"><span>${c.row[0]}</span><b>${c.row[1]}</b></div>`;
+  }
+</script>
+</body>
+</html>

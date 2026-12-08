@@ -3,9 +3,10 @@
  * networks that cache the old image by URL pick the new one up.
  */
 export const socialImages = {
-  home: '/og-valentin-torassa-2026-10.jpg',
-  charlas: '/og-charlas-2026-10.jpg',
-  eventos: '/og-eventos-2026-10.jpg',
+  /** Drawn by scripts/generate-site-og.mjs (the home is the page itself; the other two, scripts/site-og/card.html). */
+  home: { es: '/og-valentin-torassa-2026-12.jpg', en: '/og-valentin-torassa-2026-12-en.jpg' },
+  charlas: { es: '/og-charlas-2026-12.jpg', en: '/og-charlas-2026-12-en.jpg' },
+  eventos: { es: '/og-eventos-2026-12.jpg', en: '/og-eventos-2026-12-en.jpg' },
   libro: '/og-libro.png',
   /** Drawn by scripts/generate-links-og.mjs from scripts/links-og/card.html. */
   links: '/og-links-2026-11.jpg',
