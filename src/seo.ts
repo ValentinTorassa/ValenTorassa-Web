@@ -236,7 +236,7 @@ export function pageHead(route: Route, today: string): PageHead {
         ...base,
         title: content.documentTitle,
         description: content.seo.description,
-        image: `${SITE_ORIGIN}${socialImages.home}`,
+        image: `${SITE_ORIGIN}${socialImages.home[language]}`,
         imageAlt: content.documentTitle,
         jsonLd: {
           '@context': 'https://schema.org',
@@ -273,7 +273,7 @@ export function pageHead(route: Route, today: string): PageHead {
         ...base,
         title: copy.documentTitle,
         description: copy.seo.description,
-        image: `${SITE_ORIGIN}${socialImages.charlas}`,
+        image: `${SITE_ORIGIN}${socialImages.charlas[language]}`,
         imageAlt: copy.socialImageAlt,
         jsonLd: {
           '@context': 'https://schema.org',
@@ -305,7 +305,7 @@ export function pageHead(route: Route, today: string): PageHead {
         ...base,
         title: copy.documentTitle,
         description: copy.seo.description,
-        image: `${SITE_ORIGIN}${socialImages.eventos}`,
+        image: `${SITE_ORIGIN}${socialImages.eventos[language]}`,
         imageAlt: copy.socialImageAlt,
         jsonLd: {
           '@context': 'https://schema.org',
@@ -382,7 +382,7 @@ export function pageHead(route: Route, today: string): PageHead {
         ...base,
         title: kit.documentTitle,
         description: kit.seo.description,
-        image: `${SITE_ORIGIN}${socialImages.home}`,
+        image: `${SITE_ORIGIN}${socialImages.home[language]}`,
         imageAlt: contentByLanguage[language].documentTitle,
         jsonLd: {
           '@context': 'https://schema.org',

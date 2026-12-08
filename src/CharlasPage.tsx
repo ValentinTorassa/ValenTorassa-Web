@@ -311,7 +311,7 @@ function CharlasPage({ language, talkId }: CharlasPageProps) {
     setMetaContent('meta[name="twitter:title"]', title);
     setMetaContent('meta[name="twitter:description"]', description);
     const url = absoluteUrl(language, path);
-    const image = entryMeta?.image ?? `${SITE_ORIGIN}${socialImages.charlas}`;
+    const image = entryMeta?.image ?? `${SITE_ORIGIN}${socialImages.charlas[language]}`;
     const imageAlt = entryMeta?.imageAlt ?? copy.socialImageAlt;
     document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.setAttribute('href', url);
     for (const [hreflang, version] of [['es', 'es'], ['en', 'en'], ['x-default', 'es']] as const) {

@@ -272,10 +272,10 @@ test.describe('site files', () => {
 
   test('share images are the new files, 1200×630 and under 300 KB', async ({ request }) => {
     once();
-    for (const pathname of ['/', '/charlas', '/eventos']) {
+    for (const pathname of ['/', '/charlas', '/eventos', '/en/', '/en/charlas', '/en/eventos']) {
       const html = await rawHtml(request, pathname);
       const image = attribute(html, /<meta property="og:image" content="([^"]+)"/)!;
-      expect(image).toMatch(/-2026-10\.jpg$/);
+      expect(image).toMatch(pathname.startsWith('/en/') ? /-2026-12-en\.jpg$/ : /-2026-12\.jpg$/);
       expect(attribute(html, /<meta name="twitter:image" content="([^"]+)"/)).toBe(image);
       const file = await request.get(new URL(image).pathname);
       expect(file.ok(), image).toBe(true);
