@@ -23,6 +23,8 @@ export type TtyCopy = {
   /** Status line while nobody is typing, with a mouse and with a finger. */
   idle: string;
   idleTouch: string;
+  /** A phone's hint, after the prompt (it has no status line): at most 14 characters. */
+  tapToType: string;
   /** Status line while the computer takes the keyboard. */
   typing: string;
   /** Output when an option opens. */
@@ -30,6 +32,8 @@ export type TtyCopy = {
   help: string[];
   whoami: string[];
   next: string[];
+  /** The longer answers again for a phone's screen, whose lines take 27 characters. */
+  phone: { help: string[]; whoami: string[]; next: string[] };
   sudo: string[];
   nice: string;
   bye: string;
@@ -106,6 +110,11 @@ export function heroCopy(language: Language, today: string): HeroCopy {
     ? [short(`${dayFormat.format(new Date(`${next.date}T12:00:00Z`)).replace(/\./g, '')} · ${next.event}`.toLowerCase(), 36), ...wrap(next.title[language], 36, 2)]
     : [es ? 'no hay charlas agendadas.' : 'no talks scheduled.'];
 
+  // on a phone: the day, the place, and the title on up to three lines
+  const nextPhone = next
+    ? [dayFormat.format(new Date(`${next.date}T12:00:00Z`)).replace(/\./g, '').toLowerCase(), short(next.event.toLowerCase(), 27), ...wrap(next.title[language], 27, 3)]
+    : [es ? 'no hay charlas agendadas.' : 'no talks scheduled.'];
+
   const clockFormat = new Intl.DateTimeFormat(es ? 'es-AR' : 'en-US', {
     weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: ARGENTINA_TIME_ZONE,
   });
@@ -115,7 +124,8 @@ export function heroCopy(language: Language, today: string): HeroCopy {
     tty: 'TTY1',
     prompt: 'valen@vt:~$',
     idle: es ? 'hacé clic y escribí · ayuda' : 'click and type · help',
-    idleTouch: es ? 'tocá una opción' : 'tap an option',
+    idleTouch: es ? 'tocá la pantalla y escribí · ayuda' : 'tap the screen and type · help',
+    tapToType: es ? 'tocá y escribí' : 'tap and type',
     typing: es ? 'un número o un comando · esc sale' : 'a number or a command · esc leaves',
     opening: (label) => (es ? `abriendo ${label}…` : `opening ${label}…`),
     // every line fits the screen's 36 columns
@@ -126,6 +136,15 @@ export function heroCopy(language: Language, today: string): HeroCopy {
       ? ['valentín torassa colombero · rosario', 'ciberseguridad · backend · linux']
       : ['valentín torassa colombero · rosario', 'cybersecurity · backend · linux'],
     next: nextLines,
+    phone: {
+      help: es
+        ? ['1-0 o un nombre te lleva', 'ls · whoami · proxima', 'date · eject · clear · exit']
+        : ['1-0 or a name takes you', 'ls · whoami · next · date', 'eject · clear · exit'],
+      whoami: es
+        ? ['valentín torassa colombero', 'rosario', 'ciberseguridad', 'backend · linux']
+        : ['valentín torassa colombero', 'rosario', 'cybersecurity', 'backend · linux'],
+      next: nextPhone,
+    },
     sudo: es
       ? ['valen no está en sudoers.', 'este incidente será reportado.']
       : ['valen is not in the sudoers file.', 'this incident will be reported.'],

@@ -12,7 +12,8 @@ export type Target = {
   anchor?: () => Vector3 | null;
   /** Pressed look while the button is down. */
   setDown?: (down: boolean) => void;
-  click?: () => void;
+  /** A press and release on it; the release's event says whether a finger did it. */
+  click?: (e?: PointerEvent) => void;
   /** Called while dragging past the threshold, with the move in pixels. */
   drag?: (dx: number, dy: number) => void;
   /** End of a drag, with the last horizontal speed in px/frame. */

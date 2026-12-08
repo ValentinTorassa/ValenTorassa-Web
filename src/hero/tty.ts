@@ -41,8 +41,9 @@ export function createTty(copy: HeroCopy, { compact, touch, instant }: { compact
   const g = canvas.getContext('2d')!;
   g.imageSmoothingEnabled = false;
 
-  // 37 columns by 13 rows, three of them for answers; 29 by 9 on a phone, with bigger letters and
-  // no answers (nobody types there). A font pixel is 3×4 texels (4×6 on a phone).
+  // 37 columns by 13 rows, three of them for answers; 29 by 9 on a phone, with bigger letters, where
+  // an answer takes the menu's place until the next tap or key. A font pixel is 3×4 texels (4×6 on a
+  // phone).
   const COLS = compact ? 29 : 37;
   const ROWS = compact ? 9 : 13;
   const OUT_ROWS = 3;
@@ -59,6 +60,10 @@ export function createTty(copy: HeroCopy, { compact, touch, instant }: { compact
   const MAX_INPUT = COLS - tty.prompt.length - 4;
 
   const state = { input: '', out: [] as Line[], printedAt: 0, hover: -1, sel: -1, focused: false, cursorOn: true };
+  /** On a phone: the command the answer is for, and whether that answer is up in place of the menu. */
+  let asked = '';
+  let page = false;
+  const PAGE_ROWS = 5;
   /** A picture on the screen in place of the menu: its bitmap (a pixel a font pixel), its lines, when it came. */
   let picture: { bits: HTMLCanvasElement; lines: string[]; status: string; at: number; until: number } | null = null;
   const PICTURE_ROWS = compact ? 7 : 10;
@@ -127,7 +132,14 @@ export function createTty(copy: HeroCopy, { compact, touch, instant }: { compact
 
   /** How many characters of the answer have printed by `now`. */
   const printed = (now: number) => (instant ? Infinity : Math.floor(((now - state.printedAt) / 1000) * CPS));
-  const toPrint = () => state.out.slice(-OUT_ROWS).reduce((n, line) => n + (line.echo ? 0 : [...line.text].length), 0);
+  const toPrint = () => (page ? pageLines() : state.out.slice(-OUT_ROWS)).reduce((n, line) => n + (line.echo ? 0 : [...line.text].length), 0);
+
+  /** The answer as a phone shows it in place of the menu: wrapped, under its command when both fit. */
+  function pageLines(): Line[] {
+    const answer = state.out.filter((line) => !line.echo).flatMap((line) => wrap(line.text, COLS - 2).map((t) => ({ text: t, echo: false })));
+    const lines = asked && answer.length < PAGE_ROWS ? [{ text: fit(`$ ${asked}`, COLS - 2), echo: true }, ...answer] : answer;
+    return lines.slice(0, PAGE_ROWS);
+  }
 
   /**
    * The picture as the screen can show it: one bit a font pixel, the lines lit and the paper dark,
@@ -177,7 +189,20 @@ export function createTty(copy: HeroCopy, { compact, touch, instant }: { compact
     }
     picture = null;
 
-    for (let i = 0; i < menu.length; i++) {
+    if (page) {
+      // on a phone the answer sits where the menu was, printing; the command it answers is dimmer
+      let budget = printed(now);
+      pageLines().forEach((line, i) => {
+        if (line.echo) {
+          text(line.text, 1, 2 + i, 'dim');
+          return;
+        }
+        const chars = [...line.text];
+        text(chars.slice(0, Math.max(0, budget)).join(''), 1, 2 + i);
+        budget -= chars.length;
+      });
+    }
+    for (let i = 0; i < menu.length && !page; i++) {
       const { row, col } = cellOf(i);
       const s = label(i);
       if (i === state.hover || i === state.sel) {
@@ -215,13 +240,15 @@ export function createTty(copy: HeroCopy, { compact, touch, instant }: { compact
       if (state.cursorOn) put(' ', at + shown.length, PROMPT_ROW, 'reverse');
     } else {
       put('_', at + shown.length, PROMPT_ROW, 'bright');
+      // a phone has no line for the hint: it waits after the prompt
+      if (compact && touch && !shown) text(fit(tty.tapToType, COLS - at - 2), at + 2, PROMPT_ROW, 'dim');
     }
     if (!compact) text(fit(state.focused ? tty.typing : touch ? tty.idleTouch : tty.idle, COLS - 1), 1, PROMPT_ROW + 1, 'dim');
   }
 
   /** What is under a point of the screen, in its texture coordinates (v up). */
   function hit(u: number, v: number): TtyHit {
-    if (showing()) return { kind: 'screen' };
+    if (showing() || page) return { kind: 'screen' };
     const col = (u * SCREEN.w - MX) / CW;
     const row = Math.floor(((1 - v) * SCREEN.h - MY) / CH);
     if (row >= 2 && row <= 6) {
@@ -243,11 +270,15 @@ export function createTty(copy: HeroCopy, { compact, touch, instant }: { compact
     const answer = lines.map((t) => ({ text: t, echo: false }));
     state.out = raw && lines.length < OUT_ROWS ? [{ text: `$ ${raw}`, echo: true }, ...answer] : answer;
     state.printedAt = performance.now();
+    asked = raw ?? '';
+    page = compact;
   }
 
   function open(i: number, raw?: string): TtyAction {
     const verb = menu[i].href.startsWith('http') ? 'open' : 'cd';
     say([tty.opening(menu[i].label)], raw ?? `${verb} ${menu[i].label}`);
+    // a phone keeps the menu up, the option lit, while the page goes there
+    page = false;
     state.sel = i;
     return { kind: 'open', index: i };
   }
@@ -265,23 +296,24 @@ export function createTty(copy: HeroCopy, { compact, touch, instant }: { compact
     if (byName !== undefined) return open(byName, line);
     switch (words[0]) {
       case 'ayuda': case 'help': case '?': case 'man':
-        say(tty.help, line);
+        say(compact ? tty.phone.help : tty.help, line);
         return null;
       case 'ls': case 'dir':
         // like ls -F: the site's parts are folders, the other sites are links
-        say(columns(menu.map((item) => `${item.label.replace(' ', '-')}${item.href.startsWith('http') ? '@' : '/'}`), COLS - 1).slice(0, OUT_ROWS), line);
+        say(columns(menu.map((item) => `${item.label.replace(' ', '-')}${item.href.startsWith('http') ? '@' : '/'}`), COLS - (compact ? 2 : 1)).slice(0, compact ? PAGE_ROWS - 1 : OUT_ROWS), line);
         return null;
       case 'whoami': case 'id':
-        say(tty.whoami, line);
+        say(compact ? tty.phone.whoami : tty.whoami, line);
         return null;
       case 'proxima': case 'próxima': case 'next':
-        say(tty.next, line);
+        say(compact ? tty.phone.next : tty.next, line);
         return null;
       case 'date': case 'hora': case 'time':
         say([tty.date()], line);
         return null;
       case 'clear': case 'cls':
         state.out = [];
+        page = false;
         return null;
       case 'eject': case 'expulsar':
         // the drive is terminal.ts's: it moves the disk and says what happened
@@ -310,8 +342,9 @@ export function createTty(copy: HeroCopy, { compact, touch, instant }: { compact
   /** A key while the terminal has the keyboard: 'handled' when the page should not get it. */
   function key(e: KeyboardEvent): { handled: boolean; action: TtyAction | null } {
     if (e.ctrlKey || e.metaKey || e.altKey) return { handled: false, action: null };
-    // a key while a picture is up brings the menu back, and then does what it does
+    // a key while a picture or a phone's answer is up brings the menu back, and then does what it does
     picture = null;
+    page = false;
     switch (e.key) {
       case 'Escape':
         return { handled: true, action: { kind: 'blur' } };
@@ -359,11 +392,29 @@ export function createTty(copy: HeroCopy, { compact, touch, instant }: { compact
       const now = performance.now();
       picture = { bits: bitmap(image), lines, status, at: now, until: now + STAYS };
     },
-    /** Takes the picture down, if one is up. */
+    /** Takes the picture, or a phone's answer, down, if one is up. */
     hide() {
-      const up = showing();
+      const up = showing() || page;
       picture = null;
+      page = false;
       return up;
+    },
+    /**
+     * The line a phone's keyboard has typed so far (its field holds the line, so the keyboard's own
+     * backspace and corrections work): the prompt shows it, and the menu comes back for it.
+     */
+    setInput(value: string) {
+      picture = null;
+      page = false;
+      state.input = [...value].filter((ch) => ch >= ' ').slice(0, 40).join('');
+      const n = menu.findIndex((item) => item.key === state.input);
+      if (n >= 0) state.sel = n;
+    },
+    /** Enter on a phone's keyboard: runs the line. */
+    enter() {
+      const action = run(state.input);
+      state.input = '';
+      return action;
     },
     /** True while a picture is on the screen. */
     showing,
@@ -398,4 +449,21 @@ function columns(names: string[], cols: number) {
   }
   if (line) lines.push(line);
   return lines;
+}
+
+/** The text in lines of at most `cols` characters, broken between words (a word too long is cut). */
+function wrap(s: string, cols: number) {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of s.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if ([...next].length <= cols) line = next;
+    else {
+      if (line) lines.push(line);
+      line = fit(word, cols);
+    }
+  }
+  lines.push(line);
+  // the break does what a separator did: none starts or ends a line
+  return lines.map((l) => l.replace(/^· /, '').replace(/ ·$/, '')).filter(Boolean);
 }

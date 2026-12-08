@@ -170,13 +170,34 @@ export async function mountHero(box: HTMLElement, language: Language, today: str
       picked.yaw = terminal.swivel.rotation.y;
       picked.framing = framing;
       picked.changes = terminal.changes();
-      if (!hit) return null;
-      for (const part of parts) {
-        let o: typeof hit.object | null = hit.object;
-        while (o && o !== part.root) o = o.parent;
-        if (o) return part.resolve(hit);
+      let found: Target | null = null;
+      if (hit) {
+        for (const part of parts) {
+          let o: Object3D | null = hit.object;
+          while (o && o !== part.root) o = o.parent;
+          if (o) {
+            found = part.resolve(hit);
+            break;
+          }
+        }
       }
-      return null;
+      // a fingertip is wider than the knobs and the switch: a touch near one, on the case or off it, works it
+      return e && e.pointerType !== 'mouse' && !found?.click ? (nearControl(e) ?? found) : found;
+    }
+    const REACH = 22;
+    function nearControl(e: PointerEvent): Target | null {
+      const r = canvas.getBoundingClientRect();
+      let best: Target | null = null;
+      let bestDistance = REACH;
+      for (const { target, at } of terminal.controls) {
+        const v = at().project(stage.camera);
+        const d = Math.hypot(r.left + ((v.x + 1) / 2) * r.width - e.clientX, r.top + ((1 - v.y) / 2) * r.height - e.clientY);
+        if (d < bestDistance) {
+          bestDistance = d;
+          best = target;
+        }
+      }
+      return best;
     }
     function setHover(target: Target | null) {
       hover = target;
@@ -223,7 +244,7 @@ export async function mountHero(box: HTMLElement, language: Language, today: str
       const { target, moved, vx } = press;
       target.setDown?.(false);
       if (moved) dragging?.release?.(vx);
-      else if (clicked) target.click?.();
+      else if (clicked) target.click?.(e);
       press = null;
       dragging = null;
       if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);

@@ -25,6 +25,9 @@ html[lang='en'][data-theme='dark'] .stage3d::before { background-image: url('./a
 .stage3d.is-ready canvas { opacity: 1; }
 .tip3d { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; padding: 7px 10px; border-radius: 8px; background: var(--text); color: var(--bg); font: 500 12px/1 var(--mono); letter-spacing: .03em; white-space: nowrap; opacity: 0; transition: opacity .15s ease; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .45); }
 .tip3d.is-on { opacity: 1; }
+/* the field a phone's keyboard types into (terminal.ts): on the screen, so the page does not jump to
+   it; invisible, with no caret; 16 px, under which iOS zooms in on a field */
+.tty-field { position: absolute; left: 50%; top: 30%; z-index: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; font-size: 16px; caret-color: transparent; pointer-events: none; }
 
 /* below 1360 px the name can take two lines and run nearly to its column's end: the box starts at
    the column, and ends 8 px short of the window's edge */
