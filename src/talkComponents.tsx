@@ -8,7 +8,7 @@ import {
   groupConsecutiveByEvent,
   talkDateParts,
 } from './eventSchedule';
-import { slidesHref } from './talkMedia';
+import { slidesHref, talkMedia } from './talkMedia';
 
 type TalkChipsProps = {
   talk: Talk;
@@ -37,20 +37,23 @@ type TalkListProps = {
   /** Today in Argentina, `YYYY-MM-DD`: decides the year shown and when slides appear. */
   today: string;
   isPast: boolean;
+  /** Show the first talk as a ticket with its picture (when it is not part of a run of talks at one event). */
+  featureFirst?: boolean;
 };
 
 /** Talks in order, with consecutive talks at the same event shown as one block. */
-export function TalkList({ talks, language, labels, today, isPast }: TalkListProps) {
+export function TalkList({ talks, language, labels, today, isPast, featureFirst = false }: TalkListProps) {
   const currentYear = today.slice(0, 4);
   return (
     <ol className="talk-list">
-      {groupConsecutiveByEvent(talks).map((run) => {
+      {groupConsecutiveByEvent(talks).map((run, index) => {
         if (run.talks.length === 1) {
           const [talk] = run.talks;
+          const featured = featureFirst && index === 0 && Boolean(talkMedia[talk.id]?.still ?? talkMedia[talk.id]?.thumb);
 
           return (
-            <li key={talk.id}>
-              <TalkCard talk={talk} language={language} labels={labels} today={today} isPast={isPast} />
+            <li key={talk.id} className={featured ? 'talk-feature' : undefined}>
+              <TalkCard talk={talk} language={language} labels={labels} today={today} isPast={isPast} featured={featured} />
             </li>
           );
         }
@@ -103,9 +106,10 @@ type TalkCardProps = {
   today: string;
   isPast: boolean;
   inGroup?: boolean;
+  featured?: boolean;
 };
 
-function TalkCard({ talk, language, labels, today, isPast, inGroup = false }: TalkCardProps) {
+function TalkCard({ talk, language, labels, today, isPast, inGroup = false, featured = false }: TalkCardProps) {
   const dateParts = talkDateParts(talk, language, today.slice(0, 4));
   const time = formatTalkTime(talk);
   const place = formatTalkPlace(talk, language);
@@ -113,71 +117,107 @@ function TalkCard({ talk, language, labels, today, isPast, inGroup = false }: Ta
   const Title = inGroup ? 'h4' : 'h3';
   const slidesUrl = slidesHref(talk, today, language);
   const slidesOutside = slidesUrl?.startsWith('http');
+  const media = featured ? talkMedia[talk.id] : undefined;
+
+  // A calendar page: weekday on the band, the day, the month (and the year when it is not this one).
+  const date = (
+    <time className={`talk-date${dateParts.main.length > 3 ? ' is-long' : ''}`} dateTime={talk.date}>
+      <span className="talk-date-top">{dateParts.top ?? ''}</span>
+      <strong>{dateParts.main}</strong>
+      {dateParts.bottom ? <span className="talk-date-bottom">{dateParts.bottom}</span> : null}
+    </time>
+  );
+
+  const body = (
+    <div className="talk-body">
+      {kicker ? <p className="talk-kicker">{kicker}</p> : null}
+      <Title className="talk-title">{talk.title[language]}</Title>
+
+      {time || place ? (
+        <ul className="talk-meta">
+          {time ? (
+            <li>
+              <Clock3 aria-hidden="true" />
+              {time}
+            </li>
+          ) : null}
+          {place ? (
+            <li>
+              <MapPin aria-hidden="true" />
+              {place}
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
+
+      {talk.note ? <p className="talk-note">{talk.note[language]}</p> : null}
+
+      {talk.recognition ? (
+        <p className="talk-recognition">
+          <Award aria-hidden="true" />
+          {talk.recognition[language]}
+        </p>
+      ) : null}
+    </div>
+  );
+
+  const footer = (
+    <div className="talk-footer">
+      <TalkChips talk={talk} labels={labels} showStatus={!isPast} />
+      {talk.url || slidesUrl || talk.recordingUrl ? (
+        <div className="talk-links">
+          {talk.url ? (
+            <a href={talk.url} target="_blank" rel="noopener noreferrer">
+              {labels.officialLinkLabel}
+              <ArrowUpRight aria-hidden="true" />
+            </a>
+          ) : null}
+          {slidesUrl ? (
+            <a href={slidesUrl} {...(slidesOutside ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+              <Presentation aria-hidden="true" />
+              {labels.slidesLabel}
+            </a>
+          ) : null}
+          {talk.recordingUrl ? (
+            <a href={talk.recordingUrl} target="_blank" rel="noopener noreferrer">
+              <Video aria-hidden="true" />
+              {labels.recordingLabel}
+            </a>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+
+  if (featured && media) {
+    const sources = [media.thumb ? `${media.thumb} 480w` : '', media.still ? `${media.still} 1280w` : ''].filter(Boolean).join(', ');
+    return (
+      <article className={`talk-card is-featured status-${talk.status}`} id={talk.id}>
+        <div className="talk-media">
+          <img
+            src={media.still ?? media.thumb}
+            srcSet={sources}
+            sizes="(min-width: 900px) 620px, 100vw"
+            alt=""
+            width={1280}
+            height={720}
+            decoding="async"
+          />
+        </div>
+        <div className="talk-ticket">
+          {date}
+          {body}
+          {footer}
+        </div>
+      </article>
+    );
+  }
 
   return (
     <article className={`talk-card status-${talk.status}`} id={talk.id}>
-      <time className="talk-date" dateTime={talk.date}>
-        {dateParts.top ? <span>{dateParts.top}</span> : null}
-        <strong>{dateParts.main}</strong>
-        {dateParts.bottom ? <span className="talk-date-bottom">{dateParts.bottom}</span> : null}
-      </time>
-
-      <div className="talk-body">
-        {kicker ? <p className="talk-kicker">{kicker}</p> : null}
-        <Title className="talk-title">{talk.title[language]}</Title>
-
-        {time || place ? (
-          <ul className="talk-meta">
-            {time ? (
-              <li>
-                <Clock3 aria-hidden="true" />
-                {time}
-              </li>
-            ) : null}
-            {place ? (
-              <li>
-                <MapPin aria-hidden="true" />
-                {place}
-              </li>
-            ) : null}
-          </ul>
-        ) : null}
-
-        {talk.note ? <p className="talk-note">{talk.note[language]}</p> : null}
-
-        {talk.recognition ? (
-          <p className="talk-recognition">
-            <Award aria-hidden="true" />
-            {talk.recognition[language]}
-          </p>
-        ) : null}
-
-        <div className="talk-footer">
-          <TalkChips talk={talk} labels={labels} showStatus={!isPast} />
-          {talk.url || slidesUrl || talk.recordingUrl ? (
-            <div className="talk-links">
-              {talk.url ? (
-                <a href={talk.url} target="_blank" rel="noopener noreferrer">
-                  {labels.officialLinkLabel}
-                  <ArrowUpRight aria-hidden="true" />
-                </a>
-              ) : null}
-              {slidesUrl ? (
-                <a href={slidesUrl} {...(slidesOutside ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-                  <Presentation aria-hidden="true" />
-                  {labels.slidesLabel}
-                </a>
-              ) : null}
-              {talk.recordingUrl ? (
-                <a href={talk.recordingUrl} target="_blank" rel="noopener noreferrer">
-                  <Video aria-hidden="true" />
-                  {labels.recordingLabel}
-                </a>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-      </div>
+      {date}
+      {body}
+      {footer}
     </article>
   );
 }

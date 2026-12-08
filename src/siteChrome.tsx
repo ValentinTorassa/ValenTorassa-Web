@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowUp, ChevronRight, Menu, X } from 'lucide-react';
+import { ArrowRight, ArrowUp, ChevronRight, Menu, Moon, Sun, X } from 'lucide-react';
 import vtMarkAvif96 from './assets/vt-mark-96.avif';
 import vtMarkAvif160 from './assets/vt-mark-160.avif';
 import vtMarkWebp96 from './assets/vt-mark-96.webp';
@@ -7,7 +7,8 @@ import vtMarkWebp160 from './assets/vt-mark-160.webp';
 import vtMarkFallback from './assets/vt-mark-160.png';
 import { bookBarByLanguage, book } from './libroContent';
 import { localePath, useToday } from './site';
-import { headerSocialLinks, isExternalLink, linkTargetProps, socialLinks, type HeaderLabels, type Language, type NavItem, type SocialLink } from './siteContent';
+import { headerSocialLinks, isExternalLink, linkTargetProps, linksPageLink, siteChromeByLanguage, socialLinks, type HeaderLabels, type Language, type NavItem, type SocialLink } from './siteContent';
+import { currentTheme, setTheme, useTheme } from './theme';
 
 /**
  * Profiles left out of the phone menu: its icons fit one row at 390 px, and
@@ -110,7 +111,17 @@ export function SiteHeader({
   showBookBar = variant === 'fixed',
 }: SiteHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const theme = useTheme();
   const headerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    // The bar gets its bottom rule once the page moves under it.
+    const update = () => setScrolled(window.scrollY > 4);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
   const isSection = (item: NavItem) => {
     const section = item.section ?? (item.href.startsWith('#') ? item.href.slice(1) : '');
     return section !== '' && activeSection === section;
@@ -145,7 +156,7 @@ export function SiteHeader({
   return (
     <>
     {showBookBar ? <BookBar language={language} /> : null}
-    <header className={variant === 'inline' ? 'topbar is-inline' : 'topbar'} ref={headerRef}>
+    <header className={['topbar', variant === 'inline' ? 'is-inline' : '', scrolled ? 'is-scrolled' : ''].filter(Boolean).join(' ')} ref={headerRef}>
       <a className="brand" href={brandHref} aria-label={`valentorassa - ${labels.homeLabel}`}>
         <MarkImage width={34} height={34} sizes="34px" loading="eager" />
         <span>valentorassa</span>
@@ -178,6 +189,18 @@ export function SiteHeader({
             </a>
           ))}
         </div>
+
+        <button
+          type="button"
+          className="theme-toggle"
+          aria-label={labels.themeLabel}
+          aria-pressed={theme === 'dark'}
+          title={labels.themeLabel}
+          onClick={() => setTheme(currentTheme() === 'dark' ? 'light' : 'dark')}
+        >
+          <Moon className="icon-moon" aria-hidden="true" />
+          <Sun className="icon-sun" aria-hidden="true" />
+        </button>
 
         <a
           className="language-toggle"
@@ -257,13 +280,47 @@ export function SiteHeader({
   );
 }
 
-export function SiteFooter({ backToTopLabel }: { backToTopLabel: string }) {
+type SiteFooterProps = {
+  language: Language;
+  backToTopLabel: string;
+  /** The page's menu, repeated at the bottom; left out where the page is one screen. */
+  navItems?: NavItem[];
+};
+
+/** Every profile but email, then the links page, in the page's language. */
+const footerSocialLinks = (language: Language) => [...socialLinks.filter((link) => link.name !== 'Email'), linksPageLink(language)];
+
+export function SiteFooter({ language, backToTopLabel, navItems }: SiteFooterProps) {
   const year = useToday().slice(0, 4);
+  const chrome = siteChromeByLanguage[language];
   return (
     <footer className="site-footer">
       <div className="footer-shell">
+        <div className="footer-top">
+          <div className="footer-sign">
+            <a className="brand" href={localePath(language, '/')}>
+              <MarkImage width={30} height={30} sizes="30px" />
+              <span>valentorassa</span>
+            </a>
+            <p>{chrome.footer.tagline} · {chrome.footer.location}</p>
+          </div>
+          {navItems ? (
+            <nav className="footer-nav" aria-label={chrome.header.navLabel}>
+              {navItems.map((item) => (
+                <a key={item.href} href={item.href}>{item.label}</a>
+              ))}
+            </nav>
+          ) : null}
+        </div>
         <div className="footer-bottom">
-          <span>© {year} Valentin Torassa Colombero</span>
+          <span>© {year} Valentín Torassa Colombero</span>
+          <div className="footer-socials">
+            {footerSocialLinks(language).map((link) => (
+              <a key={link.name} href={link.href} {...linkTargetProps(link)} aria-label={link.name} title={link.name}>
+                <SocialIcon link={link} />
+              </a>
+            ))}
+          </div>
           <a href="#top">
             {backToTopLabel}
             <ArrowUp aria-hidden="true" />

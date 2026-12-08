@@ -1,0 +1,103 @@
+/* The contact form (ContactForm.tsx): the right column of the home's contact card, one column on
+   phones. Fields take the page colour over the card's surface; the accent marks focus and the
+   chosen topic, rose marks what to fix. */
+.contact-form { position: relative; display: grid; gap: 20px; min-width: 0; }
+.contact-form .sub-h { margin: 0; }
+
+.cf-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.cf-field { display: grid; gap: 8px; min-width: 0; }
+.cf-label { display: block; font: 500 11.5px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+.cf-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/1.45 var(--sans);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.cf-input::placeholder { color: var(--faint); opacity: 1; }
+.cf-input:hover { border-color: color-mix(in srgb, var(--line-2) 55%, var(--text)); }
+.cf-input:focus { outline: none; border-color: var(--brand-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 30%, transparent); }
+.cf-input[aria-invalid='true'] { border-color: var(--rose-text); }
+.cf-input[aria-invalid='true']:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--rose) 24%, transparent); }
+textarea.cf-input { min-height: 150px; resize: vertical; line-height: 1.55; }
+
+/* the topics: radios drawn as chips, so arrows move between them and Space picks */
+.cf-topics { min-width: 0; margin: 0; padding: 0; border: 0; }
+.cf-topics legend { padding: 0; margin: 0 0 10px; }
+.cf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cf-chip { position: relative; display: inline-flex; }
+.cf-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.cf-chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 15px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-2);
+  font: 500 13px/1 var(--mono);
+  white-space: nowrap;
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+.cf-chip input:hover + span { border-color: var(--text); color: var(--text); }
+.cf-chip input:checked + span { background: var(--brand); border-color: transparent; color: var(--on-accent); }
+.cf-chip input:focus-visible + span { outline: 2px solid var(--brand-text); outline-offset: 3px; }
+.cf-topics:has(.cf-err) .cf-chip input:not(:checked) + span { border-color: color-mix(in srgb, var(--rose-text) 55%, var(--line-2)); }
+.cf-topics .cf-err { margin-top: 10px; }
+
+.cf-under { display: flex; align-items: baseline; gap: 12px; }
+.cf-count { margin-left: auto; font: 400 12px/1 var(--mono); color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cf-count.is-near { color: var(--amber-text); }
+.cf-err { margin: 0; font-size: 13px; line-height: 1.4; color: var(--rose-text); }
+
+.cf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.cf-actions .btn[disabled] { opacity: .7; cursor: default; }
+.cf-actions .btn-primary[disabled]:hover { background: var(--brand); }
+.cf-note { flex: 1 1 15em; margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+.cf-spin { animation: cf-spin .9s linear infinite; }
+@keyframes cf-spin { to { transform: rotate(360deg); } }
+
+/* it didn't go: the text stays in the form, and the visitor's own mail is one click away */
+.cf-fail {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--rose-text) 38%, var(--line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--rose) 7%, var(--bg));
+}
+.cf-fail p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-2); }
+.cf-fail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* sent */
+.cf-done { display: grid; justify-items: start; gap: 10px; padding: 4px 0 6px; }
+.cf-done-mark { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 4px; border-radius: 50%; background: var(--brand); color: var(--on-accent); }
+.cf-done-mark svg { width: 22px; height: 22px; }
+.cf-done-title { font: 600 26px/1.15 var(--sans); letter-spacing: -.025em; color: var(--text); }
+.cf-done-title:focus { outline: none; }
+.cf-done-text { font-size: 16px; line-height: 1.55; color: var(--text-2); }
+.cf-done-text b { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.cf-done .btn { margin-top: 10px; }
+
+/* the honeypot, like .sr-only but also kept from assistive tech (aria-hidden) and the tab order */
+.cf-hp { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+@media (max-width: 600px) {
+  .cf-row { grid-template-columns: minmax(0, 1fr); }
+  .cf-actions .btn { width: 100%; }
+  .cf-note { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-spin { animation: none; }
+}
+/* without JavaScript the form can't post JSON: the mailto button next to it does the job */
+@media (scripting: none) {
+  .contact-form { display: none; }
+}

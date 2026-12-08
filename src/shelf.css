@@ -1,0 +1,72 @@
+/* A row of cards that scrolls sideways (Shelf.tsx). The track bleeds to the edges of the section
+   around it, which is a size container (home.css), so at any width the first card lines up with
+   the text above and the next one peeks in from the edge. */
+.shelf {
+  --bleed: calc(max(0px, (100cqi - var(--w) - 2 * var(--pad)) / 2) + var(--pad));
+  --gap: 16px;
+  --item: clamp(252px, 76vw, 300px);
+}
+.shelf-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 18px; }
+.shelf-head { flex: 1 1 auto; min-width: 0; }
+.shelf-arrows { display: flex; flex: none; gap: 8px; margin-left: auto; }
+.shelf-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color .2s, background-color .2s, opacity .2s, transform .2s var(--ease);
+}
+.shelf-arrow svg { width: 17px; height: 17px; }
+.shelf-arrow:hover:not(:disabled) { border-color: var(--text); background: var(--surface); }
+.shelf-arrow:active:not(:disabled) { transform: scale(.94); }
+.shelf-arrow:disabled { opacity: .32; cursor: default; }
+
+.shelf-track {
+  position: relative;
+  /* room above and below for a card's lift and shadow, which the scroller would clip */
+  margin: -8px calc(-1 * var(--bleed)) -24px;
+  padding-block: 8px 24px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--bleed);
+  scrollbar-width: none;
+}
+.shelf-track::-webkit-scrollbar { display: none; }
+.shelf-track:focus-visible { outline: 0; }
+.shelf:has(.shelf-track:focus-visible) .shelf-progress { outline: 2px solid var(--brand-text); outline-offset: 4px; }
+.shelf-track.is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.shelf-track.is-dragging * { cursor: grabbing; }
+.shelf-list { display: flex; gap: var(--gap); width: max-content; padding-inline: var(--bleed); }
+.shelf-list > li { display: flex; flex: 0 0 var(--item); min-width: 0; scroll-snap-align: start; }
+.shelf-list > li[hidden] { display: none; }
+.shelf-list > li > * { flex: 1; min-width: 0; }
+
+.shelf-progress { position: relative; height: 2px; margin-top: 20px; border-radius: 2px; background: var(--line); }
+.shelf-progress i {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--l) * 100%);
+  width: calc(var(--w) * 100%);
+  min-width: 28px;
+  border-radius: inherit;
+  background: var(--text-2);
+  transition: left .12s linear, width .2s var(--ease);
+}
+
+/* without scripts the arrows and the bar cannot work: the row keeps its scrollbar instead */
+@media (scripting: none) {
+  .shelf-arrows, .shelf-progress { display: none; }
+  .shelf-track { scrollbar-width: thin; }
+}
+@media (max-width: 600px) {
+  .shelf { --gap: 12px; }
+  /* phones swipe: the arrows would only take room */
+  .shelf-arrows { display: none; }
+}

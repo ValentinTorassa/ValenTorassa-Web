@@ -539,7 +539,7 @@ function SpeakerKitPage({ language }: { language: Language }) {
         </KitSection>
       </main>
 
-      <SiteFooter backToTopLabel={siteContent.footer.backToTopLabel} />
+      <SiteFooter language={language} backToTopLabel={siteContent.footer.backToTopLabel} navItems={kit.navItems} />
     </div>
   );
 }

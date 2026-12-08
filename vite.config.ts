@@ -1,11 +1,12 @@
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import type { IncomingHttpHeaders } from 'node:http'
+import type { IncomingHttpHeaders, IncomingMessage, ServerResponse } from 'node:http'
 import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { build, defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { serveContact } from './api/contact.ts'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 const dist = path.join(root, 'dist')
@@ -277,12 +278,35 @@ function staticPagesPlugin(): Plugin {
   }
 }
 
+/**
+ * POST /api/contact on `vite` and `vite preview`, through the handler Vercel runs (api/contact.ts).
+ * It checks the message like production and, unless CONTACT_LIVE=1 is set with the CONTACT_AWS_*
+ * key, sends nothing and answers `dryRun: true`: the e2e tests post to it, and an exported key in
+ * someone's shell must not turn every test run into mail.
+ */
+function contactApiPlugin(): Plugin {
+  const handle = (req: IncomingMessage, res: ServerResponse, next: () => void) => {
+    if (new URL(req.url ?? '/', 'http://local').pathname !== '/api/contact') return next()
+    void serveContact(req, res, { env: process.env, local: true })
+  }
+  return {
+    name: 'contact-api',
+    configureServer(server) {
+      server.middlewares.use(handle)
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(handle)
+    },
+  }
+}
+
 // https://vite.dev/config/
 // Multi-page build: each HTML entry becomes its own page in dist/. With
 // vercel.json `cleanUrls`, dist/eventos.html is served at /eventos (and
 // /eventos.html redirects there), like public/privacy.html at /privacy.
 export default defineConfig({
-  plugins: [react(), staticPagesPlugin()],
+  // contact-api before static-pages, whose preview middleware answers any other GET with the 404 page
+  plugins: [react(), contactApiPlugin(), staticPagesPlugin()],
   build: {
     rollupOptions: {
       input: {

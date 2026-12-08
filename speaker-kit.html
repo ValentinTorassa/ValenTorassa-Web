@@ -1,20 +1,22 @@
 <!doctype html>
-<html lang="es" class="dark">
+<html lang="es" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
+    <!-- Dark unless the visitor chose the white page (src/theme.ts); hashed in vercel.json. -->
+    <script>try{if(localStorage.getItem('vt-theme')==='light')delete document.documentElement.dataset.theme}catch(e){}</script>
     <link rel="icon" type="image/png" href="/icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- The build replaces this title with the page's head (title, description, canonical, hreflang, Open Graph, JSON-LD): src/seo.ts. -->
     <title>Kit para organizadores · Valentín Torassa</title>
     <meta name="author" content="Valentín Torassa Colombero" />
-    <meta name="theme-color" content="#07090e" />
+    <meta name="theme-color" content="#0b0c0e" />
     <meta name="robots" content="index, follow" />
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet"></noscript>
   </head>
   <body>
     <div id="root"></div>

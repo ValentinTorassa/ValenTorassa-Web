@@ -113,7 +113,7 @@ test.describe('structured data', () => {
       expect((await request.get(image.pathname)).ok(), 'Person image exists').toBe(true);
       expect(node('WebSite')).toHaveLength(1);
       // The nine public repositories the page shows; the private work has no code to point at.
-      expect(node('SoftwareSourceCode').map((item) => item.name)).toEqual(['blackice', 'Open-Security-Labs', 'VT-Agent-Firewall', 'comandle', 'VT-Security-Fixes', 'VT-SecretShare', 'pluma', 'VT-Ragnaros', 'VT-Lens']);
+      expect(node('SoftwareSourceCode').map((item) => item.name)).toEqual(['blackice', 'Open-Security-Labs', 'comandle', 'VT-Agent-Firewall', 'VT-Security-Fixes', 'VT-SecretShare', 'pluma', 'VT-Ragnaros', 'VT-Lens']);
     }
   });
 
@@ -265,7 +265,7 @@ test.describe('site files', () => {
     expect(html).toContain('href="/en/"');
     await page.goto('/no-existe');
     await expect(page.getByRole('link', { name: 'Charlas' })).toHaveAttribute('href', '/charlas');
-    // The site's stylesheet is there: the graphite background and the display face.
+    // The site's stylesheet is there: the dark page, the default (a bare body is transparent), and the display face.
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(11, 12, 14)');
     expect(await page.locator('h1').evaluate((h1) => getComputedStyle(h1).fontFamily)).toContain('IBM Plex Sans');
   });

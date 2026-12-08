@@ -1,0 +1,42 @@
+/* The hero's 3D picture (HeroArt): the canvas bleeds past its column so the objects' shadows have
+   room, fades in over a still picture of the same scene once its first frame is drawn, and
+   carries a small tip for what is under the pointer. Beside the text, HeroArt moves the box's
+   sides to start just past the text's longest line, and the scene keeps the objects against that
+   side; the insets here put it about there before scripts run, so the poster neither covers the
+   name nor jumps. */
+.hero-art { position: relative; height: 100%; min-height: 440px; }
+.stage3d { position: absolute; inset: -9% -14% -7% -21.6%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* the poster: rendered from this scene at rest (the screen shows the menu and an empty prompt, so it never dates),
+   cut to the objects and the margins the scene keeps round them, against the side by the text;
+   only the one for the page's language and theme loads */
+.stage3d::before { content: ''; position: absolute; inset: 0; background: url('./assets/poster-es-light.webp') left center / contain no-repeat; transition: opacity .9s var(--ease) .2s; }
+html[lang='en'] .stage3d::before { background-image: url('./assets/poster-en-light.webp'); }
+html[data-theme='dark'] .stage3d::before { background-image: url('./assets/poster-es-dark.webp'); }
+html[lang='en'][data-theme='dark'] .stage3d::before { background-image: url('./assets/poster-en-dark.webp'); }
+.stage3d.is-ready::before { opacity: 0; }
+.stage3d canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .9s var(--ease); }
+/* shadows fade out before the box's edge instead of ending in a straight line */
+.stage3d canvas, .stage3d::before {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent), linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent), linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+  mask-composite: intersect;
+}
+.stage3d.is-ready canvas { opacity: 1; }
+.tip3d { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; padding: 7px 10px; border-radius: 8px; background: var(--text); color: var(--bg); font: 500 12px/1 var(--mono); letter-spacing: .03em; white-space: nowrap; opacity: 0; transition: opacity .15s ease; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .45); }
+.tip3d.is-on { opacity: 1; }
+
+/* below 1360 px the name can take two lines and run nearly to its column's end: the box starts at
+   the column, and ends 8 px short of the window's edge */
+@media (min-width: 900px) and (max-width: 1359px) {
+  .stage3d { left: -1.5%; right: calc(8px - var(--pad)); }
+}
+@media (max-width: 899px) {
+  /* as wide as the page, a little less tall; shorter where the screen is, so the text fits under it */
+  .hero-art { min-height: 0; height: max(190px, min(calc((100vw - 2 * var(--pad)) * .8), calc(100svh - 545px))); }
+  .stage3d { inset: -2% -4% -4% -4%; }
+  .stage3d::before { background-position: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage3d canvas, .stage3d::before { transition: opacity .3s linear; }
+}
