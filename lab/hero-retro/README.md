@@ -14,7 +14,7 @@ Eight versions of the home hero's text column, each closer to the terminal scree
 | `label` | Label | The floppy label's three stripes and its italic |
 | `screen` | Screen | The column on a second green phosphor tube in the same cream case |
 
-Open since 08/12/2026: Valen has not chosen one yet. The recommendation was Fixed, with the keycaps from Keys as an option.
+Valen chose **Fixed** on 09/12/2026, and it shipped: its rules are in `src/home.css` without the scope and its font is `public/fonts/vt-fixed-bold.woff2`. So `actual` is now Fixed, and the other versions apply on top of it. The cursor stays in CSS, with an empty alternative text (`content: '_' / ''`): the home's `<h1>` must stay plain text (`tests/e2e/indexability.spec.ts`).
 
 ## Run it
 

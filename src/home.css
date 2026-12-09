@@ -3,7 +3,17 @@
    the 3D picture in hero/hero.css. */
 
 /* ── hero ── */
-.hero { position: relative; overflow: clip; }
+/* The name in the CRT's own font (X11 8x13B, public domain; the screen draws its regular cut, hero/ttyFont.ts).
+   Its pixels are taller than wide, as on the screen, and one font pixel is a whole number of half pixels
+   tall: the cell is 13 rows. Chosen on 09/12/2026 from eight versions (lab/hero-retro, "1 · Fixed"). */
+@font-face { font-family: 'VT Fixed'; font-weight: 700; src: url('/fonts/vt-fixed-bold.woff2') format('woff2'); font-display: block; }
+@keyframes hero-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.hero {
+  position: relative;
+  overflow: clip;
+  --name: clamp(44px, min(6.6vw, 34svh - 150px), 78px);
+  --name-px: round(nearest, var(--name) / 13, .5px);
+}
 /* The whole hero fits the first screen: under the book bar (41px) and the header, the padding, the
    gaps and the name shrink with the window's height (the name never past what its lines leave). */
 .hero-grid {
@@ -22,30 +32,37 @@
   align-items: center;
   gap: 10px;
   max-width: 100%;
-  padding: 4px 12px 4px 4px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  padding: 3px 13px 3px 3px;
+  border: 1px solid var(--text);
   background: var(--bg);
   font: 500 13.5px/1.25 var(--sans);
-  color: var(--text-2);
-  box-shadow: 0 1px 2px rgba(14, 16, 20, .04);
-  transition: border-color .2s, color .2s;
+  color: var(--text);
+  box-shadow: 3px 3px 0 var(--text);
 }
-.hero-announce:hover { border-color: var(--line-2); color: var(--text); }
 .hero-announce-tag {
   flex: none;
   padding: 5px 9px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--brand) 24%, var(--bg));
-  color: var(--brand-text);
-  font: 500 10.5px/1 var(--mono);
+  background: var(--teal);
+  color: var(--on-accent);
+  font: 600 10.5px/1 var(--mono);
   letter-spacing: .1em;
   text-transform: uppercase;
 }
 .hero-announce svg { width: 14px; height: 14px; flex: none; color: var(--muted); transition: transform .2s var(--ease); }
 .hero-announce:hover svg { transform: translateX(3px); }
-.hero-name { font: 600 clamp(44px, min(6.6vw, 34svh - 150px), 96px)/.98 var(--sans); letter-spacing: -.04em; text-wrap: balance; }
-.hero-statement { max-width: 25em; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; color: var(--text-2); text-wrap: pretty; }
+.hero .eyebrow { padding: 6px 11px 5px; background: var(--text); color: var(--bg); font-weight: 600; letter-spacing: .14em; }
+.hero .eyebrow::before { border-radius: 0; background: var(--teal); }
+.hero-name { font: 700 calc(var(--name-px) * 13)/.94 'VT Fixed', var(--mono); font-synthesis: none; letter-spacing: 0; text-wrap: balance; }
+/* the screen's cursor; the empty alternative keeps it out of what a screen reader says (the h1 stays plain text) */
+.hero-name::after { content: '_'; content: '_' / ''; margin-left: .08em; color: var(--teal-text); animation: hero-blink 1.06s infinite; }
+.hero-statement { max-width: 30em; font: 400 clamp(16px, 1.42vw, 18.5px)/1.6 var(--mono); color: var(--text-2); text-wrap: pretty; }
+/* square, black on white, with a hard shadow on hover */
+.hero .btn { border-radius: 0; border: 1.5px solid var(--text); font-weight: 600; transition: transform .15s, box-shadow .15s, background-color .15s, color .15s; }
+.hero .btn-primary { background: var(--text); color: var(--bg); }
+.hero .btn:hover { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--text); }
+.hero .btn-primary:hover { background: var(--teal); color: var(--on-accent); border-color: var(--text); }
+.hero .icon-btn { border-radius: 0; border: 1.5px solid var(--text); color: var(--text); }
+.hero .icon-btn:hover { background: var(--text); color: var(--bg); }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 /* beside the picture on a narrow window, the three buttons still in one row */
 @media (min-width: 900px) and (max-width: 1180px) {
@@ -416,7 +433,8 @@ main .sec-head { margin-bottom: clamp(24px, 2.8vw, 36px); }
 .contact-network-links a:hover svg { color: var(--text); }
 
 @media (prefers-reduced-motion: reduce) {
-  .contact-card h2 i { animation: none; }
+  .contact-card h2 i, .hero-name::after { animation: none; }
+  .hero .btn, .hero .btn:hover { transition: none; transform: none; }
   .shot-stage img, .card.lift, .card.lift:hover { transition: none; transform: none; }
 }
 
@@ -437,7 +455,7 @@ main .sec-head { margin-bottom: clamp(24px, 2.8vw, 36px); }
 }
 @media (max-width: 600px) {
   .hero-copy { gap: 14px; }
-  .hero-name { font-size: clamp(38px, 12.4vw, 60px); }
+  .hero { --name: min(11.6vw, 62px); }
   .hero-ctas .btn { min-height: 42px; padding: 0 14px; }
   .vt-stats { gap: 14px 22px; }
   .vt-files { grid-template-columns: 34px minmax(0, 1fr); column-gap: 14px; }
