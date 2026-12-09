@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retro hero · 8 versions</title>
+<link rel="icon" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  @font-face { font-family: 'VT Fixed'; font-weight: 700; src: url('/_lab/fonts/vt-fixed-bold.woff') format('woff'); }
+  :root { --text: #0e1014; --text-2: #3a3e46; --muted: #6a707a; --line: #e7e7e3; --line-2: #d4d4cf; --teal: #62dfd2; --teal-text: #0b7a70; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--text); font: 400 16px/1.55 'IBM Plex Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 1240px; margin: 0 auto; padding: 48px 28px 96px; }
+  h1 { margin: 0 0 10px; font: 700 52px/1 'VT Fixed', monospace; letter-spacing: 0; }
+  h1 span { color: var(--teal-text); }
+  .intro { max-width: 46em; margin: 0 0 12px; color: var(--text-2); }
+  .how { margin: 0 0 34px; font: 500 13px/1.5 'IBM Plex Mono', monospace; color: var(--muted); }
+  .how kbd { padding: 1px 6px; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px; font: inherit; color: var(--text); }
+  .pick { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: baseline; margin: 0 0 40px; padding: 18px 20px; border: 1.5px solid var(--text); box-shadow: 4px 4px 0 var(--text); }
+  .pick b { font: 600 12px/1 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; padding: 5px 8px; background: var(--text); color: #fff; }
+  .pick p { margin: 0; }
+  .grid { display: grid; gap: 56px; }
+  .v { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px 22px; padding-top: 26px; border-top: 1px solid var(--line); }
+  .v header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+  .v h2 { margin: 0; font: 600 24px/1.2 'IBM Plex Sans', sans-serif; letter-spacing: -.01em; }
+  .v h2 i { font: 500 13px/1 'IBM Plex Mono', monospace; font-style: normal; color: var(--muted); margin-right: 8px; }
+  .v .open { margin-left: auto; display: flex; gap: 8px; }
+  .v .open a { padding: 7px 12px; border: 1.5px solid var(--text); font: 600 13px/1 'IBM Plex Mono', monospace; color: var(--text); text-decoration: none; }
+  .v .open a:first-child { background: var(--text); color: #fff; }
+  .v .open a:hover { background: var(--teal); color: #06211e; border-color: var(--text); }
+  .v p.what { grid-column: 1 / -1; margin: -4px 0 4px; max-width: 52em; color: var(--text-2); }
+  .v.is-pick { position: relative; }
+  .v.is-pick h2::after { content: 'my pick'; margin-left: 10px; padding: 3px 7px; vertical-align: 3px; background: var(--teal); color: #06211e; font: 600 11px/1 'IBM Plex Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
+  figure { margin: 0; }
+  figure a { display: block; border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; background: #f6f6f4; }
+  figure img { display: block; width: 100%; height: auto; }
+  figure.missing a { display: grid; place-items: center; min-height: 140px; }
+  figure.missing img { display: none; }
+  figure.missing a::after { content: 'no picture here yet · node lab/hero-retro/tools/capture.mjs · or click to open it live'; padding: 12px; text-align: center; font: 500 12px/1.5 'IBM Plex Mono', monospace; color: var(--muted); }
+  figcaption { margin-top: 6px; font: 500 12px/1.3 'IBM Plex Mono', monospace; color: var(--muted); }
+  .side { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+  .side .dark { grid-column: 1 / -1; }
+  .side .phone img { aspect-ratio: 390 / 560; object-fit: cover; object-position: top; }
+  footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); font: 400 13px/1.6 'IBM Plex Mono', monospace; color: var(--muted); }
+  @media (max-width: 860px) { .v { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 38px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Retro hero<span>_</span></h1>
+  <p class="intro">Eight ways to bring the left side of the hero closer to the terminal screen next to it. Only the text column changes; the computer is the same in all of them. Most use the screen's own font: the X11 8×13 bitmap the CRT draws, with the same tall pixels, as a 6&nbsp;KB web font (it is public domain).</p>
+  <p class="how">Click a picture to open that version on the real page. There, <kbd>←</kbd> <kbd>→</kbd> or the bar at the bottom switch versions, and the moon still switches to dark. The terminal works as usual.</p>
+  <div class="pick"><b>My pick</b><p><strong>1 · Fixed.</strong> It writes your name in the screen's own letters, so the page and the computer read as one thing, and it stays white and quiet. It also holds up in dark mode and on the phone. If you like the keycaps from 4 · Keys, they combine well with it.</p></div>
+  <div class="grid" id="versions"></div>
+  <footer>Pictures: 1347×646, your laptop's window, so everything above the line is what you see on arrival · phone: 390 wide · lab only: the site's build never includes this folder (lab/hero-retro, see its README).</footer>
+</main>
+<script>
+  const versions = [
+    ['actual', '0', 'Current', 'The hero as it is today, to compare.'],
+    ['fixed', '1', 'Fixed', 'Your name in the CRT’s own font, in its bold cut, with the screen’s blinking _ cursor after it. The tagline becomes the screen’s reverse-video title bar. Buttons and icons are square, black on white, and “Nuevo” is a teal tag in a box with a hard shadow.'],
+    ['session', '2', 'Session', 'The column reads like a shell session: valen@vt:~$ whoami, then your name as its output, the tagline as a # comment, the buttons as [ … ] links and a blinking prompt at the end. The name stays in IBM Plex Mono, the site’s own mono.'],
+    ['dialog', '3', 'Dialog', 'A text-mode dialog box like the setup screens of the time: double border, the tagline as the title on the frame, &lt; buttons &gt; with the first one selected, and a hard grey shadow.'],
+    ['keys', '4', 'Keys', 'The computer’s hardware: cream keycaps with F1–F3 legends that press down when clicked, the tagline on a metal plate with two screws like the VT-26 plate, and the green ON LINE lamp in front of “Nuevo”.'],
+    ['scan', '5', 'Scanlines', 'Today’s type, drawn in raster lines like the tube draws it, with a thin teal fringe. The tagline and “Nuevo” are small strips of phosphor screen. In dark mode the name glows.'],
+    ['matrix', '6', 'Dot matrix', 'Your name as the terminal’s printer would print it: the same font, in dots, on fan-fold paper with tractor holes and pale green bars.'],
+    ['label', '7', 'Label', 'The floppy’s label: its three stripes in the site’s colours under your name, and the tagline in the label’s italic.'],
+    ['screen', '8', 'Screen', 'The column on a second tube: phosphor green on black, scan lines and glow, in the same cream case. The loudest one, and it repeats the computer next to it.'],
+  ];
+  const pick = 'fixed';
+  const root = document.getElementById('versions');
+  for (const [id, n, name, what] of versions) {
+    const live = `/?hero=${id}`;
+    const el = document.createElement('section');
+    el.className = 'v' + (id === pick ? ' is-pick' : '');
+    el.id = id;
+    el.innerHTML = `
+      <header><h2><i>${n}</i>${name}</h2><span class="open"><a href="${live}">Open</a><a href="/en/?hero=${id}">EN</a><a href="${live}" data-dark>Dark</a></span></header>
+      <p class="what">${what}</p>
+      <figure><a href="${live}"><img src="shots/${id}-desk-light.jpg" alt="${name}, light, 1347×646" loading="lazy"></a><figcaption>laptop · light</figcaption></figure>
+      <div class="side">
+        <figure class="dark"><a href="${live}" data-dark><img src="shots/${id}-desk-dark.jpg" alt="${name}, dark" loading="lazy"></a><figcaption>dark</figcaption></figure>
+        <figure class="phone"><a href="shots/${id}-phone-light.jpg"><img src="shots/${id}-phone-light.jpg" alt="${name}, phone" loading="lazy"></a><figcaption>phone (click: whole hero)</figcaption></figure>
+      </div>`;
+    root.append(el);
+  }
+  // the screenshots are not in git (tools/capture.mjs makes them): without them, each figure says so
+  for (const img of root.querySelectorAll('img')) img.addEventListener('error', () => {
+    img.closest('figure').classList.add('missing');
+    img.closest('a').href = `/?hero=${img.closest('section').id}`;
+  });
+  // "Dark" opens the version with the page's own setting (the moon) switched to dark first
+  root.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-dark]');
+    if (!a) return;
+    try { localStorage.setItem('vt-theme', 'dark'); } catch {}
+  });
+  // and the other links open it light, as a first visit does
+  root.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="/"]');
+    if (!a || a.hasAttribute('data-dark')) return;
+    try { localStorage.removeItem('vt-theme'); } catch {}
+  }, true);
+</script>
+</body>
+</html>
