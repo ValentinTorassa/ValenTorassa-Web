@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- The share cards of /charlas and /eventos (1200×630), in the site's dark theme. scripts/generate-site-og.mjs
+<!-- The share cards of /charlas and /eventos (1200×630), in the site's white theme, its default. scripts/generate-site-og.mjs
      opens this file with ?page=charlas|eventos&lang=es|en and fills it from CARDS below. -->
 <html>
 <head>
@@ -9,24 +9,24 @@
   * { box-sizing: border-box; margin: 0; }
   html, body { width: 1200px; height: 630px; overflow: hidden; }
   body {
-    background: #0b0c0e; color: #f2f4f7; font-family: 'IBM Plex Sans', sans-serif;
+    background: #ffffff; color: #0e1014; font-family: 'IBM Plex Sans', sans-serif;
     display: grid; grid-template-columns: 1fr 560px; gap: 48px; align-items: center; padding: 64px 64px 64px 72px;
     position: relative;
   }
-  body::before { content: ''; position: absolute; left: 40px; top: 64px; bottom: 64px; width: 2px; background: #1d3b38; }
+  body::before { content: ''; position: absolute; left: 40px; top: 64px; bottom: 64px; width: 2px; background: #c9efea; }
   .copy { display: flex; flex-direction: column; height: 100%; justify-content: space-between; }
-  .eyebrow { font: 600 20px/1 'IBM Plex Mono', monospace; letter-spacing: .14em; color: #62dfd2; display: flex; align-items: center; gap: 12px; }
+  .eyebrow { font: 600 20px/1 'IBM Plex Mono', monospace; letter-spacing: .14em; color: #0b7a70; display: flex; align-items: center; gap: 12px; }
   .eyebrow::before { content: ''; width: 10px; height: 10px; background: #62dfd2; border-radius: 2px; }
   h1 { font: 700 78px/1.02 'IBM Plex Sans', sans-serif; letter-spacing: -.025em; margin-top: 28px; }
-  p { font: 400 26px/1.4 'IBM Plex Sans', sans-serif; color: #c9ced6; margin-top: 22px; max-width: 520px; }
-  .url { font: 600 20px/1 'IBM Plex Mono', monospace; letter-spacing: .08em; color: #98a1ad; }
+  p { font: 400 26px/1.4 'IBM Plex Sans', sans-serif; color: #3a3e46; margin-top: 22px; max-width: 520px; }
+  .url { font: 600 20px/1 'IBM Plex Mono', monospace; letter-spacing: .08em; color: #6a707a; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .grid img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; border: 1px solid #323843; display: block; }
+  .grid img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; border: 1px solid #d4d4cf; display: block; }
   .grid img.on { outline: 3px solid #62dfd2; outline-offset: 3px; }
-  .ticket { border: 1px solid #323843; border-radius: 14px; background: #111317; overflow: hidden; }
+  .ticket { border: 1px solid #d4d4cf; border-radius: 14px; background: #fafaf9; overflow: hidden; box-shadow: 0 1px 2px rgba(14, 16, 20, .04), 0 12px 32px -20px rgba(14, 16, 20, .28); }
   .ticket img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
-  .ticket .row { display: flex; justify-content: space-between; gap: 16px; padding: 18px 22px; font: 500 18px/1.2 'IBM Plex Mono', monospace; color: #98a1ad; border-top: 1px dashed #323843; }
-  .ticket .row b { color: #62dfd2; font-weight: 600; }
+  .ticket .row { display: flex; justify-content: space-between; gap: 16px; padding: 18px 22px; font: 500 18px/1.2 'IBM Plex Mono', monospace; color: #6a707a; border-top: 1px dashed #d4d4cf; }
+  .ticket .row b { color: #0b7a70; font-weight: 600; }
 </style>
 </head>
 <body>

@@ -265,12 +265,12 @@ test.describe('site files', () => {
     expect(html).toContain('href="/en/"');
     await page.goto('/no-existe');
     await expect(page.getByRole('link', { name: 'Charlas' })).toHaveAttribute('href', '/charlas');
-    // The site's stylesheet is there: the dark page, the default (a bare body is transparent), and the display face.
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(11, 12, 14)');
+    // The site's stylesheet is there: the white page, the default (a bare body is transparent), and the display face.
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(255, 255, 255)');
     expect(await page.locator('h1').evaluate((h1) => getComputedStyle(h1).fontFamily)).toContain('IBM Plex Sans');
   });
 
-  test('the page icon is the hero computer: an SVG, a PNG fallback and the iPhone icon', async ({ request }) => {
+  test('the page icon is the VT Security penguin: an SVG, a PNG fallback and the iPhone icon', async ({ request }) => {
     once();
     const html = await rawHtml(request, '/');
     expect(html).toContain('<link rel="icon" type="image/svg+xml" href="/icon.svg" />');
@@ -279,8 +279,9 @@ test.describe('site files', () => {
     const svg = await request.get('/icon.svg');
     expect(svg.ok()).toBe(true);
     expect(svg.headers()['content-type']).toContain('image/svg+xml');
-    // the screen's phosphor green
-    expect(await svg.text()).toContain('#67ff93');
+    // the blog's penguin: its tile, and the dark tile for a dark browser
+    expect(await svg.text()).toContain('Pingüino');
+    expect(await svg.text()).toContain('prefers-color-scheme:dark');
     for (const [file, size] of [['/icon.png', 512], ['/apple-touch-icon.png', 180]] as const) {
       const png = await (await request.get(file)).body();
       expect([png.readUInt32BE(16), png.readUInt32BE(20)], file).toEqual([size, size]);
