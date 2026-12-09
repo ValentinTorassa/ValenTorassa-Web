@@ -1,5 +1,5 @@
 // Draws the share cards (1200×630) of the home, /charlas and /eventos into public/, in Spanish and
-// in English. The home's is the page itself as it first opens, in the dark theme: the hero with the
+// in English. The home's is the page itself as it first opens, in the white theme: the hero with the
 // 3D computer, so it needs a real GPU and the site running (`npm run preview` or `npm run dev`).
 // /charlas and /eventos are drawn from scripts/site-og/card.html, which loads IBM Plex from Google
 // Fonts, so it needs the network.
@@ -35,7 +35,7 @@ async function shoot(url, file, prepare) {
   const context = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 });
   await context.addInitScript(() => {
     try {
-      localStorage.setItem('vt-theme', 'dark');
+      localStorage.setItem('vt-theme', 'light');
     } catch {
       /* the card pages have no theme */
     }

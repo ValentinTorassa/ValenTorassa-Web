@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 
 /**
- * The page is dark unless the visitor picked the white one with the sun in the header. Each HTML
- * template ships with <html data-theme="dark">; the choice is kept here, and the inline script in
- * each template applies a white choice before the first paint, so a white page never flashes dark:
+ * The page is white unless the visitor picked the dark one with the moon in the header (white by
+ * default since 08/12/2026, Valen's call). Each HTML template ships with a bare <html>; the choice is
+ * kept here, and the inline script in each template applies a dark choice before the first paint, so
+ * a dark page never flashes white:
  *
- *   try{if(localStorage.getItem('vt-theme')==='light')delete document.documentElement.dataset.theme}catch(e){}
+ *   try{if(localStorage.getItem('vt-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
  *
  * That exact text is hashed in vercel.json's script-src. Change it in every template and in the
  * policy at once (the e2e test prints the hash to use).
@@ -36,9 +37,9 @@ function syncThemeColor(theme: Theme) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme]);
 }
 
-/** The theme in use. Starts as `dark` (what the static HTML is rendered with) and catches up after hydration. */
+/** The theme in use. Starts as `light` (what the static HTML is rendered with) and catches up after hydration. */
 export function useTheme(): Theme {
-  const [theme, setThemeState] = useState<Theme>('dark');
+  const [theme, setThemeState] = useState<Theme>('light');
   useEffect(() => {
     const sync = () => setThemeState(currentTheme());
     sync();
