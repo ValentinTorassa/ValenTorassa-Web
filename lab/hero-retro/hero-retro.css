@@ -1,0 +1,268 @@
+/* The retro hero lab: eight ways to bring the left column closer to the CRT next to it.
+   Each version is scoped to html[data-hero="…"] (switch.js reads ?hero=); without it the page is
+   the site as it is. Only the hero's copy changes: the 3D computer is the same in every version. */
+
+@font-face { font-family: 'VT Fixed'; font-weight: 400; src: url('/_lab/fonts/vt-fixed.woff') format('woff'); font-display: block; }
+@font-face { font-family: 'VT Fixed'; font-weight: 700; src: url('/_lab/fonts/vt-fixed-bold.woff') format('woff'); font-display: block; }
+@font-face { font-family: 'VT Matrix'; src: url('/_lab/fonts/vt-matrix.woff') format('woff'); font-display: block; }
+@keyframes vt-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes vt-led { 0%, 70%, 100% { opacity: 1; } 78% { opacity: .35; } }
+
+/* the screen's font, one font pixel a whole number of half pixels tall (its cell is 13 rows) */
+html[data-hero] .hero {
+  --name: clamp(44px, min(6.6vw, 34svh - 150px), 78px);
+  --name-px: round(nearest, var(--name) / 13, .5px);
+}
+@media (max-width: 600px) { html[data-hero] .hero { --name: min(11.6vw, 62px); } }
+
+/* ═════════════ 1 · FIXED: the name in the screen's own font, the title bar in reverse video ═════════════ */
+html[data-hero='fixed'] .hero-name {
+  font: 700 calc(var(--name-px) * 13) / .94 'VT Fixed', var(--mono);
+  font-synthesis: none;
+  letter-spacing: 0;
+}
+html[data-hero='fixed'] .hero-name::after { content: '_'; margin-left: .08em; color: var(--teal-text); animation: vt-blink 1.06s infinite; }
+html[data-hero='fixed'] .hero .eyebrow { padding: 6px 11px 5px; background: var(--text); color: var(--bg); font-weight: 600; letter-spacing: .14em; }
+html[data-hero='fixed'] .hero .eyebrow::before { border-radius: 0; background: var(--teal); }
+html[data-hero='fixed'] .hero-announce { border-radius: 0; border-color: var(--text); box-shadow: 3px 3px 0 var(--text); padding: 3px 13px 3px 3px; color: var(--text); }
+html[data-hero='fixed'] .hero-announce-tag { border-radius: 0; background: var(--teal); color: var(--on-accent); font-weight: 600; }
+html[data-hero='fixed'] .hero-statement { font: 400 clamp(16px, 1.42vw, 18.5px) / 1.6 var(--mono); max-width: 30em; }
+html[data-hero='fixed'] .hero .btn { border-radius: 0; border: 1.5px solid var(--text); font-weight: 600; transition: transform .15s, box-shadow .15s, background-color .15s, color .15s; }
+html[data-hero='fixed'] .hero .btn-primary { background: var(--text); color: var(--bg); }
+html[data-hero='fixed'] .hero .btn:hover { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--text); }
+html[data-hero='fixed'] .hero .btn-primary:hover { background: var(--teal); color: var(--on-accent); border-color: var(--text); }
+html[data-hero='fixed'] .hero .icon-btn { border-radius: 0; border: 1.5px solid var(--text); color: var(--text); }
+html[data-hero='fixed'] .hero .icon-btn:hover { background: var(--text); color: var(--bg); }
+
+/* ═════════════ 2 · SESSION: the column as a shell session, prompt, command and its output ═════════════ */
+html[data-hero='session'] .hero-copy { gap: clamp(10px, 2svh, 18px); }
+html[data-hero='session'] .hero-announce { border: 0; border-radius: 0; padding: 0; background: none; box-shadow: none; gap: 8px; font: 500 13.5px/1.3 var(--mono); }
+html[data-hero='session'] .hero-announce-tag { padding: 3px 7px; border-radius: 0; background: var(--amber); color: #2a1a02; font-weight: 600; }
+html[data-hero='session'] .hero-announce-tag::before { content: '['; }
+html[data-hero='session'] .hero-announce-tag::after { content: ']'; }
+html[data-hero='session'] .hero-announce:hover span:not(.hero-announce-tag) { text-decoration: underline; text-underline-offset: 3px; }
+html[data-hero='session'] .hero .eyebrow { order: 3; margin-top: -4px; text-transform: lowercase; letter-spacing: .02em; font-size: 14px; color: var(--muted); }
+html[data-hero='session'] .hero .eyebrow::before { content: '#'; width: auto; height: auto; background: none; border-radius: 0; color: var(--faint); }
+html[data-hero='session'] .hero-name { order: 2; font: 600 calc(var(--name) * .8) / 1.02 var(--mono); letter-spacing: -.035em; }
+html[data-hero='session'] .hero-name::before {
+  content: 'valen@vt:~$ whoami';
+  display: block;
+  margin-bottom: .55em;
+  font: 500 14px/1.3 var(--mono);
+  letter-spacing: 0;
+  color: var(--teal-text);
+}
+html[data-hero='session'] .hero-announce { order: 1; }
+html[data-hero='session'] .hero-statement { order: 4; font: 400 clamp(15.5px, 1.36vw, 18px) / 1.6 var(--mono); max-width: 31em; }
+html[data-hero='session'] .hero-ctas { order: 5; gap: 4px 14px; margin-top: 2px; }
+html[data-hero='session'] .hero .btn { min-height: 38px; padding: 0 2px; gap: 3px; border: 0; border-radius: 0; background: none; color: var(--text); font-weight: 600; }
+html[data-hero='session'] .hero .btn svg { display: none; }
+html[data-hero='session'] .hero .btn::before { content: '['; color: var(--faint); font-weight: 400; }
+html[data-hero='session'] .hero .btn::after { content: ']'; color: var(--faint); font-weight: 400; }
+html[data-hero='session'] .hero .btn-primary { color: var(--teal-text); }
+html[data-hero='session'] .hero .btn-primary::before { content: '[→\00a0'; }
+html[data-hero='session'] .hero .btn:hover { color: var(--bg); background: var(--text); }
+html[data-hero='session'] .hero .btn:hover::before, html[data-hero='session'] .hero .btn:hover::after { color: inherit; }
+html[data-hero='session'] .hero-socials { order: 6; gap: 4px; }
+html[data-hero='session'] .hero .icon-btn { width: 36px; height: 36px; border: 0; border-radius: 0; color: var(--muted); }
+html[data-hero='session'] .hero .icon-btn:hover { background: var(--text); color: var(--bg); }
+html[data-hero='session'] .hero-copy::after {
+  content: 'valen@vt:~$ \2588';
+  order: 7;
+  font: 500 14px/1.3 var(--mono);
+  color: var(--teal-text);
+  animation: vt-blink 1.06s infinite;
+}
+
+/* ═════════════ 3 · DIALOG: a text-mode dialog box, double border, title on the frame, < buttons > ═════════════ */
+html[data-hero='dialog'] .hero { --name: clamp(40px, min(6vw, 34svh - 158px), 72px); }
+@media (max-width: 600px) { html[data-hero='dialog'] .hero { --name: min(10.4vw, 56px); } }
+html[data-hero='dialog'] .hero-copy {
+  margin: 12px 12px 12px 0;
+  padding: clamp(24px, 4svh, 34px) clamp(20px, 2.6vw, 32px) clamp(18px, 3svh, 26px);
+  gap: clamp(10px, 2svh, 18px);
+  border: 4px double var(--text);
+  background: var(--bg);
+  box-shadow: 12px 12px 0 color-mix(in srgb, var(--text) 13%, transparent);
+}
+html[data-hero='dialog'] .hero .eyebrow {
+  position: absolute; top: 0; left: 50%; transform: translate(-50%, -58%);
+  padding: 5px 12px 4px; white-space: nowrap;
+  background: var(--text); color: var(--bg); font-weight: 600; letter-spacing: .14em;
+}
+html[data-hero='dialog'] .hero .eyebrow::before { display: none; }
+html[data-hero='dialog'] .hero-announce { border-radius: 0; border: 0; padding: 0; background: none; box-shadow: none; font-family: var(--mono); font-size: 13px; }
+html[data-hero='dialog'] .hero-announce-tag { border-radius: 0; background: var(--teal); color: var(--on-accent); font-weight: 600; }
+html[data-hero='dialog'] .hero-announce:hover span:not(.hero-announce-tag) { text-decoration: underline; text-underline-offset: 3px; }
+html[data-hero='dialog'] .hero-name { font: 700 calc(var(--name-px) * 13) / .94 'VT Fixed', var(--mono); font-synthesis: none; letter-spacing: 0; }
+html[data-hero='dialog'] .hero-statement { font: 400 clamp(15.5px, 1.36vw, 18px) / 1.6 var(--mono); max-width: 30em; }
+html[data-hero='dialog'] .hero-ctas { width: 100%; gap: 6px 10px; padding-top: clamp(10px, 2svh, 16px); border-top: 1px solid var(--line-2); }
+html[data-hero='dialog'] .hero .btn { min-height: 38px; padding: 0 10px; gap: 8px; border: 0; border-radius: 0; background: none; color: var(--text); font-weight: 600; }
+html[data-hero='dialog'] .hero .btn svg { display: none; }
+html[data-hero='dialog'] .hero .btn::before { content: '<'; }
+html[data-hero='dialog'] .hero .btn::after { content: '>'; }
+html[data-hero='dialog'] .hero .btn-primary { background: var(--text); color: var(--bg); }
+html[data-hero='dialog'] .hero .btn:hover { background: var(--teal); color: var(--on-accent); }
+html[data-hero='dialog'] .hero .icon-btn { width: 36px; height: 36px; border-radius: 0; border: 1.5px solid var(--text); color: var(--text); }
+html[data-hero='dialog'] .hero .icon-btn:hover { background: var(--text); color: var(--bg); }
+
+/* ═════════════ 4 · KEYS: the computer's own hardware, cream keycaps, the model plate, the ON LINE lamp ═════════════ */
+html[data-hero='keys'] .hero { --cap-1: #fbf8ef; --cap-2: #e7e0cc; --cap-edge: #b5ac95; --cap-lip: #a2997f; --cap-ink: #2c2721; }
+html[data-hero='keys'] .hero-name { font: 700 calc(var(--name-px) * 13) / .94 'VT Fixed', var(--mono); font-synthesis: none; letter-spacing: 0; }
+html[data-hero='keys'] .hero .eyebrow {
+  gap: 12px; padding: 7px 10px 6px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #ebe8e1, #cbc7bd 55%, #dcd8cf);
+  color: #2c2721; font: 700 10.5px/1 var(--sans); letter-spacing: .26em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 0 rgba(0, 0, 0, .16), 0 1px 2px rgba(44, 39, 33, .25);
+}
+html[data-hero='keys'] .hero .eyebrow::before,
+html[data-hero='keys'] .hero .eyebrow::after { content: ''; width: 6px; height: 6px; flex: none; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #f3f1ec, #8f897b 70%); box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .35); }
+html[data-hero='keys'] .hero-announce { border-radius: 6px; border-color: #d9d2bf; background: #f5f1e6; color: var(--cap-ink); box-shadow: inset 0 1px 0 #fff; }
+html[data-hero='keys'] .hero-announce-tag { display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px 4px 4px; background: none; color: #6b6352; font-weight: 600; letter-spacing: .18em; }
+html[data-hero='keys'] .hero-announce-tag::before { content: ''; width: 13px; height: 7px; border-radius: 1.5px; background: #8dff9c; box-shadow: 0 0 7px 1px rgba(93, 255, 130, .85), inset 0 -1px 0 rgba(0, 0, 0, .18); animation: vt-led 2.4s infinite; }
+html[data-hero='keys'] .hero-ctas { gap: 12px; margin-top: 4px; }
+html[data-hero='keys'] .hero .btn {
+  position: relative;
+  min-height: 52px; padding: 13px 18px 0 16px; align-items: center;
+  border: 1px solid var(--cap-edge); border-radius: 8px;
+  background: linear-gradient(180deg, var(--cap-1) 0%, var(--cap-2) 100%);
+  color: var(--cap-ink); font: 600 13px/1 var(--mono); letter-spacing: .05em; text-transform: uppercase;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -4px 0 rgba(160, 150, 125, .28), 0 3px 0 var(--cap-lip), 0 7px 12px -6px rgba(44, 39, 33, .55);
+  transition: transform .08s, box-shadow .08s;
+}
+html[data-hero='keys'] .hero .btn svg { width: 15px; height: 15px; }
+html[data-hero='keys'] .hero .btn::before { content: 'F1'; position: absolute; left: 9px; top: 6px; font: 600 9px/1 var(--mono); letter-spacing: .06em; color: #8b836f; }
+html[data-hero='keys'] .hero .btn:nth-child(2)::before { content: 'F2'; }
+html[data-hero='keys'] .hero .btn:nth-child(3)::before { content: 'F3'; }
+html[data-hero='keys'] .hero .btn:hover { border-color: var(--cap-lip); }
+html[data-hero='keys'] .hero .btn:active,
+html[data-hero='keys'] .hero .icon-btn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(160, 150, 125, .28), 0 1px 0 var(--cap-lip), 0 3px 6px -4px rgba(44, 39, 33, .5); }
+html[data-hero='keys'] .hero .btn-primary { --cap-1: #8ff0e6; --cap-2: #59d6c8; --cap-edge: #3caea1; --cap-lip: #2f978b; border-color: #3caea1; color: #06211e; }
+html[data-hero='keys'] .hero .btn-primary::before { color: #1e6f66; }
+html[data-hero='keys'] .hero .icon-btn {
+  width: 42px; height: 42px; border: 1px solid var(--cap-edge); border-radius: 8px;
+  background: linear-gradient(180deg, var(--cap-1), var(--cap-2)); color: var(--cap-ink);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -4px 0 rgba(160, 150, 125, .28), 0 3px 0 var(--cap-lip), 0 7px 10px -6px rgba(44, 39, 33, .5);
+  transition: transform .08s, box-shadow .08s;
+}
+html[data-hero='keys'][data-theme='dark'] .hero { --cap-1: #e9e3d2; --cap-2: #cfc7b0; --cap-lip: #8a826c; }
+html[data-hero='keys'][data-theme='dark'] .hero-announce { border-color: #39332b; background: #1b1916; color: #e9e3d2; box-shadow: none; }
+html[data-hero='keys'][data-theme='dark'] .hero-announce-tag { color: #b9b19c; }
+
+/* ═════════════ 5 · SCANLINES: the type as it is, drawn line by line like the tube draws it ═════════════ */
+html[data-hero='scan'] .hero-name {
+  font-weight: 700;
+  background: repeating-linear-gradient(180deg, var(--text) 0 2.6px, transparent 2.6px 4px);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(1.5px 0 0 color-mix(in srgb, var(--teal) 60%, transparent));
+}
+html[data-theme='dark'][data-hero='scan'] .hero-name { filter: drop-shadow(0 0 12px color-mix(in srgb, var(--teal) 55%, transparent)) drop-shadow(2px 0 0 color-mix(in srgb, var(--teal) 70%, transparent)); }
+html[data-hero='scan'] .hero .eyebrow,
+html[data-hero='scan'] .hero-announce-tag {
+  padding: 6px 10px 5px; border-radius: 4px;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, .32) 0 1px, transparent 1px 3px), #0b130d;
+  color: #7dff9a; text-shadow: 0 0 6px rgba(93, 255, 130, .7);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, .9), 0 0 0 1px rgba(14, 16, 20, .1);
+}
+html[data-hero='scan'] .hero .eyebrow::before { border-radius: 0; background: #7dff9a; box-shadow: 0 0 6px rgba(93, 255, 130, .8); }
+html[data-hero='scan'] .hero-announce-tag { border-radius: 999px; }
+html[data-hero='scan'] .hero .btn-primary { background-image: repeating-linear-gradient(180deg, rgba(255, 255, 255, .22) 0 1px, transparent 1px 3px); }
+
+/* ═════════════ 6 · DOT MATRIX: the name printed by the terminal's printer, on fan-fold paper ═════════════ */
+html[data-hero='matrix'] .hero { --name: clamp(40px, min(6.2vw, 34svh - 170px), 78px); --bar: color-mix(in srgb, #49b86d 9%, var(--bg)); --hole: color-mix(in srgb, var(--text) 9%, var(--bg)); --feed: 34px; }
+html[data-hero='matrix'] .hero-copy {
+  margin: 6px 34px 6px 0;
+  padding: clamp(16px, 3svh, 24px) 22px clamp(16px, 3svh, 24px) calc(var(--feed) + 18px);
+  gap: clamp(10px, 2svh, 16px);
+  background:
+    radial-gradient(circle at calc(var(--feed) / 2) 12px, var(--hole) 5px, transparent 5.6px) 0 0 / var(--feed) 24px repeat-y,
+    repeating-linear-gradient(180deg, var(--bar) 0 46px, transparent 46px 92px) var(--feed) 0 / calc(100% - var(--feed)) 100% no-repeat,
+    var(--bg);
+  box-shadow: 0 0 0 1px var(--line), 0 10px 30px -18px rgba(14, 16, 20, .35);
+}
+html[data-hero='matrix'] .hero-copy::before { content: ''; position: absolute; top: 0; bottom: 0; left: var(--feed); border-left: 1.5px dashed var(--line-2); }
+@media (max-width: 600px) {
+  html[data-hero='matrix'] .hero { --feed: 24px; }
+  html[data-hero='matrix'] .hero-copy { margin-inline: 0; padding-right: 14px; }
+  html[data-hero='matrix'] .hero .eyebrow { letter-spacing: .04em; font-size: 11px; }
+  html[data-hero='matrix'] .hero-announce { font-size: 12px; }
+}
+html[data-hero='matrix'] .hero-name { font: 400 calc(var(--name-px) * 13) / .96 'VT Matrix', var(--mono); font-synthesis: none; letter-spacing: 0; }
+html[data-hero='matrix'] .hero .eyebrow { letter-spacing: .14em; color: var(--text-2); }
+html[data-hero='matrix'] .hero .eyebrow::before { border-radius: 50%; }
+html[data-hero='matrix'] .hero-announce { border-radius: 0; border-color: var(--text); background: var(--bg); font-family: var(--mono); font-size: 13px; }
+html[data-hero='matrix'] .hero-announce-tag { border-radius: 0; background: var(--text); color: var(--bg); }
+html[data-hero='matrix'] .hero-statement { font: 400 clamp(15px, 1.32vw, 17.5px) / 1.62 var(--mono); max-width: 31em; }
+html[data-hero='matrix'] .hero .btn { border-radius: 0; border: 1.5px solid var(--text); font-weight: 600; min-height: 42px; }
+html[data-hero='matrix'] .hero .btn-primary { background: var(--text); color: var(--bg); }
+html[data-hero='matrix'] .hero .btn:hover { background: var(--teal); color: var(--on-accent); }
+html[data-hero='matrix'] .hero .icon-btn { border-radius: 50%; border: 1.5px solid var(--text); color: var(--text); width: 38px; height: 38px; }
+
+/* ═════════════ 7 · LABEL: the floppy's label, its three stripes and its typed title ═════════════ */
+html[data-hero='label'] .hero-announce { order: 0; }
+html[data-hero='label'] .hero .eyebrow { order: 1; }
+html[data-hero='label'] .hero-copy::before {
+  content: ''; order: 3; justify-self: stretch; height: 26px; margin-block: -2px;
+  background: linear-gradient(180deg, var(--teal) 0 6px, transparent 6px 10px, var(--violet) 10px 16px, transparent 16px 20px, var(--amber) 20px 26px);
+}
+html[data-hero='label'] .hero-statement { order: 4; }
+html[data-hero='label'] .hero-ctas { order: 5; }
+html[data-hero='label'] .hero-socials { order: 6; }
+html[data-hero='label'] .hero-name { order: 2; font: 700 calc(var(--name-px) * 13) / .94 'VT Fixed', var(--mono); font-synthesis: none; letter-spacing: 0; }
+html[data-hero='label'] .hero-statement { font: italic 400 clamp(20px, 1.9vw, 25px) / 1.42 var(--serif); max-width: 24em; color: var(--text); }
+html[data-hero='label'] .hero-announce { border-radius: 4px; border-color: #e0d9c6; background: #f2eee3; color: #2c2721; }
+html[data-hero='label'] .hero-announce-tag { border-radius: 2px; background: var(--amber); color: #2a1a02; font-weight: 600; }
+html[data-hero='label'] .hero .eyebrow::before { display: none; }
+html[data-hero='label'] .hero .eyebrow { color: var(--text); font-weight: 600; letter-spacing: .16em; }
+html[data-hero='label'] .hero .btn { border-radius: 3px; border: 1.5px solid var(--text); font-weight: 600; }
+html[data-hero='label'] .hero .btn-primary { border-color: var(--text); }
+html[data-hero='label'] .hero .btn-primary:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
+html[data-hero='label'] .hero .icon-btn { border-radius: 3px; border: 1.5px solid var(--text); color: var(--text); }
+html[data-theme='dark'][data-hero='label'] .hero-announce { border-color: #3a3428; background: #1d1a15; color: #f2eee3; }
+
+/* ═════════════ 8 · SCREEN: the column on a second tube, phosphor on black, in the same cream case ═════════════ */
+html[data-hero='screen'] .hero { --name: clamp(38px, min(5.4vw, 34svh - 166px), 62px); --ph: #74ff95; --ph-dim: #46c868; }
+@media (max-width: 600px) { html[data-hero='screen'] .hero { --name: min(9.6vw, 52px); } }
+html[data-hero='screen'] .hero-copy {
+  position: relative;
+  margin: 14px 30px 14px 14px;
+  padding: clamp(20px, 3.4svh, 30px) clamp(20px, 2.6vw, 32px);
+  gap: clamp(9px, 1.8svh, 16px);
+  overflow: hidden;
+  border-radius: 20px / 24px;
+  background: radial-gradient(ellipse at 50% 40%, #0f1d12 0%, #08110a 58%, #040805 100%);
+  color: var(--ph);
+  text-shadow: 0 0 7px rgba(90, 255, 130, .55);
+  box-shadow:
+    inset 0 0 0 2px #030503, inset 0 0 46px 8px rgba(0, 0, 0, .85),
+    0 0 0 13px #e9e3cf, 0 0 0 14px #cfc7b0, 0 26px 44px -20px rgba(44, 39, 33, .5);
+}
+html[data-hero='screen'] .hero-copy::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: repeating-linear-gradient(180deg, rgba(0, 0, 0, .3) 0 1px, transparent 1px 3px); }
+html[data-hero='screen'] .hero-name { font: 400 calc(var(--name-px) * 13) / .94 'VT Fixed', var(--mono); font-synthesis: none; letter-spacing: 0; text-transform: uppercase; color: var(--ph); }
+html[data-hero='screen'] .hero-name::after { content: '\00a0\2588'; animation: vt-blink 1.06s infinite; }
+html[data-hero='screen'] .hero .eyebrow { padding: 4px 10px 3px; background: var(--ph); color: #041007; text-shadow: none; font-weight: 600; box-shadow: 0 0 10px rgba(90, 255, 130, .45); }
+html[data-hero='screen'] .hero .eyebrow::before { display: none; }
+html[data-hero='screen'] .hero-announce { border-radius: 0; border: 1px solid var(--ph-dim); background: none; box-shadow: none; color: var(--ph); font-family: var(--mono); font-size: 13px; }
+html[data-hero='screen'] .hero-announce-tag { border-radius: 0; background: var(--ph); color: #041007; text-shadow: none; }
+html[data-hero='screen'] .hero-announce svg { color: var(--ph); }
+html[data-hero='screen'] .hero-statement { font: 400 clamp(15px, 1.3vw, 17px) / 1.6 var(--mono); color: var(--ph); max-width: 31em; }
+html[data-hero='screen'] .hero .btn { border-radius: 0; border: 1px solid var(--ph-dim); background: none; color: var(--ph); font-weight: 600; min-height: 40px; padding: 0 12px; gap: 8px; }
+html[data-hero='screen'] .hero .btn-primary { background: var(--ph); color: #041007; text-shadow: none; box-shadow: 0 0 12px rgba(90, 255, 130, .4); }
+html[data-hero='screen'] .hero .btn:hover { background: var(--ph); color: #041007; text-shadow: none; }
+html[data-hero='screen'] .hero .icon-btn { border-radius: 0; border: 1px solid var(--ph-dim); color: var(--ph); width: 36px; height: 36px; filter: drop-shadow(0 0 4px rgba(90, 255, 130, .6)); }
+html[data-hero='screen'] .hero .icon-btn:hover { background: var(--ph); color: #041007; }
+@media (max-width: 600px) {
+  html[data-hero='screen'] .hero-copy { margin: 14px; padding: 18px 16px; }
+  html[data-hero='screen'] .hero .eyebrow { letter-spacing: .05em; font-size: 11px; }
+  html[data-hero='screen'] .hero-announce { font-size: 12px; }
+}
+html[data-theme='dark'][data-hero='screen'] .hero-copy { box-shadow: inset 0 0 0 2px #030503, inset 0 0 46px 8px rgba(0, 0, 0, .85), 0 0 0 13px #d8d1bb, 0 0 0 14px #b9b19a, 0 26px 44px -20px rgba(0, 0, 0, .8); }
+
+/* the screenshots for the board: the cursor and the lamp held on */
+html.lab-shot .hero *, html.lab-shot .hero *::before, html.lab-shot .hero *::after, html.lab-shot .hero-copy::after { animation: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-hero] .hero *, html[data-hero] .hero *::before, html[data-hero] .hero *::after, html[data-hero] .hero-copy::after { animation: none !important; }
+}
