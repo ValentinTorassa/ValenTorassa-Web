@@ -2,7 +2,7 @@
 // del tema de la página para que no se note dónde empieza.
 //
 // - Pixeles enteros: cada pixel fino mide un número entero de pixeles del dispositivo, elegido
-//   para que en el alto de la franja entren unos 150, así el pixel art no se ve borroso.
+//   para que en el alto de la franja entren unos 210, así el pixel art no se ve borroso.
 // - Se dibuja a 12 cuadros por segundo solo mientras se ve y la pestaña está al frente.
 // - Con «reducir movimiento» queda un cuadro fijo.
 //
@@ -39,8 +39,8 @@ export function mountSpaceBand(canvas, look) {
     const cssH = box.clientHeight;
     if (!cssW || !cssH) return;
     const dpr = window.devicePixelRatio || 1;
-    // pixeles del dispositivo por pixel fino: que entren al menos 150 de alto (el pingüino mide ~100)
-    const k = Math.max(1, Math.floor((cssH * dpr) / 150));
+    // pixeles del dispositivo por pixel fino: que en el alto entren unos 210 (el pingüino mide ~100)
+    const k = Math.max(1, Math.round((cssH * dpr) / 210));
     const w = Math.ceil((cssW * dpr) / k);
     const h = Math.ceil((cssH * dpr) / k);
     const key = `${w}x${h}x${k}x${dpr}`;

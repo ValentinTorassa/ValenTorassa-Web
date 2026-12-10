@@ -275,9 +275,9 @@ a.card:hover, .card.lift:hover { border-color: var(--line-2); transform: transla
 .footer-socials svg { width: 16px; height: 16px; }
 
 /* ── Tux in space, under the footer (src/SpaceBand.tsx): the canvas takes the page background ── */
-.space-band { position: relative; height: 300px; overflow: hidden; }
+.space-band { position: relative; height: 220px; overflow: hidden; }
 .space-band canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
-@media (max-width: 640px) { .space-band { height: 230px; } }
+@media (max-width: 640px) { .space-band { height: 190px; } }
 
 /* ── talk chips: the home page, /eventos and /charlas ── */
 .talk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
