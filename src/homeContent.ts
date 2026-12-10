@@ -41,7 +41,7 @@ import comandleScreenshot from './assets/projects/comandle.webp';
 import quartermasterScreenshot from './assets/projects/quartermaster.webp';
 import archivistScreenshot from './assets/projects/archivist.webp';
 import tidbitScreenshot from './assets/projects/tidbit.webp';
-// Cyber Monsters: the week's five cards face up on the live site, in each language, at 1280×800.
+// Cyber Monsters: the Vault Peeker card open on the live site, in each language, at 1280×800.
 import cyberMonstersEs from './assets/projects/cyber-monsters-es.webp';
 import cyberMonstersEn from './assets/projects/cyber-monsters-en.webp';
 
@@ -716,7 +716,7 @@ export const contentByLanguage: Record<Language, PageContent> = {
         {
           ...cyberMonstersFacts,
           previewImage: cyberMonstersEs,
-          previewAlt: 'Las cinco cartas de Cyber Monsters de la semana dadas vuelta, cada una con su monstruo, la falla que aprovecha, la gravedad y la chance de ataque',
+          previewAlt: 'La carta Vault Peeker de Cyber Monsters dada vuelta: el monstruo a la izquierda y, a la derecha, el truco contado como una historia, la gravedad, la chance de ataque y cómo se arregla',
           description: 'Cada lunes, cinco vulnerabilidades que ya se están explotando, convertidas en cartas de monstruo. Son las que más importan entre las que CISA sumó la semana anterior a su catálogo KEV, explicadas en simple, en español y en inglés.',
         },
       ],
@@ -952,7 +952,7 @@ export const contentByLanguage: Record<Language, PageContent> = {
         {
           ...cyberMonstersFacts,
           previewImage: cyberMonstersEn,
-          previewAlt: 'The week\'s five Cyber Monsters cards face up, each with its monster, the bug it exploits, the severity, and the attack odds',
+          previewAlt: 'The Vault Peeker card from Cyber Monsters, flipped: the monster on the left and, on the right, the trick told as a story, the severity, the attack odds, and how to fix it',
           description: 'Every Monday, five vulnerabilities that are already being exploited, turned into monster cards. They are the ones that matter most among those CISA added to its KEV catalog the week before, explained in plain words, in Spanish and English.',
         },
       ],
