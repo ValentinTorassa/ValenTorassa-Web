@@ -577,7 +577,8 @@ test('VT Security: followers by network, biggest first, each to its profile', as
   expect(thousands).toEqual([...thousands].sort((a, b) => b - a));
   // Each row opens that network's profile.
   await expect(rows.filter({ hasText: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/vtsecurity/');
-  await expect(page.locator('#vt-security .vt-asof')).toContainText('videos en el canal. Cifras al');
+  // No date line under the list: the figures stand alone.
+  await expect(page.locator('#vt-security .vt-asof')).toHaveCount(0);
   await page.goto('/en/');
   await expect(page.locator('#vt-reach-title')).toHaveText('Followers by network');
   for (const value of await rows.locator('.reach-value').allTextContents()) expect(value).toMatch(/^\d+(\.\d)?K$/);

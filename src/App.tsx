@@ -83,7 +83,6 @@ const pageLabels = {
     vtLinks: 'Todos los links',
     reachTitle: 'Seguidores por red',
     thousands: (value: string) => `${value} mil`,
-    reachNote: (videos: string, date: string) => `${videos} videos en el canal. Cifras al ${date}.`,
   },
   en: {
     daysLeft: (days: number) => (days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`),
@@ -92,7 +91,6 @@ const pageLabels = {
     vtLinks: 'All links',
     reachTitle: 'Followers by network',
     thousands: (value: string) => `${value}K`,
-    reachNote: (videos: string, date: string) => `${videos} videos on the channel. Figures as of ${date}.`,
   },
 } satisfies Record<Language, unknown>;
 
@@ -323,8 +321,6 @@ function App({ language }: { language: Language }) {
     { id: 'about', num: '07', label: content.about.eyebrow },
     { id: 'contact', num: '08', label: content.contact.eyebrow },
   ];
-  const asOf = new Intl.DateTimeFormat(language === 'es' ? 'es-AR' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-    .format(new Date(`${audience.asOf}T12:00:00Z`));
   const numbers = new Intl.NumberFormat(language === 'es' ? 'es-AR' : 'en-US');
   // Followers per network, biggest first, each in thousands with one decimal and rounded down,
   // so it never says more than the capture.
@@ -659,7 +655,6 @@ function App({ language }: { language: Language }) {
                   ))}
                 </ol>
               </section>
-              <p className="vt-asof">{labels.reachNote(numbers.format(audience.youtubeVideos), asOf)}</p>
               <a className="btn btn-secondary btn-sm" href={linksPageLink(language).href} target="_blank" rel="noopener noreferrer">
                 <Link2 aria-hidden="true" />
                 {labels.vtLinks}
