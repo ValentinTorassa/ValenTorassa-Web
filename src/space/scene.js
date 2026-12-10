@@ -9,7 +9,6 @@ import { SPRITE } from './sprite.js';
 
 export const LOOP = 24; // segundos; todos los ciclos dividen este número
 export const FPS = 12; // cuadros por segundo de la animación
-const S = 1; // pixeles finos por pixel del sprite
 const G = 6; // separación de la grilla de puntos, en pixeles finos
 
 // ABGR para Uint32Array (little endian)
@@ -31,11 +30,13 @@ function mulberry(seed) {
 // ---------------------------------------------------------------- paletas
 
 // tone: si está, el pingüino se pinta en esos tonos (de oscuro a claro) según el brillo de cada
-// color suyo; si no, va con sus colores.
+// color suyo; si no, va con sus colores. ink: el color de su negro donde el fondo es oscuro,
+// para que no desaparezca.
 export const PALETTES = {
   noche: {
     heart: '#ef8f9f',
     label: 'Noche',
+    ink: '#3a3f49',
     note: 'La de la referencia: negro cálido, puntos grises y el pingüino a color.',
     bg: '#141413',
     dots: ['#1f1f1d', '#353532', '#65645f', '#8f8d86', '#e2dfd5'],
@@ -44,6 +45,7 @@ export const PALETTES = {
   tinta: {
     heart: '#e6e5e1',
     label: 'Tinta',
+    ink: '#4a4b50',
     note: 'Sin color: grises y el negro del blog, como el ícono en modo oscuro.',
     bg: '#191a1c',
     dots: ['#202124', '#36373b', '#5d5e63', '#8a8b90', '#e6e5e1'],
@@ -61,6 +63,7 @@ export const PALETTES = {
   fosforo: {
     heart: '#d8ffde',
     label: 'Fósforo',
+    ink: '#1f5a30',
     note: 'Verde de terminal, como la pantalla de la computadora de tu web.',
     bg: '#050906',
     dots: ['#0c1a10', '#143020', '#1f5a30', '#3a9c52', '#c4ffcf'],
@@ -71,6 +74,7 @@ export const PALETTES = {
   ambar: {
     heart: '#fff3d6',
     label: 'Ámbar',
+    ink: '#6e4b18',
     note: 'Monitor ámbar: el mismo dibujo en tonos de fósforo naranja.',
     bg: '#0b0804',
     dots: ['#1c1408', '#33230d', '#6e4b18', '#b47a2c', '#ffe4b0'],
@@ -81,6 +85,7 @@ export const PALETTES = {
   vt: {
     heart: '#f0a08f',
     label: 'VT',
+    ink: '#1e4a44',
     note: 'Con los colores del libro: verde petróleo de fondo y el pingüino a color.',
     bg: '#071614',
     dots: ['#0d2421', '#16362f', '#2c6158', '#4f9c8f', '#d4f5ee'],
@@ -95,6 +100,7 @@ export const PALETTES = {
 // cerrados, contentos y corridos los arma tools/build-sprite.mjs. Todo eso vive en sprite.js.
 const ABC = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const decode = (rows) => rows.map((r) => Int8Array.from(r, (c) => (c === '.' ? -1 : c === '_' ? -2 : ABC.indexOf(c))));
+const S = SPRITE.scale || 1; // pixeles finos por pixel del sprite
 const SW = SPRITE.w;
 const SH = SPRITE.h;
 const [PX, PY] = SPRITE.pivot; // el punto que se ubica en la escena
@@ -102,8 +108,10 @@ const BASE = new Int8Array(SW * SH);
 decode(SPRITE.rows).forEach((row, j) => BASE.set(row, j * SW));
 const PATCHES = Object.fromEntries(Object.entries(SPRITE.patches).map(([k, p]) => [k, { x: p.x, y: p.y, rows: decode(p.rows) }]));
 const frame = new Int8Array(SW * SH); // el cuadro que se arma en cada llamada
-export const SPRITE_BOX = { x0: -PX, x1: SW - 1 - PX, y0: -PY, y1: SH - 1 - PY };
-export const SPRITE_SIZE = SH; // alto en pixeles del sprite, casco y patas incluidos
+// caja y alto del pingüino en pixeles finos, alrededor del pivote
+export const SPRITE_BOX = { x0: -PX * S, x1: (SW - PX) * S - 1, y0: -PY * S, y1: (SH - PY) * S - 1 };
+export const SPRITE_SIZE = SH * S; // casco y patas incluidos
+const LOOKS = SPRITE.looks || [[2, -2], [2, -1]];
 
 // Pose del pingüino en el instante t. Todos los ciclos dividen LOOP.
 export function poseAt(t) {
@@ -113,8 +121,9 @@ export function poseAt(t) {
   const sweep = (t % 8) - 6.0;
   const sp = t % 4;
   const p = {
-    bob: Math.round(3 * wave(6)),
-    sway: Math.round(1.6 * wave(12, 0.15)),
+    // flota y se mece de a pixeles del sprite (render los multiplica por S)
+    bob: S > 1 ? Math.round(1.3 * wave(6)) : Math.round(3 * wave(6)),
+    sway: S > 1 ? Math.round(0.7 * wave(12, 0.15)) : Math.round(1.6 * wave(12, 0.15)),
     arms: null, // 'wave' saluda con una aleta · 'cheer' las dos arriba
     eyes: 'open', // 'blink' · 'happy'
     look: null, // [dx, dy] de las pupilas
@@ -129,8 +138,8 @@ export function poseAt(t) {
   }
   if ([4.2, 8.6, 8.95, 10.9, 20.3].some((b) => within(b, b + 2 / FPS))) p.eyes = 'blink';
   // sigue la estrella fugaz con la mirada y después festeja
-  if (within(12.6, 13.5)) p.look = [2, -2];
-  else if (within(13.5, 14.6)) p.look = [2, -1];
+  if (within(12.6, 13.5)) p.look = LOOKS[0];
+  else if (within(13.5, 14.6)) p.look = LOOKS[1];
   if (within(14.6, 15.9)) {
     p.eyes = 'happy';
     p.arms = Math.floor(t / 0.2) % 2 === 0 ? 'cheer' : null;
@@ -156,12 +165,16 @@ export function drawPenguin(buf, W, H, px, py, pose, pal) {
   const put = (x, y, c) => {
     if (x >= 0 && y >= 0 && x < W && y < H) buf[y * W + x] = c;
   };
-  const ox = px - PX;
-  const oy = py - PY;
+  // (px, py) es el pivote en pixeles finos; cada pixel del sprite es un bloque de S×S
+  const ox = px - PX * S;
+  const oy = py - PY * S;
+  const block = (i, j, c) => {
+    for (let dy = 0; dy < S; dy++) for (let dx = 0; dx < S; dx++) put(ox + i * S + dx, oy + j * S + dy, c);
+  };
   for (let j = 0; j < SH; j++) {
     for (let i = 0; i < SW; i++) {
       const v = frame[j * SW + i];
-      if (v >= 0) put(ox + i, oy + j, col.sprite[v]);
+      if (v >= 0) block(i, j, col.sprite[v]);
     }
   }
 
@@ -169,41 +182,52 @@ export function drawPenguin(buf, W, H, px, py, pose, pal) {
   const hc = SPRITE.helmet;
   if (pose.shine >= 0) {
     const a0 = -2.3 + pose.shine * 1.5;
+    const radii = S > 1 ? [hc.r * 0.78] : [hc.r - 6, hc.r - 7];
     for (let a = a0; a < a0 + 0.28; a += 0.02) {
-      for (const r of [hc.r - 6, hc.r - 7]) {
+      for (const r of radii) {
         const i = Math.round(hc.cx + Math.cos(a) * r - 0.5);
         const j = Math.round(hc.cy + Math.sin(a) * r - 0.5);
-        if (i >= 0 && j >= 0 && i < SW && j < SH && frame[j * SW + i] < 0) put(ox + i, oy + j, col.glint);
+        if (i >= 0 && j >= 0 && i < SW && j < SH && frame[j * SW + i] < 0) block(i, j, col.glint);
       }
     }
   }
 
-  // destello junto al casco, corazón después de la estrella fugaz
-  const sx0 = ox + Math.round(hc.cx + Math.cos(-0.72) * (hc.r + 6));
-  const sy0 = oy + Math.round(hc.cy + Math.sin(-0.72) * (hc.r + 6));
+  // destello junto al casco y corazón después de la estrella fugaz, en los mismos pixeles
   const [s1, s2] = col.sparkle;
-  const plus = (cx, cy, r, c) => {
+  const si = Math.round(hc.cx + Math.cos(-0.72) * (hc.r + 6 / S));
+  const sj = Math.round(hc.cy + Math.sin(-0.72) * (hc.r + 6 / S));
+  const plus = (r, c) => {
     for (let d = -r; d <= r; d++) {
-      put(cx + d, cy, c);
-      put(cx, cy + d, c);
+      block(si + d, sj, c);
+      block(si, sj + d, c);
     }
   };
-  if (pose.sparkle === 1) plus(sx0, sy0, 0, s2);
-  if (pose.sparkle === 2) {
-    plus(sx0, sy0, 1, s2);
-    put(sx0, sy0, s1);
-  }
-  if (pose.sparkle === 3) {
-    plus(sx0, sy0, 2, s2);
-    plus(sx0, sy0, 1, s1);
+  if (S > 1) {
+    if (pose.sparkle === 1) plus(0, s2);
+    if (pose.sparkle === 2) plus(1, s2);
+    if (pose.sparkle === 3) {
+      plus(1, s2);
+      block(si, sj, s1);
+    }
+  } else {
+    if (pose.sparkle === 1) plus(0, s2);
+    if (pose.sparkle === 2) {
+      plus(1, s2);
+      block(si, sj, s1);
+    }
+    if (pose.sparkle === 3) {
+      plus(2, s2);
+      plus(1, s1);
+    }
   }
   if (pose.heart >= 0) {
     const u = pose.heart;
-    const hx = ox + Math.round(hc.cx + hc.r * 0.55) + Math.round(u * 4);
-    const hy = oy + Math.round(hc.cy - hc.r) - 8 - Math.round(u * 10);
     const c = u < 0.6 ? col.heart : u < 0.8 ? col.dots[3] : col.dots[2];
-    const HEART = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
-    HEART.forEach((row, dy) => [...row].forEach((ch, dx) => ch === 'X' && put(hx + dx, hy + dy, c)));
+    const HEART = S > 1 ? ['X.X', 'XXX', '.X.'] : ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
+    const rise = S > 1 ? 3 : 10;
+    const hi = Math.round(hc.cx + hc.r * 0.55) + Math.round(u * (S > 1 ? 1 : 4));
+    const hj = Math.round(hc.cy - hc.r) - HEART.length - (S > 1 ? 1 : 2) - Math.round(u * rise);
+    HEART.forEach((row, dy) => [...row].forEach((ch, dx) => ch === 'X' && block(hi + dx, hj + dy, c)));
   }
 }
 
@@ -222,7 +246,8 @@ function compileColors(pal) {
     return (0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255)) / 255;
   };
   const tone = (h) => (pal.tone ? pal.tone[Math.round(lum(h) * (pal.tone.length - 1))] : h);
-  c.sprite = SPRITE.palette.map((h) => hex(tone(h)));
+  const darkest = SPRITE.palette.reduce((a, b) => (lum(b) < lum(a) ? b : a));
+  c.sprite = SPRITE.palette.map((h) => hex(h === darkest && pal.ink ? pal.ink : tone(h)));
   c.glint = hex(tone('#ffffff'));
   return c;
 }
@@ -279,8 +304,8 @@ export function createScene(opts = {}) {
   const penguinCell = {
     x: (pcx - gox) / G,
     y: (pcy - goy) / G,
-    rx: ((SPRITE_BOX.x1 - SPRITE_BOX.x0) * S) / 2 / G,
-    ry: ((SPRITE_BOX.y1 - SPRITE_BOX.y0) * S) / 2 / G,
+    rx: (SPRITE_BOX.x1 - SPRITE_BOX.x0) / 2 / G,
+    ry: (SPRITE_BOX.y1 - SPRITE_BOX.y0) / 2 / G,
   };
 
   const base = new Uint8Array(cols * rows);
@@ -539,7 +564,7 @@ export function createScene(opts = {}) {
 // Elige el tamaño del buffer fino para una pantalla: cuántos pixeles de pantalla mide
 // cada pixel fino (entero) para que el pingüino ocupe cerca de `size` de la altura.
 export function fitScreen(screenW, screenH, size = 0.3) {
-  const spriteFine = SPRITE_SIZE * S;
+  const spriteFine = SPRITE_SIZE;
   const target = Math.min(screenW, screenH) * size;
   const scale = Math.max(1, Math.round(target / spriteFine + 0.1)); // empate hacia arriba: en pantallas chicas se pierde
   return { scale, width: Math.ceil(screenW / scale), height: Math.ceil(screenH / scale) };
