@@ -85,8 +85,6 @@ export type PrivateProject = Omit<
 /** Work with a public site and private code (Cyber Monsters): its card links the site, never a repository. */
 export type SiteProject = Omit<FeaturedRepo, 'href' | 'siteHref'> & { siteHref: string };
 
-/** A distinction that is not a talk's (the talks' own come from events.ts). */
-export type Recognition = { name: string; at: string; year: string; href: string };
 
 type PageContent = {
   documentTitle: string;
@@ -188,9 +186,8 @@ type PageContent = {
     contributionKind: string;
     /** Public sites with private code, on the shelf right after the first repository. */
     siteProjects: SiteProject[];
-    /** The list beside the next talk: these, then every talk with a recognition, newest first. */
+    /** The list beside the next talk: every talk with a recognition, newest first (IBM Rising Champions sits under the certifications). */
     recognitionTitle: string;
-    recognitions: Recognition[];
     /** The filter over the shelf: its name and one word per topic. */
     filtersLabel: string;
     topicLabels: Record<'all' | ProjectTopic, string>;
@@ -528,7 +525,7 @@ const cyberMonstersFacts = {
   previewAddress: 'cybermonsters.vtsecurity.com.ar',
 };
 /** IBM Rising Champions: on 3 Dec 2026 IBM wrote that he earned one or more badges in the 2026 program. */
-const ibmRisingChampions = { name: 'IBM Rising Champions', at: 'IBM Developer', year: '2026', href: 'https://developer.ibm.com/community/ibm-rising-champions/' };
+const ibmRisingChampions = { name: 'IBM Rising Champions', href: 'https://developer.ibm.com/community/ibm-rising-champions/' };
 const legiosLinks = [
   { label: 'legios.com.ar', href: 'https://legios.com.ar/' },
   { label: 'github.com/legiosai', href: 'https://github.com/legiosai' },
@@ -723,7 +720,6 @@ export const contentByLanguage: Record<Language, PageContent> = {
         },
       ],
       recognitionTitle: 'Reconocimientos',
-      recognitions: [ibmRisingChampions],
       filtersLabel: 'Filtrar por tema',
       topicLabels: { all: 'Todos', security: 'Seguridad', ai: 'IA y agentes', linux: 'Linux', web: 'Web', legios: 'Legios' },
       shelfLabel: 'Proyectos',
@@ -960,7 +956,6 @@ export const contentByLanguage: Record<Language, PageContent> = {
         },
       ],
       recognitionTitle: 'Recognition',
-      recognitions: [ibmRisingChampions],
       filtersLabel: 'Filter by topic',
       topicLabels: { all: 'All', security: 'Security', ai: 'AI and agents', linux: 'Linux', web: 'Web', legios: 'Legios' },
       shelfLabel: 'Projects',

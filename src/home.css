@@ -386,6 +386,9 @@ main .sec-head { margin-bottom: clamp(24px, 2.8vw, 36px); }
 .vt-stats { justify-self: stretch; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 14px 30px; margin-top: 14px; padding-top: 22px; border-top: 1px solid var(--line); }
 .vt-stats b { display: block; font: 600 clamp(30px, 3vw, 40px)/1 var(--sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .vt-stats span { display: block; margin-top: 8px; font: 400 12px/1.35 var(--mono); color: var(--muted); }
+.vt-reach { margin-top: -4px; padding-top: 18px; border-top-style: dashed; }
+.vt-reach b { font-size: clamp(21px, 2vw, 26px); letter-spacing: -.02em; }
+.vt-reach span { margin-top: 6px; }
 .vt-asof { margin-top: -6px; font: italic 400 14px/1.4 var(--serif); color: var(--faint); }
 /* one grid for every row (subgrid), so names, texts and links line up from row to row */
 .vt-files { display: grid; grid-template-columns: 40px minmax(0, .9fr) minmax(0, 1.6fr) auto; column-gap: 20px; border-top: 1px solid var(--line-2); }
