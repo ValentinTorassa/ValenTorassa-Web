@@ -392,18 +392,14 @@ main .sec-head { margin-bottom: clamp(24px, 2.8vw, 36px); }
 .vt-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
 .vt-side { position: sticky; top: calc(var(--top) + 32px); display: grid; justify-items: start; gap: 18px; }
 .vt-side .btn { margin-top: 4px; }
-/* Followers per network: ranked bars on one baseline, the name and the figure in text inks.
-   The bar teal is a step darker than the brand teal so it holds 3:1 on each theme's background. */
-.vt-reach { --bar: #0f9a8d; justify-self: stretch; margin-top: 14px; padding-top: 20px; border-top: 1px solid var(--line); }
-:root[data-theme='dark'] .vt-reach { --bar: #27b2a4; }
+/* Followers per network, biggest first: the name and its figure, a hairline between rows. */
+.vt-reach { justify-self: stretch; margin-top: 14px; padding-top: 20px; border-top: 1px solid var(--line); }
 .vt-reach-title { margin-bottom: 6px; font: 500 12px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.reach-row { display: grid; grid-template-columns: 6.4em minmax(0, 1fr) 4.9em; align-items: center; gap: 12px; padding: 7px 0; color: var(--text); text-decoration: none; }
+.reach-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0; color: var(--text); text-decoration: none; }
+.reach-list li + li .reach-row { border-top: 1px solid var(--line); }
 .reach-name { font: 500 13px/1.2 var(--mono); color: var(--text-2); transition: color .2s var(--ease); }
-.reach-bar { display: block; height: 8px; }
-.reach-bar i { display: block; width: var(--w); min-width: 4px; height: 100%; border-radius: 0 4px 4px 0; background: var(--bar); transition: filter .2s var(--ease); }
 .reach-value { font: 600 15px/1 var(--sans); letter-spacing: -.01em; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .reach-row:hover .reach-name, .reach-row:focus-visible .reach-name { color: var(--text); }
-.reach-row:hover .reach-bar i, .reach-row:focus-visible .reach-bar i { filter: brightness(1.2); }
 .vt-asof { margin-top: -6px; font: italic 400 14px/1.4 var(--serif); color: var(--faint); }
 /* one grid for every row (subgrid), so names, texts and links line up from row to row */
 .vt-files { display: grid; grid-template-columns: 40px minmax(0, .9fr) minmax(0, 1.6fr) auto; column-gap: 20px; border-top: 1px solid var(--line-2); }

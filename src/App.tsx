@@ -236,8 +236,9 @@ function App({ language }: { language: Language }) {
 
   // Projects: one shelf, every card at the same level, which a topic filters; then the full index
   // under it, in the same order, with each whole description. Cyber Monsters, whose code is
-  // private, sits right after the first repository.
-  const mainProjects: MainProject[] = [...research.repos.slice(0, 1), ...research.siteProjects, ...research.repos.slice(1)];
+  // private, sits right after comandle.
+  const afterComandle = research.repos.findIndex((repo) => repo.name === 'comandle') + 1 || 1;
+  const mainProjects: MainProject[] = [...research.repos.slice(0, afterComandle), ...research.siteProjects, ...research.repos.slice(afterComandle)];
   const legiosLabel = research.legios.label;
   const legiosRepos = research.legios.projects.map((app): FeaturedRepo => ({
     name: app.name,
@@ -325,8 +326,8 @@ function App({ language }: { language: Language }) {
   const asOf = new Intl.DateTimeFormat(language === 'es' ? 'es-AR' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
     .format(new Date(`${audience.asOf}T12:00:00Z`));
   const numbers = new Intl.NumberFormat(language === 'es' ? 'es-AR' : 'en-US');
-  // Followers per network, biggest first: each bar is its share of the biggest, and each figure is
-  // in thousands with one decimal, rounded down, so it never says more than the capture.
+  // Followers per network, biggest first, each in thousands with one decimal and rounded down,
+  // so it never says more than the capture.
   const reachCounts = [
     { name: 'YouTube', count: audience.youtube },
     { name: 'Instagram', count: audience.instagram },
@@ -339,7 +340,6 @@ function App({ language }: { language: Language }) {
   const reach = reachCounts.map(({ name, count }) => ({
     name,
     href: profiles.find((profile) => profile.name === name)?.href ?? youtubeUrl,
-    share: count / reachCounts[0].count,
     value: labels.thousands(numbers.format(thousandsDown(count))),
   }));
 
@@ -653,7 +653,6 @@ function App({ language }: { language: Language }) {
                     <li key={network.name}>
                       <a className="reach-row" href={network.href} target="_blank" rel="noopener noreferrer">
                         <span className="reach-name">{network.name}</span>
-                        <span className="reach-bar" aria-hidden="true"><i style={{ '--w': `${(network.share * 100).toFixed(1)}%` } as CSSProperties} /></span>
                         <span className="reach-value">{network.value}</span>
                       </a>
                     </li>
