@@ -1,0 +1,23 @@
+/* /pinguino: the footer band on its own (src/PinguinoPage.tsx). */
+.pinguino {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 64px 0 48px;
+}
+.pinguino .space-band {
+  height: clamp(200px, 46vh, 440px);
+  height: clamp(200px, 46svh, 440px);
+  /* The scene fades in at its top edge; the page goes on below, so it fades out there too. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent);
+}
+.pinguino-theme { position: absolute; top: 16px; right: 16px; }
+.pinguino-caption { padding: 4px 24px 0; text-align: center; }
+.pinguino-caption h1 { margin: 0; font: 500 14px/1.5 var(--mono); letter-spacing: .04em; color: var(--text); }
+.pinguino-caption p { margin: 6px 0 0; font: 400 14px/1.6 var(--sans); color: var(--muted); }
+.pinguino-caption a { color: var(--text-2); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.pinguino-caption a:hover { color: var(--text); }

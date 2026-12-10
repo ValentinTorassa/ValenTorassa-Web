@@ -48,6 +48,7 @@ const ROUTES = [
   { path: '/creatorstack', name: 'creatorstack' },
   { path: '/creatorstack-privacy', name: 'creatorstack-privacy' },
   { path: '/creatorstack-terms', name: 'creatorstack-terms' },
+  { path: '/pinguino', name: 'pinguino' },
 ] as const;
 
 /** Hosts that point back at this site (static pages link to the canonical domain). */

@@ -316,6 +316,7 @@ export default defineConfig({
         'speaker-kit': fileURLToPath(new URL('./speaker-kit.html', import.meta.url)),
         libro: fileURLToPath(new URL('./libro.html', import.meta.url)),
         links: fileURLToPath(new URL('./links.html', import.meta.url)),
+        pinguino: fileURLToPath(new URL('./pinguino.html', import.meta.url)),
         'not-found': fileURLToPath(new URL('./404.html', import.meta.url)),
       },
     },
