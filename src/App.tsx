@@ -879,7 +879,8 @@ function ProjectShelf({ research, entries }: { research: ResearchContent; entrie
         head={(
           <div className="proj-filters" role="group" aria-label={research.filtersLabel}>
             {PROJECT_FILTERS.map((value) => (
-              <button className="chip" key={value} type="button" aria-pressed={filter === value} onClick={() => choose(value)}>
+              <button className={value === 'legios' ? 'chip chip-legios' : 'chip'} key={value} type="button" aria-pressed={filter === value} onClick={() => choose(value)}>
+                {value === 'legios' ? <Boxes aria-hidden="true" /> : null}
                 {research.topicLabels[value]} <span className="chip-n">{count(value)}</span>
               </button>
             ))}
