@@ -41,7 +41,7 @@ import { ContactForm } from './ContactForm';
 import { TalkChips } from './talkComponents';
 import { talkMedia } from './talkMedia';
 import { Shelf } from './Shelf';
-import { apuntesUrl, audience, discordUrl, linksByLanguage, podcastUrl, youtubeUrl } from './linksContent';
+import { apuntesUrl, audience, discordUrl, linksByLanguage, podcastUrl, thousandsDown, youtubeUrl } from './linksContent';
 import { HeroArt } from './hero/HeroArt';
 import headshotAvif from './assets/headshot-384.avif';
 import headshotWebp from './assets/headshot-384.webp';
@@ -84,6 +84,9 @@ const pageLabels = {
     subscribers: 'suscriptores',
     videos: 'videos',
     discord: 'en Discord',
+    followers: 'Seguidores',
+    thousands: (value: string) => `${value} mil`,
+    on: (network: string) => `en ${network}`,
     asOf: (date: string) => `Cifras al ${date}.`,
   },
   en: {
@@ -94,6 +97,9 @@ const pageLabels = {
     subscribers: 'subscribers',
     videos: 'videos',
     discord: 'on Discord',
+    followers: 'Followers',
+    thousands: (value: string) => `${value}K`,
+    on: (network: string) => `on ${network}`,
     asOf: (date: string) => `Figures as of ${date}.`,
   },
 } satisfies Record<Language, unknown>;
@@ -222,20 +228,16 @@ function App({ language }: { language: Language }) {
     const format = talk.datePrecision === 'month' ? monthFormat : dayFormat;
     return [format.format(new Date(`${talk.date}T12:00:00Z`)).replace(/\./g, ''), withYear].filter(Boolean).join(' ');
   };
-  // Recognition: the ones that are not a talk's, then every talk with one, newest first.
-  const awards: AwardRow[] = [
-    ...research.recognitions.map((item) => ({ ...item, external: true })),
-    ...talks
-      .flatMap((talk) => (talk.recognition ? [{ talk, name: talk.recognition[language] }] : []))
-      .sort((a, b) => b.talk.date.localeCompare(a.talk.date))
-      .map(({ talk, name }) => ({
-        name,
-        at: talk.event.replace(/\s*\d{4}$/, ''),
-        year: talk.date.slice(0, 4),
-        href: href(`/charlas/${talk.id}`),
-        external: false,
-      })),
-  ];
+  // Recognition: every talk with one, newest first, each to its page.
+  const awards: AwardRow[] = talks
+    .flatMap((talk) => (talk.recognition ? [{ talk, name: talk.recognition[language] }] : []))
+    .sort((a, b) => b.talk.date.localeCompare(a.talk.date))
+    .map(({ talk, name }) => ({
+      name,
+      at: talk.event.replace(/\s*\d{4}$/, ''),
+      year: talk.date.slice(0, 4),
+      href: href(`/charlas/${talk.id}`),
+    }));
 
   // Experience: the current role in full, the earlier ones as cards side by side.
   const [currentRole, ...earlierRoles] = content.experience.items;
@@ -331,6 +333,14 @@ function App({ language }: { language: Language }) {
   const asOf = new Intl.DateTimeFormat(language === 'es' ? 'es-AR' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
     .format(new Date(`${audience.asOf}T12:00:00Z`));
   const numbers = new Intl.NumberFormat(language === 'es' ? 'es-AR' : 'en-US');
+  // The other networks, biggest first, in thousands with one decimal and rounded down.
+  const reach = [
+    { name: 'Instagram', count: audience.instagram },
+    { name: 'TikTok', count: audience.tiktok },
+    { name: 'Facebook', count: audience.facebook },
+    { name: 'X', count: audience.x },
+    { name: 'LinkedIn', count: audience.linkedin },
+  ].map(({ name, count }) => ({ name, value: labels.thousands(numbers.format(thousandsDown(count))) }));
 
   const vtFiles = [
     { icon: MonitorPlay, title: links.youtube.title, name: links.youtube.name, body: links.youtube.body, cta: links.youtube.cta, href: youtubeUrl },
@@ -570,11 +580,11 @@ function App({ language }: { language: Language }) {
                 <ol className="award-list" aria-labelledby="awards-title">
                   {awards.map((award) => (
                     <li key={`${award.year}-${award.name}`}>
-                      <a href={award.href} {...(award.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                      <a href={award.href}>
                         <span className="award-year">{award.year}</span>
                         <span className="award-name">{award.name}</span>
                         <span className="award-at">{award.at}</span>
-                        {award.external ? <ArrowUpRight aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}
+                        <ArrowRight aria-hidden="true" />
                       </a>
                     </li>
                   ))}
@@ -648,6 +658,14 @@ function App({ language }: { language: Language }) {
                   <dt className="sr-only">Discord</dt>
                   <dd><b>{numbers.format(audience.discord)}</b><span>{labels.discord}</span></dd>
                 </div>
+              </dl>
+              <dl className="vt-stats vt-reach">
+                {reach.map((network) => (
+                  <div key={network.name}>
+                    <dt className="sr-only">{labels.followers}</dt>
+                    <dd><b>{network.value}</b><span>{labels.on(network.name)}</span></dd>
+                  </div>
+                ))}
               </dl>
               <p className="vt-asof">{labels.asOf(asOf)}</p>
               <a className="btn btn-secondary btn-sm" href={linksPageLink(language).href} target="_blank" rel="noopener noreferrer">
@@ -793,7 +811,7 @@ function TalkCard({ talk, href, when, where, language, children }: { talk: Talk;
   );
 }
 
-type AwardRow = { name: string; at: string; year: string; href: string; external: boolean };
+type AwardRow = { name: string; at: string; year: string; href: string };
 /** The projects that open the shelf: the repositories and the public sites whose code is private. */
 type MainProject = FeaturedRepo | SiteProject;
 type ShelfProject = MainProject | PrivateProject;

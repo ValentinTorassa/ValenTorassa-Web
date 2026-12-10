@@ -530,13 +530,13 @@ test('the talks section: the next talk as a ticket, the recognition list, and th
   await expect(ticket.getByRole('link', { name: 'Pedí tu lugar' })).toHaveAttribute('href', 'https://luma.com/qvbvetbz');
   await expect(ticket.locator('.talk-ticket-pic img')).toHaveAttribute('src', '/charlas/libro-tecnoteca-2026/thumb.webp');
 
-  // Recognition: IBM's programme, then the talks' own, newest first, each to its page.
+  // Recognition: the talks' own, newest first, each to its page. IBM Rising Champions sits under
+  // the certifications instead.
   const awards = section.locator('.award-list > li');
-  await expect(awards.locator('.award-name')).toHaveText(['IBM Rising Champions', 'Expositor Distinguido en Seguridad Informática', 'Mejor Exposición']);
-  await expect(awards.locator('.award-year')).toHaveText(['2026', '2024', '2024']);
-  await expect(awards.first().locator('a')).toHaveAttribute('href', 'https://developer.ibm.com/community/ibm-rising-champions/');
-  await expect(awards.nth(1).locator('a')).toHaveAttribute('href', '/charlas/cacic-2024');
-  await expect(awards.nth(2).locator('a')).toHaveAttribute('href', '/charlas/sacs-jaiio-2024');
+  await expect(awards.locator('.award-name')).toHaveText(['Expositor Distinguido en Seguridad Informática', 'Mejor Exposición']);
+  await expect(awards.locator('.award-year')).toHaveText(['2024', '2024']);
+  await expect(awards.nth(0).locator('a')).toHaveAttribute('href', '/charlas/cacic-2024');
+  await expect(awards.nth(1).locator('a')).toHaveAttribute('href', '/charlas/sacs-jaiio-2024');
 
   // The other talks are cards, each a link to its page and topped by the Tux of its announcement
   // (decorative: the title says what the card is).
@@ -560,4 +560,16 @@ test('the community programmes under the certifications: AWS Community Builder, 
     await expect.poll(() => badge.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(144);
     await expect(rows.nth(1)).toContainText('IBM Contributor 2026');
   }
+});
+
+test('VT Security: the channel, then the other networks biggest first, rounded down to thousands', async ({ page }) => {
+  test.skip(test.info().project.name !== 'desktop', 'viewport independent; run once');
+  const reach = page.locator('#vt-security .vt-reach > div');
+  await page.goto('/');
+  await expect(reach.locator('dd span')).toHaveText(['en Instagram', 'en TikTok', 'en Facebook', 'en X', 'en LinkedIn']);
+  await expect(reach.locator('dt')).toHaveText(Array(5).fill('Seguidores'));
+  for (const value of await reach.locator('b').allTextContents()) expect(value).toMatch(/^\d+(,\d)? mil$/);
+  await page.goto('/en/');
+  await expect(reach.locator('dd span')).toHaveText(['on Instagram', 'on TikTok', 'on Facebook', 'on X', 'on LinkedIn']);
+  for (const value of await reach.locator('b').allTextContents()) expect(value).toMatch(/^\d+(\.\d)?K$/);
 });

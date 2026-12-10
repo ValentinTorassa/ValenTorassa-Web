@@ -41,19 +41,25 @@ export const apuntesUrl = 'https://vtsecurity.com.ar/apuntes';
 /**
  * Audience counts come from the daily audience
  * capture (VT-Content-Data-Lab, audience_daily_<date>.json); update them by
- * hand with `asOf`. YouTube's API already rounds subscribers to 3 digits.
+ * hand with `asOf`. YouTube's API already rounds subscribers to 3 digits, so
+ * `youtube` is in thousands; the networks are the capture's exact counts, and
+ * each page rounds them down with `thousandsDown`. Videos are the API's
+ * `videos_total` of the same capture.
  */
 export const audience = {
-  asOf: '2026-11-26',
+  asOf: '2026-12-10',
   youtube: 44,
-  youtubeVideos: 623,
-  instagram: 16,
-  tiktok: 12_317,
-  facebook: 9_116,
-  /** In thousands, one decimal, rounded down. */
-  x: 6.9,
+  youtubeVideos: 651,
+  instagram: 17_098,
+  tiktok: 12_538,
+  facebook: 11_285,
+  x: 7_209,
+  linkedin: 4_593,
   discord: 2300,
 } as const;
+
+/** A count in thousands with one decimal, rounded down, so it never says more than the capture: 12538 → 12.5. */
+export const thousandsDown = (count: number) => Math.floor(count / 100) / 10;
 
 /** Profiles in the closing list, in the order people look for them. */
 export const profiles = [
@@ -197,10 +203,10 @@ export const linksByLanguage: Record<Language, LinksCopy> = {
       note: (date) => `*VT Security en YouTube, al ${date}.`,
     },
     stats: [
-      { value: (a) => `${a.instagram} mil`, label: 'Seguidores en Instagram.' },
+      { value: (a, number) => `${number.format(thousandsDown(a.instagram))} mil`, label: 'Seguidores en Instagram.' },
       { value: (a, number) => number.format(a.tiktok), label: 'Seguidores en TikTok.' },
       { value: (a, number) => number.format(a.facebook), label: 'Seguidores en Facebook.' },
-      { value: (a, number) => `${number.format(a.x)} mil`, label: 'Seguidores en X.' },
+      { value: (a, number) => `${number.format(thousandsDown(a.x))} mil`, label: 'Seguidores en X.' },
       { value: (a, number) => `+${number.format(a.discord)}`, label: 'Personas en Discord.' },
     ],
     footer: { version: 'Versión 1.2', rights: '©2026 Valentín Torassa Colombero.', made: 'Hecho en Rosario.', site: 'valentorassa.com' },
@@ -301,10 +307,10 @@ export const linksByLanguage: Record<Language, LinksCopy> = {
       note: (date) => `*VT Security on YouTube, as of ${date}.`,
     },
     stats: [
-      { value: (a) => `${a.instagram}K`, label: 'Followers on Instagram.' },
+      { value: (a, number) => `${number.format(thousandsDown(a.instagram))}K`, label: 'Followers on Instagram.' },
       { value: (a, number) => number.format(a.tiktok), label: 'Followers on TikTok.' },
       { value: (a, number) => number.format(a.facebook), label: 'Followers on Facebook.' },
-      { value: (a, number) => `${number.format(a.x)}K`, label: 'Followers on X.' },
+      { value: (a, number) => `${number.format(thousandsDown(a.x))}K`, label: 'Followers on X.' },
       { value: (a, number) => `+${number.format(a.discord)}`, label: 'People on Discord.' },
     ],
     footer: { version: 'Version 1.2', rights: '©2026 Valentín Torassa Colombero.', made: 'Made in Rosario.', site: 'valentorassa.com' },
