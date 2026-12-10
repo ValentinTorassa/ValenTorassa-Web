@@ -284,6 +284,13 @@ main .sec-head { margin-bottom: clamp(24px, 2.8vw, 36px); }
 .chip-n { font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .chip[aria-pressed='true'] { border-color: var(--text); background: var(--text); color: var(--bg); }
 .chip[aria-pressed='true'] .chip-n { color: color-mix(in srgb, var(--bg) 62%, var(--text)); }
+/* Legios stands out among the filters: the studio's violet and its mark, solid when pressed. */
+.chip-legios { border-color: color-mix(in srgb, var(--violet) 60%, transparent); background: color-mix(in srgb, var(--violet) 14%, var(--bg)); color: var(--violet-text); font-weight: 600; }
+.chip-legios svg { width: 15px; height: 15px; margin-right: -2px; }
+.chip-legios .chip-n { color: color-mix(in srgb, var(--violet-text) 82%, var(--bg)); }
+.chip-legios:hover { border-color: var(--violet-text); color: var(--violet-text); }
+.chip-legios[aria-pressed='true'] { border-color: var(--violet-text); background: var(--violet-text); color: var(--bg); }
+.chip-legios[aria-pressed='true'] .chip-n { color: color-mix(in srgb, var(--bg) 78%, var(--violet-text)); }
 @media (scripting: none) { .proj-filters { display: none; } }
 
 .proj-card { display: flex; flex-direction: column; overflow: hidden; }
