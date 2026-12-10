@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- White unless the visitor chose the dark page (src/theme.ts); hashed in vercel.json. -->
+    <script>try{if(localStorage.getItem('vt-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- /pinguino: the footer band on its own, to share by link (src/PinguinoPage.tsx). Not in the sitemap. -->
+    <title>Pingüino en el espacio · Valentín Torassa</title>
+    <meta name="description" content="Un pingüino con casco de astronauta, en pixel art, flotando entre puntos. Vive al pie de valentorassa.com." />
+    <meta name="author" content="Valentín Torassa Colombero" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="robots" content="noindex, follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Valentín Torassa" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:url" content="https://valentorassa.com/pinguino" />
+    <meta property="og:title" content="Pingüino en el espacio" />
+    <meta property="og:description" content="Un pingüino con casco de astronauta, en pixel art, flotando entre puntos. Vive al pie de valentorassa.com." />
+    <meta property="og:image" content="https://valentorassa.com/og-pinguino.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tux en pixel art, con casco de astronauta, saludando entre puntos." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Pingüino en el espacio" />
+    <meta name="twitter:image" content="https://valentorassa.com/og-pinguino.png" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet"></noscript>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/pinguino.tsx"></script>
+  </body>
+</html>

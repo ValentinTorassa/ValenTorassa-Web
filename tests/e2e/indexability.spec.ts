@@ -288,6 +288,18 @@ test.describe('site files', () => {
     }
   });
 
+  test('/pinguino is the footer band alone: noindex, out of the sitemap, with its own share image', async ({ request }) => {
+    once();
+    const html = await rawHtml(request, '/pinguino');
+    expect(attribute(html, /<meta name="robots" content="([^"]+)"/)).toBe('noindex, follow');
+    expect(sitemapPaths()).not.toContain('/pinguino');
+    const image = attribute(html, /<meta property="og:image" content="([^"]+)"/)!;
+    expect(image).toBe(`${ORIGIN}/og-pinguino.png`);
+    expect(attribute(html, /<meta name="twitter:image" content="([^"]+)"/)).toBe(image);
+    const png = await (await request.get(new URL(image).pathname)).body();
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  });
+
   test('share images are the new files, 1200×630 and under 300 KB', async ({ request }) => {
     once();
     for (const pathname of ['/', '/charlas', '/eventos', '/en/', '/en/charlas', '/en/eventos']) {
