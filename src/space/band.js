@@ -5,6 +5,8 @@
 //   para que en el alto de la franja entren unos 210, así el pixel art no se ve borroso.
 // - Se dibuja a 12 cuadros por segundo solo mientras se ve y la pestaña está al frente.
 // - Con «reducir movimiento» queda un cuadro fijo.
+// - El loop de 24 s arranca la primera vez que la franja asoma, así el saludo llega cuando uno
+//   llega al pie, y no según cuánto tiempo lleva abierta la página.
 //
 // Uso: const band = mountSpaceBand(canvas, { name: 'papel', bg: '#ffffff' });
 //      band.setPalette({ name: 'noche', bg: '#0b0c0e' });  band.destroy();
@@ -25,6 +27,7 @@ export function mountSpaceBand(canvas, look) {
   let raf = 0;
   let last = -1;
   let size = '';
+  let start = -1; // performance.now() de la primera vez que la franja asoma; antes, el cuadro 0
 
   const palette = () => ({ ...PALETTES[current.name], bg: current.bg });
 
@@ -59,7 +62,7 @@ export function mountSpaceBand(canvas, look) {
     draw(reduced.matches ? STILL_T : frameAt(performance.now()) / FPS);
   }
 
-  const frameAt = (ms) => Math.floor((ms / 1000) * FPS);
+  const frameAt = (ms) => (start < 0 ? 0 : Math.floor((Math.max(0, ms - start) / 1000) * FPS));
 
   function tick(ms) {
     raf = 0;
@@ -83,6 +86,7 @@ export function mountSpaceBand(canvas, look) {
   const io = new IntersectionObserver(
     (entries) => {
       visible = entries.some((e) => e.isIntersecting);
+      if (visible && start < 0) start = performance.now();
       if (visible) play();
       else stop();
     },
