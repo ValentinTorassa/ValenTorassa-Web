@@ -24,12 +24,13 @@ import teramotLogo from './assets/companies/teramot.png';
 import uaiLogo from './assets/companies/uai.png';
 import uaiCrest from './assets/companies/uai-crest.png';
 // Project previews: live pages captured in dark mode at 1280×800, except
-// VT-Lens (the app's own screenshot, synthetic data), Ragnaros (a photo of the
-// device) and the firewall (the last frame of the repo's demo GIF).
+// VT-Lens (the app's own screenshot, synthetic data), Ragnaros (the real deck,
+// a frame of the webcam recording for its video, 832×520) and the firewall
+// (the last frame of the repo's demo GIF).
 import openSecurityLabsPreview from './assets/projects/open-security-labs.webp';
 import lensScreenshot from './assets/projects/vt-lens.webp';
 import plumaScreenshot from './assets/projects/pluma.webp';
-import ragnarosPhoto from './assets/projects/ragnaros-device.jpg';
+import ragnarosPhoto from './assets/projects/ragnaros-deck.webp';
 import secretShareScreenshot from './assets/projects/secretshare.webp';
 import securityFixesScreenshot from './assets/projects/security-fixes.webp';
 import radarAudienceScreenshot from './assets/projects/vt-radar-audience-demo.webp';
@@ -321,7 +322,6 @@ const repoFacts = {
     tone: 'systems',
     topics: ['linux'] as ProjectTopic[],
     previewImage: ragnarosPhoto,
-    previewKind: 'photo' as const,
     previewAddress: 'VT-Ragnaros / USB',
   },
   lens: {
@@ -414,7 +414,7 @@ const esRepos: FeaturedRepo[] = [
   },
   {
     ...repoFacts.ragnaros,
-    previewAlt: 'Foto del control deck real funcionando con el daemon de Ragnaros',
+    previewAlt: 'El control deck real con el daemon de Ragnaros: diez teclas y, abajo, la tira con la hora, la CPU, la RAM y la temperatura',
     description: 'Daemon para usar en Linux un control deck USB que no tenía soporte. Reconstruí su protocolo: teclas, perillas y pantallas funcionan con libusb y las acciones se configuran en perfiles YAML.',
   },
   {
@@ -462,7 +462,7 @@ const enRepos: FeaturedRepo[] = [
   },
   {
     ...repoFacts.ragnaros,
-    previewAlt: 'Photo of the real USB control deck running the Ragnaros daemon',
+    previewAlt: 'The real USB control deck running the Ragnaros daemon: ten keys and, below, the strip with the time, CPU, RAM and temperature',
     description: 'A daemon that makes a USB control deck work on Linux, which it did not support. I reverse-engineered its protocol: keys, knobs, and displays run over libusb, and actions are set in YAML profiles.',
   },
   {
