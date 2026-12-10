@@ -24,9 +24,10 @@ import teramotLogo from './assets/companies/teramot.png';
 import uaiLogo from './assets/companies/uai.png';
 import uaiCrest from './assets/companies/uai-crest.png';
 // Project previews: live pages captured in dark mode at 1280×800, except
-// VT-Lens (the app's own screenshot, synthetic data), Ragnaros (the real deck,
-// a frame of the webcam recording for its video, 832×520) and the firewall
-// (the last frame of the repo's demo GIF).
+// VT-Lens (the app's own screenshot, synthetic data), Ragnaros (the deck drawn
+// around the ten keys of its system profile and a live dashboard strip, both
+// rendered by the repo's own renderer) and the firewall (the last frame of the
+// repo's demo GIF).
 import openSecurityLabsPreview from './assets/projects/open-security-labs.webp';
 import lensScreenshot from './assets/projects/vt-lens.webp';
 import plumaScreenshot from './assets/projects/pluma.webp';
@@ -178,7 +179,7 @@ type PageContent = {
       kind: string;
       intro: string;
       links: Array<{ label: string; href: string }>;
-      projects: Array<{ name: string; href: string; repo: string; image: string; alt: string; text: string; topics: ProjectTopic[] }>;
+      projects: Array<{ name: string; href: string; repo: string; image: string; alt: string; text: string; language: string; languageColor: string; topics: ProjectTopic[] }>;
     };
     /** Extra work after the Podman contribution, at the end of the shelf. */
     moreWork: Array<{ label: string; kind: string; text: string; topics: ProjectTopic[]; links: Array<{ label: string; href: string }> }>;
@@ -380,6 +381,11 @@ const esRepos: FeaturedRepo[] = [
     description: 'Firewall de aplicaciones para macOS que se maneja desde la terminal, hecho con Esteban Suárez. Una conexión que ninguna regla cubre queda en espera hasta que vos o un agente de IA (fx, Claude Code, Codex u opencode) la aprueban o la rechazan, y cada cambio pide Touch ID. Firmado y notarizado, con instalador que verifica el SHA-256 y cask de Homebrew.',
   },
   {
+    ...repoFacts.secretShare,
+    previewAlt: 'Captura de la interfaz pública de VT-SecretShare',
+    description: 'Enlaces para pasar un secreto que se leen una sola vez. El navegador lo cifra y la clave queda en el fragmento del enlace; el servidor en Go solo guarda el texto cifrado en Redis y lo borra al leerlo.',
+  },
+  {
     ...repoFacts.openSecurityLabs,
     previewAlt: 'Vista de la plataforma Open Security Labs',
     description: 'Laboratorios abiertos en español para aprender Linux, redes, backend y seguridad viendo cómo funcionan los sistemas por dentro. Son seis rutas; los ejercicios se hacen en tu máquina y no hace falta crear una cuenta.',
@@ -400,18 +406,13 @@ const esRepos: FeaturedRepo[] = [
     description: 'Parches DEP-3 para CVEs en paquetes de Ubuntu universe, cada uno con su CVE, su referencia upstream y su estado. Son candidatos: que un parche esté acá no quiere decir que Ubuntu lo haya publicado.',
   },
   {
-    ...repoFacts.secretShare,
-    previewAlt: 'Captura de la interfaz pública de VT-SecretShare',
-    description: 'Enlaces para pasar un secreto que se leen una sola vez. El navegador lo cifra y la clave queda en el fragmento del enlace; el servidor en Go solo guarda el texto cifrado en Redis y lo borra al leerlo.',
-  },
-  {
     ...repoFacts.pluma,
     previewAlt: 'El blog de VT Security, publicado con pluma',
     description: 'La plataforma con la que publico el blog: editor, imágenes, comentarios y una API con permisos por token. El mismo código sirve dos sitios separados.',
   },
   {
     ...repoFacts.ragnaros,
-    previewAlt: 'El control deck real con el daemon de Ragnaros: diez teclas y, abajo, la tira con la hora, la CPU, la RAM y la temperatura',
+    previewAlt: 'El deck de Ragnaros dibujado con lo que muestra el daemon: las diez teclas del perfil system y, abajo, la tira con la hora, la CPU, la RAM y la temperatura',
     description: 'Daemon para usar en Linux un control deck USB que no tenía soporte. Reconstruí su protocolo: teclas, perillas y pantallas funcionan con libusb y las acciones se configuran en perfiles YAML.',
   },
   {
@@ -426,6 +427,11 @@ const enRepos: FeaturedRepo[] = [
     ...repoFacts.blackice,
     previewAlt: 'The blackice page in dark mode: an app opens a connection, blackice checks the rules and, when none matches, holds it until you or an agent approve it',
     description: 'A macOS application firewall operated through a CLI, built with Esteban Suárez. A connection no rule covers waits until you or an AI agent (fx, Claude Code, Codex, or opencode) approves or denies it, and every change needs Touch ID. Signed and notarized, with an install script that checks the SHA-256 and a Homebrew cask.',
+  },
+  {
+    ...repoFacts.secretShare,
+    previewAlt: 'Screenshot of the public VT-SecretShare interface',
+    description: 'Links for passing on a secret that can be read only once. The browser encrypts it and the key stays in the link fragment; the Go server stores only the ciphertext in Redis and deletes it on read.',
   },
   {
     ...repoFacts.openSecurityLabs,
@@ -448,18 +454,13 @@ const enRepos: FeaturedRepo[] = [
     description: 'DEP-3 patches for CVEs in Ubuntu universe packages, each with its CVE, upstream reference, and status. They are candidates: a patch being here does not mean Ubuntu has released it.',
   },
   {
-    ...repoFacts.secretShare,
-    previewAlt: 'Screenshot of the public VT-SecretShare interface',
-    description: 'Links for passing on a secret that can be read only once. The browser encrypts it and the key stays in the link fragment; the Go server stores only the ciphertext in Redis and deletes it on read.',
-  },
-  {
     ...repoFacts.pluma,
     previewAlt: 'The VT Security blog, published with pluma',
     description: 'The platform I publish the blog with: an editor, images, comments, and an API with scoped tokens. The same codebase serves two separate sites.',
   },
   {
     ...repoFacts.ragnaros,
-    previewAlt: 'The real USB control deck running the Ragnaros daemon: ten keys and, below, the strip with the time, CPU, RAM and temperature',
+    previewAlt: 'The Ragnaros deck drawn with what the daemon shows: the ten keys of the system profile and, below, the strip with the time, CPU, RAM and temperature',
     description: 'A daemon that makes a USB control deck work on Linux, which it did not support. I reverse-engineered its protocol: keys, knobs, and displays run over libusb, and actions are set in YAML profiles.',
   },
   {
@@ -507,9 +508,9 @@ const teramotPosts = [
 
 const awsBuilderProfile = 'https://builder.aws.com/community/vtsecurity';
 const legiosApps = {
-  quartermaster: { name: 'quartermaster', href: 'https://quartermaster.legios.com.ar/', repo: 'https://github.com/legiosai/quartermaster', image: quartermasterScreenshot, topics: ['ai', 'legios'] as ProjectTopic[] },
-  archivist: { name: 'archivist', href: 'https://archivist.legios.com.ar/', repo: 'https://github.com/legiosai/archivist', image: archivistScreenshot, topics: ['web', 'legios'] as ProjectTopic[] },
-  tidbit: { name: 'tidbit', href: 'https://tidbit.legios.com.ar/', repo: 'https://github.com/legiosai/tidbit', image: tidbitScreenshot, topics: ['web', 'legios'] as ProjectTopic[] },
+  quartermaster: { name: 'quartermaster', href: 'https://quartermaster.legios.com.ar/', repo: 'https://github.com/legiosai/quartermaster', image: quartermasterScreenshot, language: 'TypeScript', languageColor: '#3178c6', topics: ['ai', 'legios'] as ProjectTopic[] },
+  archivist: { name: 'archivist', href: 'https://archivist.legios.com.ar/', repo: 'https://github.com/legiosai/archivist', image: archivistScreenshot, language: 'TypeScript', languageColor: '#3178c6', topics: ['web', 'legios'] as ProjectTopic[] },
+  tidbit: { name: 'tidbit', href: 'https://tidbit.legios.com.ar/', repo: 'https://github.com/legiosai/tidbit', image: tidbitScreenshot, language: 'JavaScript', languageColor: '#f1e05a', topics: ['web', 'legios'] as ProjectTopic[] },
 };
 /** Cyber Monsters: the site is public and the code is not, so its card links the site only. The
  * pages are built by a Python pipeline. */

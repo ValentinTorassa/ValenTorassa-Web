@@ -222,6 +222,7 @@ function LinksPage({ language }: { language: Language }) {
   const apuntesHref = withRef(apuntesUrl, ref);
   const homeHref = absoluteUrl(language, '/');
   const videos = number.format(audience.youtubeVideos);
+  const subscribers = Math.floor(audience.youtube / 1000);
   const members = `+${number.format(audience.discord)}`;
 
   return (
@@ -279,8 +280,8 @@ function LinksPage({ language }: { language: Language }) {
             {/* Small windows: on a phone or tablet a name and one line (t-short), on a computer the full text (t-long). */}
             <Window title={copy.youtube.title} href={youtubeUrl} className="w-youtube">
               <span className="win-name">{copy.youtube.name}</span>
-              <span className="win-text t-short">{copy.youtube.short(audience.youtube, videos)}</span>
-              <span className="tag t-long">{copy.youtube.stats(audience.youtube, videos)}</span>
+              <span className="win-text t-short">{copy.youtube.short(subscribers, videos)}</span>
+              <span className="tag t-long">{copy.youtube.stats(subscribers, videos)}</span>
               <span className="win-text t-long">{copy.youtube.body}</span>
               <span className="win-cta t-long">{copy.youtube.cta} →</span>
             </Window>
@@ -404,7 +405,7 @@ function LinksPage({ language }: { language: Language }) {
         <section className="numbers">
           <div className="framed">
             <Corners />
-            <p className="mega mega-number">{copy.numbers.subscribers(audience.youtube)}</p>
+            <p className="mega mega-number">{copy.numbers.subscribers(subscribers)}</p>
             <p className="mega mega-number">{copy.numbers.videos(videos)}</p>
             <p className="footnote">{copy.numbers.note(formatDay(audience.asOf, language))}</p>
           </div>

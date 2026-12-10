@@ -41,14 +41,13 @@ export const apuntesUrl = 'https://vtsecurity.com.ar/apuntes';
 /**
  * Audience counts come from the daily audience
  * capture (VT-Content-Data-Lab, audience_daily_<date>.json); update them by
- * hand with `asOf`. YouTube's API already rounds subscribers to 3 digits, so
- * `youtube` is in thousands; the networks are the capture's exact counts, and
- * each page rounds them down with `thousandsDown`. Videos are the API's
- * `videos_total` of the same capture.
+ * hand with `asOf`. The counts are the capture's, and each page rounds them
+ * down with `thousandsDown`. YouTube's API already rounds subscribers to 3
+ * significant digits; videos are the API's `videos_total` of the same capture.
  */
 export const audience = {
   asOf: '2026-12-10',
-  youtube: 44,
+  youtube: 44_700,
   youtubeVideos: 651,
   instagram: 17_098,
   tiktok: 12_538,

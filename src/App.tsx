@@ -41,7 +41,7 @@ import { ContactForm } from './ContactForm';
 import { TalkChips } from './talkComponents';
 import { talkMedia } from './talkMedia';
 import { Shelf } from './Shelf';
-import { apuntesUrl, audience, discordUrl, linksByLanguage, podcastUrl, thousandsDown, youtubeUrl } from './linksContent';
+import { apuntesUrl, audience, discordUrl, linksByLanguage, podcastUrl, profiles, thousandsDown, youtubeUrl } from './linksContent';
 import { HeroArt } from './hero/HeroArt';
 import headshotAvif from './assets/headshot-384.avif';
 import headshotWebp from './assets/headshot-384.webp';
@@ -81,26 +81,18 @@ const pageLabels = {
     vtEyebrow: 'comunidad',
     vtIntro: 'El canal, el podcast, el blog, el newsletter y la comunidad en Discord.',
     vtLinks: 'Todos los links',
-    subscribers: 'suscriptores',
-    videos: 'videos',
-    discord: 'en Discord',
-    followers: 'Seguidores',
+    reachTitle: 'Seguidores por red',
     thousands: (value: string) => `${value} mil`,
-    on: (network: string) => `en ${network}`,
-    asOf: (date: string) => `Cifras al ${date}.`,
+    reachNote: (videos: string, date: string) => `${videos} videos en el canal. Cifras al ${date}.`,
   },
   en: {
     daysLeft: (days: number) => (days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`),
     vtEyebrow: 'community',
     vtIntro: 'The channel, the podcast, the blog, the newsletter and the Discord community.',
     vtLinks: 'All links',
-    subscribers: 'subscribers',
-    videos: 'videos',
-    discord: 'on Discord',
-    followers: 'Followers',
+    reachTitle: 'Followers by network',
     thousands: (value: string) => `${value}K`,
-    on: (network: string) => `on ${network}`,
-    asOf: (date: string) => `Figures as of ${date}.`,
+    reachNote: (videos: string, date: string) => `${videos} videos on the channel. Figures as of ${date}.`,
   },
 } satisfies Record<Language, unknown>;
 
@@ -252,8 +244,8 @@ function App({ language }: { language: Language }) {
     href: app.repo,
     siteHref: app.href,
     description: app.text,
-    language: legiosLabel,
-    languageColor: 'var(--violet)',
+    language: app.language,
+    languageColor: app.languageColor,
     tags: [],
     tone: 'legios',
     topics: app.topics,
@@ -278,7 +270,7 @@ function App({ language }: { language: Language }) {
         </NoteCard>
       ),
     },
-    ...legiosRepos.map((repo) => ({ key: repo.name, topics: repo.topics, node: <ProjectCard repo={repo} labels={projectLabels} /> })),
+    ...legiosRepos.map((repo) => ({ key: repo.name, topics: repo.topics, node: <ProjectCard repo={repo} labels={projectLabels} badge={legiosBadge} /> })),
     ...research.privateProjects.map((project) => ({ key: project.name, topics: project.topics, node: <ProjectCard repo={project} labels={projectLabels} /> })),
     {
       key: 'podman',
@@ -313,7 +305,7 @@ function App({ language }: { language: Language }) {
       links: projectLinks(project),
     })),
     { name: legiosLabel, kind: [research.legios.kind], text: research.legios.intro, links: research.legios.links },
-    ...legiosRepos.map((repo) => ({ name: repo.name, kind: [legiosLabel, ...topicNames(repo.topics)], text: repo.description, links: projectLinks(repo) })),
+    ...legiosRepos.map((repo) => ({ name: repo.name, kind: [repo.language, ...topicNames(repo.topics), legiosLabel], text: repo.description, links: projectLinks(repo) })),
     ...research.privateProjects.map((project) => ({ name: project.name, kind: [project.language, research.privateCodeLabel], text: project.description, links: [] })),
     { name: research.contributionLabel, kind: [research.contributionKind], text: research.contributionProof, links: [{ label: PODMAN_REF, href: PODMAN_PR }] },
     ...research.moreWork.map((item) => ({ name: item.label, kind: [item.kind], text: item.text, links: item.links })),
@@ -333,14 +325,23 @@ function App({ language }: { language: Language }) {
   const asOf = new Intl.DateTimeFormat(language === 'es' ? 'es-AR' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
     .format(new Date(`${audience.asOf}T12:00:00Z`));
   const numbers = new Intl.NumberFormat(language === 'es' ? 'es-AR' : 'en-US');
-  // The other networks, biggest first, in thousands with one decimal and rounded down.
-  const reach = [
+  // Followers per network, biggest first: each bar is its share of the biggest, and each figure is
+  // in thousands with one decimal, rounded down, so it never says more than the capture.
+  const reachCounts = [
+    { name: 'YouTube', count: audience.youtube },
     { name: 'Instagram', count: audience.instagram },
     { name: 'TikTok', count: audience.tiktok },
     { name: 'Facebook', count: audience.facebook },
     { name: 'X', count: audience.x },
     { name: 'LinkedIn', count: audience.linkedin },
-  ].map(({ name, count }) => ({ name, value: labels.thousands(numbers.format(thousandsDown(count))) }));
+    { name: 'Discord', count: audience.discord },
+  ].sort((a, b) => b.count - a.count);
+  const reach = reachCounts.map(({ name, count }) => ({
+    name,
+    href: profiles.find((profile) => profile.name === name)?.href ?? youtubeUrl,
+    share: count / reachCounts[0].count,
+    value: labels.thousands(numbers.format(thousandsDown(count))),
+  }));
 
   const vtFiles = [
     { icon: MonitorPlay, title: links.youtube.title, name: links.youtube.name, body: links.youtube.body, cta: links.youtube.cta, href: youtubeUrl },
@@ -645,29 +646,21 @@ function App({ language }: { language: Language }) {
               <p className="eyebrow"><span className="num">06</span>{labels.vtEyebrow}</p>
               <h2 className="sec-title" id="vt-title">VT Security</h2>
               <p className="sec-intro">{labels.vtIntro}</p>
-              <dl className="vt-stats">
-                <div>
-                  <dt className="sr-only">YouTube</dt>
-                  <dd><b>{language === 'es' ? `${audience.youtube} mil` : `${audience.youtube}K`}</b><span>{labels.subscribers}</span></dd>
-                </div>
-                <div>
-                  <dt className="sr-only">{labels.videos}</dt>
-                  <dd><b>{numbers.format(audience.youtubeVideos)}</b><span>{labels.videos}</span></dd>
-                </div>
-                <div>
-                  <dt className="sr-only">Discord</dt>
-                  <dd><b>{numbers.format(audience.discord)}</b><span>{labels.discord}</span></dd>
-                </div>
-              </dl>
-              <dl className="vt-stats vt-reach">
-                {reach.map((network) => (
-                  <div key={network.name}>
-                    <dt className="sr-only">{labels.followers}</dt>
-                    <dd><b>{network.value}</b><span>{labels.on(network.name)}</span></dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="vt-asof">{labels.asOf(asOf)}</p>
+              <section className="vt-reach" aria-labelledby="vt-reach-title">
+                <h3 className="vt-reach-title" id="vt-reach-title">{labels.reachTitle}</h3>
+                <ol className="reach-list">
+                  {reach.map((network) => (
+                    <li key={network.name}>
+                      <a className="reach-row" href={network.href} target="_blank" rel="noopener noreferrer">
+                        <span className="reach-name">{network.name}</span>
+                        <span className="reach-bar" aria-hidden="true"><i style={{ '--w': `${(network.share * 100).toFixed(1)}%` } as CSSProperties} /></span>
+                        <span className="reach-value">{network.value}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+              <p className="vt-asof">{labels.reachNote(numbers.format(audience.youtubeVideos), asOf)}</p>
               <a className="btn btn-secondary btn-sm" href={linksPageLink(language).href} target="_blank" rel="noopener noreferrer">
                 <Link2 aria-hidden="true" />
                 {labels.vtLinks}
@@ -972,7 +965,7 @@ function ProjectCard({ repo, labels, badge }: { repo: ShelfProject; labels: Proj
   const siteHref = 'siteHref' in repo ? repo.siteHref : undefined;
   const isPrivate = !repoHref && !siteHref;
   return (
-    <article className={`card lift proj-card repo-card${isPrivate ? ' is-private' : ''}`}>
+    <article className={`card lift proj-card repo-card${isPrivate ? ' is-private' : ''}${repo.topics.includes('legios') ? ' is-legios' : ''}`}>
       {repo.previewImage ? <div className="proj-media repo-card-media"><ProjectShot repo={repo} /></div> : null}
       <div className="proj-body">
         <div className="proj-head">
