@@ -387,7 +387,7 @@ test.describe('security headers', () => {
   });
 });
 
-test('home keeps every project on one shelf at the same level, Cyber Monsters among the first, and makes no GitHub API request', async ({ page }) => {
+test('home keeps every project on one shelf at the same level, Cyber Monsters after comandle, and makes no GitHub API request', async ({ page }) => {
   test.skip(test.info().project.name !== 'desktop', 'viewport independent; run once');
 
   const apiRequests: string[] = [];
@@ -401,14 +401,14 @@ test('home keeps every project on one shelf at the same level, Cyber Monsters am
   await expect(page.getByRole('link', { name: 'Read the blog' })).toHaveAttribute('href', 'https://vtsecurity.com.ar');
 
   // No project is featured above the rest: the shelf is the section. The nine repositories with
-  // Cyber Monsters second, Legios and its apps, the private dashboard and the rest.
+  // Cyber Monsters after comandle, Legios and its apps, the private dashboard and the rest.
   await expect(page.locator('#research .spot')).toHaveCount(0);
   await expect(page.locator('#research .shelf h4')).toHaveText([
     'blackice',
-    'Cyber Monsters',
     'VT-SecretShare',
     'Open-Security-Labs',
     'comandle',
+    'Cyber Monsters',
     'VT-Agent-Firewall',
     'VT-Security-Fixes',
     'pluma',
@@ -494,7 +494,7 @@ test('the project shelf filters by topic, moves with its arrows and the index li
   // A topic keeps only its projects and brings the shelf back to its first card.
   await filters.getByRole('button', { name: /^Seguridad/ }).click();
   await expect(filters.getByRole('button', { name: /^Seguridad/ })).toHaveAttribute('aria-pressed', 'true');
-  expect(await shown()).toEqual(['blackice', 'Cyber Monsters', 'VT-SecretShare', 'Open-Security-Labs', 'VT-Agent-Firewall', 'VT-Security-Fixes']);
+  expect(await shown()).toEqual(['blackice', 'VT-SecretShare', 'Open-Security-Labs', 'Cyber Monsters', 'VT-Agent-Firewall', 'VT-Security-Fixes']);
   await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBe(0);
   await filters.getByRole('button', { name: /^Legios/ }).click();
   expect(await shown()).toEqual(['comandle', 'Legios', 'quartermaster', 'archivist', 'tidbit']);
@@ -508,8 +508,10 @@ test('the project shelf filters by topic, moves with its arrows and the index li
   const rows = index.locator('.proj-index-list > li');
   await expect(rows).toHaveCount(18);
   await expect(rows.nth(0).locator('.nm')).toContainText('blackice');
-  await expect(rows.nth(1).locator('.nm')).toContainText('Cyber Monsters');
-  await expect(rows.nth(1).locator('a')).toHaveAttribute('href', 'https://cybermonsters.vtsecurity.com.ar');
+  // Cyber Monsters right after comandle, as on the shelf.
+  await expect(rows.nth(3).locator('.nm')).toContainText('comandle');
+  await expect(rows.nth(4).locator('.nm')).toContainText('Cyber Monsters');
+  await expect(rows.nth(4).locator('a')).toHaveAttribute('href', 'https://cybermonsters.vtsecurity.com.ar');
   await expect(index.locator('a[href="https://github.com/podman-container-tools/podman/pull/28637"]')).toHaveCount(1);
   await expect(index.locator('a[href="https://github.com/ValentinTorassa/VT-SecretShare"]')).toHaveAccessibleName('Repositorio: VT-SecretShare');
 });
@@ -562,7 +564,7 @@ test('the community programmes under the certifications: AWS Community Builder, 
   }
 });
 
-test('VT Security: followers by network, biggest first, each bar its share of the biggest', async ({ page }) => {
+test('VT Security: followers by network, biggest first, each to its profile', async ({ page }) => {
   test.skip(test.info().project.name !== 'desktop', 'viewport independent; run once');
   const rows = page.locator('#vt-security .reach-row');
   const names = ['Discord', 'Facebook', 'Instagram', 'LinkedIn', 'TikTok', 'X', 'YouTube'];
@@ -571,8 +573,8 @@ test('VT Security: followers by network, biggest first, each bar its share of th
   await expect(rows).toHaveCount(names.length);
   expect([...(await rows.locator('.reach-name').allTextContents())].sort()).toEqual(names);
   for (const value of await rows.locator('.reach-value').allTextContents()) expect(value).toMatch(/^\d+(,\d)? mil$/);
-  const widths = await rows.locator('.reach-bar i').evaluateAll((bars) => bars.map((bar) => bar.getBoundingClientRect().width));
-  expect(widths).toEqual([...widths].sort((a, b) => b - a));
+  const thousands = (await rows.locator('.reach-value').allTextContents()).map((value) => Number(value.replace(' mil', '').replace(',', '.')));
+  expect(thousands).toEqual([...thousands].sort((a, b) => b - a));
   // Each row opens that network's profile.
   await expect(rows.filter({ hasText: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/vtsecurity/');
   await expect(page.locator('#vt-security .vt-asof')).toContainText('videos en el canal. Cifras al');
