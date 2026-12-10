@@ -8,6 +8,7 @@ import vtMarkFallback from './assets/vt-mark-160.png';
 import { bookBarByLanguage, book } from './libroContent';
 import { localePath, useToday } from './site';
 import { headerSocialLinks, isExternalLink, linkTargetProps, linksPageLink, siteChromeByLanguage, socialLinks, type HeaderLabels, type Language, type NavItem, type SocialLink } from './siteContent';
+import { SpaceBand } from './SpaceBand';
 import { currentTheme, setTheme, useTheme } from './theme';
 
 /**
@@ -327,6 +328,7 @@ export function SiteFooter({ language, backToTopLabel, navItems }: SiteFooterPro
           </a>
         </div>
       </div>
+      <SpaceBand />
     </footer>
   );
 }
