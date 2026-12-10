@@ -113,7 +113,7 @@ test.describe('structured data', () => {
       expect((await request.get(image.pathname)).ok(), 'Person image exists').toBe(true);
       expect(node('WebSite')).toHaveLength(1);
       // The nine public repositories the page shows; the private work has no code to point at.
-      expect(node('SoftwareSourceCode').map((item) => item.name)).toEqual(['blackice', 'Open-Security-Labs', 'comandle', 'VT-Agent-Firewall', 'VT-Security-Fixes', 'VT-SecretShare', 'pluma', 'VT-Ragnaros', 'VT-Lens']);
+      expect(node('SoftwareSourceCode').map((item) => item.name)).toEqual(['blackice', 'VT-SecretShare', 'Open-Security-Labs', 'comandle', 'VT-Agent-Firewall', 'VT-Security-Fixes', 'pluma', 'VT-Ragnaros', 'VT-Lens']);
     }
   });
 

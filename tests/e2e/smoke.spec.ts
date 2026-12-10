@@ -406,11 +406,11 @@ test('home keeps every project on one shelf at the same level, Cyber Monsters am
   await expect(page.locator('#research .shelf h4')).toHaveText([
     'blackice',
     'Cyber Monsters',
+    'VT-SecretShare',
     'Open-Security-Labs',
     'comandle',
     'VT-Agent-Firewall',
     'VT-Security-Fixes',
-    'VT-SecretShare',
     'pluma',
     'VT-Ragnaros',
     'VT-Lens',
@@ -494,7 +494,7 @@ test('the project shelf filters by topic, moves with its arrows and the index li
   // A topic keeps only its projects and brings the shelf back to its first card.
   await filters.getByRole('button', { name: /^Seguridad/ }).click();
   await expect(filters.getByRole('button', { name: /^Seguridad/ })).toHaveAttribute('aria-pressed', 'true');
-  expect(await shown()).toEqual(['blackice', 'Cyber Monsters', 'Open-Security-Labs', 'VT-Agent-Firewall', 'VT-Security-Fixes', 'VT-SecretShare']);
+  expect(await shown()).toEqual(['blackice', 'Cyber Monsters', 'VT-SecretShare', 'Open-Security-Labs', 'VT-Agent-Firewall', 'VT-Security-Fixes']);
   await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBe(0);
   await filters.getByRole('button', { name: /^Legios/ }).click();
   expect(await shown()).toEqual(['comandle', 'Legios', 'quartermaster', 'archivist', 'tidbit']);
@@ -562,14 +562,21 @@ test('the community programmes under the certifications: AWS Community Builder, 
   }
 });
 
-test('VT Security: the channel, then the other networks biggest first, rounded down to thousands', async ({ page }) => {
+test('VT Security: followers by network, biggest first, each bar its share of the biggest', async ({ page }) => {
   test.skip(test.info().project.name !== 'desktop', 'viewport independent; run once');
-  const reach = page.locator('#vt-security .vt-reach > div');
+  const rows = page.locator('#vt-security .reach-row');
+  const names = ['Discord', 'Facebook', 'Instagram', 'LinkedIn', 'TikTok', 'X', 'YouTube'];
   await page.goto('/');
-  await expect(reach.locator('dd span')).toHaveText(['en Instagram', 'en TikTok', 'en Facebook', 'en X', 'en LinkedIn']);
-  await expect(reach.locator('dt')).toHaveText(Array(5).fill('Seguidores'));
-  for (const value of await reach.locator('b').allTextContents()) expect(value).toMatch(/^\d+(,\d)? mil$/);
+  await expect(page.locator('#vt-reach-title')).toHaveText('Seguidores por red');
+  await expect(rows).toHaveCount(names.length);
+  expect([...(await rows.locator('.reach-name').allTextContents())].sort()).toEqual(names);
+  for (const value of await rows.locator('.reach-value').allTextContents()) expect(value).toMatch(/^\d+(,\d)? mil$/);
+  const widths = await rows.locator('.reach-bar i').evaluateAll((bars) => bars.map((bar) => bar.getBoundingClientRect().width));
+  expect(widths).toEqual([...widths].sort((a, b) => b - a));
+  // Each row opens that network's profile.
+  await expect(rows.filter({ hasText: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/vtsecurity/');
+  await expect(page.locator('#vt-security .vt-asof')).toContainText('videos en el canal. Cifras al');
   await page.goto('/en/');
-  await expect(reach.locator('dd span')).toHaveText(['on Instagram', 'on TikTok', 'on Facebook', 'on X', 'on LinkedIn']);
-  for (const value of await reach.locator('b').allTextContents()) expect(value).toMatch(/^\d+(\.\d)?K$/);
+  await expect(page.locator('#vt-reach-title')).toHaveText('Followers by network');
+  for (const value of await rows.locator('.reach-value').allTextContents()) expect(value).toMatch(/^\d+(\.\d)?K$/);
 });

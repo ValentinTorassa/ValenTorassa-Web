@@ -301,7 +301,9 @@ main .sec-head { margin-bottom: clamp(24px, 2.8vw, 36px); }
 .proj-body > .tag-list svg { width: 12px; height: 12px; }
 .proj-body > .outs { margin-top: auto; padding-top: 4px; gap: 8px 18px; }
 .badge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font: 500 11px/1 var(--mono); letter-spacing: .04em; }
-.badge-legios { color: var(--violet-text); background: color-mix(in srgb, var(--violet) 15%, var(--bg)); }
+.badge-legios { height: 27px; padding: 0 11px; border-radius: 7px; font: 600 13px/1 var(--mono); letter-spacing: .03em; color: var(--violet-text); background: color-mix(in srgb, var(--violet) 18%, var(--bg)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--violet) 40%, transparent); }
+/* Legios work reads as Legios at a glance: its names in the studio's violet. */
+.proj-card.is-legios h4, .note-violet h4 { color: var(--violet-text); }
 .repo-private-badge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border: 1px dashed var(--line-2); border-radius: 6px; font: 500 11px/1 var(--mono); color: var(--muted); }
 .repo-private-badge svg { width: 12px; height: 12px; }
 .repo-card.is-private .proj-media .chrome { background: var(--bg); }
@@ -383,12 +385,18 @@ main .sec-head { margin-bottom: clamp(24px, 2.8vw, 36px); }
 .vt-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
 .vt-side { position: sticky; top: calc(var(--top) + 32px); display: grid; justify-items: start; gap: 18px; }
 .vt-side .btn { margin-top: 4px; }
-.vt-stats { justify-self: stretch; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 14px 30px; margin-top: 14px; padding-top: 22px; border-top: 1px solid var(--line); }
-.vt-stats b { display: block; font: 600 clamp(30px, 3vw, 40px)/1 var(--sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.vt-stats span { display: block; margin-top: 8px; font: 400 12px/1.35 var(--mono); color: var(--muted); }
-.vt-reach { margin-top: -4px; padding-top: 18px; border-top-style: dashed; }
-.vt-reach b { font-size: clamp(21px, 2vw, 26px); letter-spacing: -.02em; }
-.vt-reach span { margin-top: 6px; }
+/* Followers per network: ranked bars on one baseline, the name and the figure in text inks.
+   The bar teal is a step darker than the brand teal so it holds 3:1 on each theme's background. */
+.vt-reach { --bar: #0f9a8d; justify-self: stretch; margin-top: 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+:root[data-theme='dark'] .vt-reach { --bar: #27b2a4; }
+.vt-reach-title { margin-bottom: 6px; font: 500 12px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.reach-row { display: grid; grid-template-columns: 6.4em minmax(0, 1fr) 4.9em; align-items: center; gap: 12px; padding: 7px 0; color: var(--text); text-decoration: none; }
+.reach-name { font: 500 13px/1.2 var(--mono); color: var(--text-2); transition: color .2s var(--ease); }
+.reach-bar { display: block; height: 8px; }
+.reach-bar i { display: block; width: var(--w); min-width: 4px; height: 100%; border-radius: 0 4px 4px 0; background: var(--bar); transition: filter .2s var(--ease); }
+.reach-value { font: 600 15px/1 var(--sans); letter-spacing: -.01em; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.reach-row:hover .reach-name, .reach-row:focus-visible .reach-name { color: var(--text); }
+.reach-row:hover .reach-bar i, .reach-row:focus-visible .reach-bar i { filter: brightness(1.2); }
 .vt-asof { margin-top: -6px; font: italic 400 14px/1.4 var(--serif); color: var(--faint); }
 /* one grid for every row (subgrid), so names, texts and links line up from row to row */
 .vt-files { display: grid; grid-template-columns: 40px minmax(0, .9fr) minmax(0, 1.6fr) auto; column-gap: 20px; border-top: 1px solid var(--line-2); }
@@ -460,7 +468,6 @@ main .sec-head { margin-bottom: clamp(24px, 2.8vw, 36px); }
   .hero-copy { gap: 14px; }
   .hero { --name: min(11.6vw, 62px); }
   .hero-ctas .btn { min-height: 42px; padding: 0 14px; }
-  .vt-stats { gap: 14px 22px; }
   .vt-files { grid-template-columns: 34px minmax(0, 1fr); column-gap: 14px; }
   .vt-file { padding: 18px 4px; }
   .vt-ico { width: 34px; height: 34px; grid-row: span 3; }
