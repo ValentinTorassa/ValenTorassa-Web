@@ -69,6 +69,12 @@ const base = (id: string) => `/charlas/${id}`;
 const firewall = 'https://github.com/ValentinTorassa/VT-Agent-Firewall';
 
 export const talkMedia: Record<string, TalkMedia> = {
+  'uai-defensa-trabajo-final-2026': {
+    code: 'https://github.com/ValentinTorassa/blackice',
+    icon: 'cap',
+    still: `${base('uai-defensa-trabajo-final-2026')}/still.webp`,
+    thumb: `${base('uai-defensa-trabajo-final-2026')}/thumb.webp`,
+  },
   'libro-tecnoteca-2026': {
     icon: 'book',
     still: `${base('libro-tecnoteca-2026')}/still.webp`,
