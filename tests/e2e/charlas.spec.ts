@@ -305,6 +305,25 @@ test.describe('/charlas', () => {
     await expect(page).toHaveURL(/\/charlas/);
     await expect(page.getByRole('heading', { level: 1, name: 'Charlas' })).toBeVisible();
   });
+
+  test('an invite-only talk is the next one here and on /eventos, and the home ticket keeps the next public talk', async ({ page }) => {
+    test.skip(test.info().project.name !== 'desktop', 'viewport independent; run once');
+
+    // 11 Dec 2026, noon in Argentina: the final project defense at UAI is on the 15th, by invitation,
+    // and the book presentation at Tecnoteca on the 16th.
+    await page.clock.setFixedTime(new Date('2026-12-11T15:00:00Z'));
+    await page.goto('/charlas?lang=es');
+    await expect(page.locator('#card-uai-defensa-trabajo-final-2026')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('.hub-name')).toHaveText('Defensa del Trabajo Final: blackice');
+    await expect(page.locator('#card-uai-defensa-trabajo-final-2026 img')).toHaveAttribute('src', '/charlas/uai-defensa-trabajo-final-2026/thumb.webp');
+    await expect(page.locator('a.hub-open')).toHaveCount(0);
+
+    await page.goto('/eventos?lang=es');
+    await expect(page.locator('#uai-defensa-trabajo-final-2026')).toContainText(/por invitación/i);
+
+    await page.goto('/?lang=es');
+    await expect(page.locator('#talks .talk-ticket h4 a')).toHaveAttribute('href', '/charlas/libro-tecnoteca-2026');
+  });
 });
 
 test('talk photos carry no EXIF or XMP data', () => {

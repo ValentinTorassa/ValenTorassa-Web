@@ -74,6 +74,24 @@ const cec = 'CEC Buenos Aires';
 
 export const talks: Talk[] = [
   {
+    id: 'uai-defensa-trabajo-final-2026',
+    date: '2026-12-15',
+    time: '19:00',
+    event: 'UAI',
+    title: {
+      es: 'Defensa del Trabajo Final: blackice',
+      en: 'Final project defense: blackice',
+    },
+    place: { es: 'UAI Rosario', en: 'UAI Rosario' },
+    city: 'Rosario',
+    mode: 'presencial',
+    status: 'closed',
+    note: {
+      es: 'Defensa del Trabajo Final de Ingeniería en Sistemas Informáticos. El trabajo es blackice, un firewall de aplicaciones para macOS que se maneja desde la terminal.',
+      en: 'Defense of the final project of the Information Systems Engineering degree. The project is blackice, an application firewall for macOS driven from the terminal.',
+    },
+  },
+  {
     id: 'libro-tecnoteca-2026',
     date: '2026-12-16',
     time: '16:00',
