@@ -105,6 +105,7 @@ export const talks: Talk[] = [
     city: 'Rosario',
     mode: 'presencial',
     status: 'confirmed',
+    slidesReleaseDate: '2026-12-12',
     url: 'https://luma.com/qvbvetbz',
     registrationUrl: 'https://luma.com/qvbvetbz',
     note: {
