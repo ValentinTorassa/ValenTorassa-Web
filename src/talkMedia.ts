@@ -76,9 +76,11 @@ export const talkMedia: Record<string, TalkMedia> = {
     thumb: `${base('uai-defensa-trabajo-final-2026')}/thumb.webp`,
   },
   'libro-tecnoteca-2026': {
+    deck: `${base('libro-tecnoteca-2026')}/slides`,
     icon: 'book',
     still: `${base('libro-tecnoteca-2026')}/still.webp`,
     thumb: `${base('libro-tecnoteca-2026')}/thumb.webp`,
+    slides: 15,
   },
   'convergente-2026': {
     deck: `${base('convergente-2026')}/slides`,
