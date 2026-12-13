@@ -41,6 +41,7 @@ import comandleScreenshot from './assets/projects/comandle.webp';
 import quartermasterScreenshot from './assets/projects/quartermaster.webp';
 import archivistScreenshot from './assets/projects/archivist.webp';
 import tidbitScreenshot from './assets/projects/tidbit.webp';
+import pathfinderScreenshot from './assets/projects/pathfinder.webp';
 // Cyber Monsters: the Vault Peeker card open on the live site, in each language, at 1280×800.
 import cyberMonstersEs from './assets/projects/cyber-monsters-es.webp';
 import cyberMonstersEn from './assets/projects/cyber-monsters-en.webp';
@@ -511,6 +512,7 @@ const legiosApps = {
   quartermaster: { name: 'quartermaster', href: 'https://quartermaster.legios.com.ar/', repo: 'https://github.com/legiosai/quartermaster', image: quartermasterScreenshot, language: 'TypeScript', languageColor: '#3178c6', topics: ['ai', 'legios'] as ProjectTopic[] },
   archivist: { name: 'archivist', href: 'https://archivist.legios.com.ar/', repo: 'https://github.com/legiosai/archivist', image: archivistScreenshot, language: 'TypeScript', languageColor: '#3178c6', topics: ['web', 'legios'] as ProjectTopic[] },
   tidbit: { name: 'tidbit', href: 'https://tidbit.legios.com.ar/', repo: 'https://github.com/legiosai/tidbit', image: tidbitScreenshot, language: 'JavaScript', languageColor: '#f1e05a', topics: ['web', 'legios'] as ProjectTopic[] },
+  pathfinder: { name: 'pathfinder', href: 'https://pathfinder.legios.com.ar/', repo: 'https://github.com/legiosai/pathfinder', image: pathfinderScreenshot, language: 'JavaScript', languageColor: '#f1e05a', topics: ['web', 'legios'] as ProjectTopic[] },
 };
 /** Cyber Monsters: the site is public and the code is not, so its card links the site only. The
  * pages are built by a Python pipeline. */
@@ -741,6 +743,7 @@ export const contentByLanguage: Record<Language, PageContent> = {
           { ...legiosApps.quartermaster, alt: 'Página de quartermaster con el panel de cuota de cada cuenta', text: 'Cuánta cuota te queda en todas tus cuentas de agentes: cada perfil de Claude Code, Codex y opencode, sin red y sin credenciales.' },
           { ...legiosApps.archivist, alt: 'Página de archivist con la vista de la biblioteca', text: 'Manga, cómics, películas y series desde tu propio disco, con lector, reproductor, API y servidor MCP. Se acuerda de dónde te quedaste.' },
           { ...legiosApps.tidbit, alt: 'Portada de tidbit con el buscador de términos', text: 'Términos de tecnología explicados en palabras simples, en español e inglés, con API JSON y servidor MCP.' },
+          { ...legiosApps.pathfinder, alt: 'Portada de pathfinder con el buscador de certificaciones', text: 'Certificaciones de IT para comparar por precio, formato y dominios del examen, con un asesor de IA y preguntas de práctica. En español e inglés, y funciona sin conexión.' },
         ],
       },
       moreWork: [
@@ -977,6 +980,7 @@ export const contentByLanguage: Record<Language, PageContent> = {
           { ...legiosApps.quartermaster, alt: 'The quartermaster page with the quota panel for each account', text: 'How much quota you have left across all your agent accounts: every Claude Code profile, Codex, and opencode, offline and without credentials.' },
           { ...legiosApps.archivist, alt: 'The archivist page with the library view', text: 'Manga, comics, films, and series from your own disk, with a reader, a player, an API, and an MCP server. It remembers where you stopped.' },
           { ...legiosApps.tidbit, alt: 'The tidbit home page with the term search', text: 'Technology terms explained in plain words, in Spanish and English, with a JSON API and an MCP server.' },
+          { ...legiosApps.pathfinder, alt: 'The pathfinder home page with the certification search', text: 'IT certifications to compare by price, format, and exam domains, with an AI advisor and practice questions. In Spanish and English, and it works offline.' },
         ],
       },
       moreWork: [

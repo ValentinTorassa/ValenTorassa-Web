@@ -418,6 +418,7 @@ test('home keeps every project on one shelf at the same level, Cyber Monsters af
     'quartermaster',
     'archivist',
     'tidbit',
+    'pathfinder',
     'VT-Radar',
     'Podman contribution',
     'Dotfiles',
@@ -430,7 +431,7 @@ test('home keeps every project on one shelf at the same level, Cyber Monsters af
   await expect(monsters.locator('a[href="https://cybermonsters.vtsecurity.com.ar"]')).toHaveText('cybermonsters.vtsecurity.com.ar');
   await expect(monsters.locator('.repo-private-badge')).toHaveCount(0);
   const projectVisuals = page.locator('#research .repo-card-media img');
-  await expect(projectVisuals).toHaveCount(14);
+  await expect(projectVisuals).toHaveCount(15);
   await expect(page.locator('#research .repo-card-media-label')).toHaveCount(0);
   for (const visual of await projectVisuals.all()) {
     await visual.scrollIntoViewIfNeeded();
@@ -497,16 +498,16 @@ test('the project shelf filters by topic, moves with its arrows and the index li
   expect(await shown()).toEqual(['blackice', 'VT-SecretShare', 'Open-Security-Labs', 'Cyber Monsters', 'VT-Agent-Firewall', 'VT-Security-Fixes']);
   await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBe(0);
   await filters.getByRole('button', { name: /^Legios/ }).click();
-  expect(await shown()).toEqual(['comandle', 'Legios', 'quartermaster', 'archivist', 'tidbit']);
+  expect(await shown()).toEqual(['comandle', 'Legios', 'quartermaster', 'archivist', 'tidbit', 'pathfinder']);
   await filters.getByRole('button', { name: /^Todos/ }).click();
-  await expect(shelf.locator('.shelf-list > li:not([hidden])')).toHaveCount(18);
+  await expect(shelf.locator('.shelf-list > li:not([hidden])')).toHaveCount(19);
 
   // The full index stays closed until opened, then lists every project, in the shelf's order, with its links.
   const index = page.locator('#research .proj-index');
   await expect(index.locator('.proj-index-list')).toBeHidden();
   await index.locator('summary').click();
   const rows = index.locator('.proj-index-list > li');
-  await expect(rows).toHaveCount(18);
+  await expect(rows).toHaveCount(19);
   await expect(rows.nth(0).locator('.nm')).toContainText('blackice');
   // Cyber Monsters right after comandle, as on the shelf.
   await expect(rows.nth(3).locator('.nm')).toContainText('comandle');
