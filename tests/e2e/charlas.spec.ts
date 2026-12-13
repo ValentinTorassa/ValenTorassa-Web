@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 /**
@@ -324,6 +324,28 @@ test.describe('/charlas', () => {
     await page.goto('/?lang=es');
     await expect(page.locator('#talks .talk-ticket h4 a')).toHaveAttribute('href', '/charlas/libro-tecnoteca-2026');
   });
+
+  test('the final project defense deck opens from the day of the defense', async ({ page }) => {
+    test.skip(test.info().project.name !== 'desktop', 'viewport independent; run once');
+
+    await page.clock.setFixedTime(new Date('2026-12-14T15:00:00Z'));
+    await page.goto('/charlas?lang=es#uai-defensa-trabajo-final-2026');
+    await expect(page.locator('.hub-name')).toHaveText('Defensa del Trabajo Final: blackice');
+    await expect(page.locator('a.hub-open')).toHaveCount(0);
+    await expect(page.locator('.hub-open.is-off')).toContainText('Slides el');
+
+    await page.clock.setFixedTime(new Date('2026-12-15T15:00:00Z'));
+    await page.reload();
+    await expect(page.locator('a.hub-open')).toHaveAttribute('href', '/charlas/uai-defensa-trabajo-final-2026/slides');
+    await page.locator('a.hub-open').click();
+    await expect(page).toHaveURL(/\/charlas\/uai-defensa-trabajo-final-2026\/slides/);
+    await expect(page.locator('#title')).toHaveText('blackice');
+    // The copy has no notes, so it offers neither the notes button nor its line in the help.
+    await expect(page.locator('#controls button')).toHaveCount(2);
+    await page.keyboard.press('?');
+    await expect(page.locator('#help')).toBeVisible();
+    await expect(page.locator('#help')).not.toContainText(/notas/i);
+  });
 });
 
 test('talk photos carry no EXIF or XMP data', () => {
@@ -363,5 +385,23 @@ test('the public decks carry no speaker notes', () => {
     expect(html, `${id}: notes in the scene data`).not.toMatch(/notes\s*:\s*'[^']/);
     expect(html, `${id}: notes in the scene JSON`).not.toMatch(/"notes"\s*:\s*"[^"]/);
     expect(html, `${id}: notes in data-notes`).not.toMatch(/data-notes="[^"]/);
+  }
+});
+
+// The decks are built outside this repo. A build tool's own page tag (the description it keeps
+// for its search) reached a public copy once, so a copy may only name the tags listed here.
+test('the public decks carry only the page tags the site knows', () => {
+  test.skip(test.info().project.name !== 'desktop', 'file check; run once');
+
+  const known = ['viewport', 'description', 'color-scheme', 'theme-color', 'vt-deck-meta', 'vt-deck-source'];
+  const root = path.join(process.cwd(), 'public/charlas');
+  const decks = readdirSync(root).filter((id) => existsSync(path.join(root, id, 'slides.html')));
+  expect(decks.length).toBeGreaterThan(5);
+  for (const id of decks) {
+    const html = readFileSync(path.join(root, id, 'slides.html'), 'utf8');
+    const head = html.slice(0, html.search(/<\/head>/i));
+    const names = [...head.matchAll(/<meta\s[^>]*?\bname\s*=\s*["']?([^"'\s>]+)/gi)].map((match) => match[1].toLowerCase());
+    expect(names.length, `${id}: page tags found`).toBeGreaterThan(0);
+    for (const name of names) expect(known, `${id}: <meta name="${name}">`).toContain(name);
   }
 });
