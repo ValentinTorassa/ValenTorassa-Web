@@ -290,7 +290,7 @@ function LibroPage({ language, market }: { language: Language; market: Market })
             <picture>
               <source type="image/avif" srcSet={`${portraitAvif176} 2x, ${portraitAvif264} 3x`} />
               <source type="image/webp" srcSet={`${portraitWebp176} 2x, ${portraitWebp264} 3x`} />
-              <img src={portraitFallback} alt="" width={88} height={88} loading="lazy" decoding="async" />
+              <img src={portraitFallback} alt="Valentín Torassa Colombero" width={88} height={88} loading="lazy" decoding="async" />
             </picture>
             <h2 id="autor-title">{author.title}</h2>
             <div className="book-author-body">

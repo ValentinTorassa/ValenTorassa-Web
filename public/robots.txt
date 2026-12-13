@@ -1,4 +1,5 @@
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 # /libro per country (docs/book-by-country.md): crawl it at /libro, not at its files.
 Disallow: /geo/

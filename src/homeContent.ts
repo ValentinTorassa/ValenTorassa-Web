@@ -508,6 +508,8 @@ const teramotPosts = [
 ];
 
 const awsBuilderProfile = 'https://builder.aws.com/community/vtsecurity';
+/** The Podman contribution (research.contributionLabel): how its card names the pull request, and where it is. */
+export const podmanContribution = { ref: 'podman#28637', href: 'https://github.com/podman-container-tools/podman/pull/28637' };
 const legiosApps = {
   quartermaster: { name: 'quartermaster', href: 'https://quartermaster.legios.com.ar/', repo: 'https://github.com/legiosai/quartermaster', image: quartermasterScreenshot, language: 'TypeScript', languageColor: '#3178c6', topics: ['ai', 'legios'] as ProjectTopic[] },
   archivist: { name: 'archivist', href: 'https://archivist.legios.com.ar/', repo: 'https://github.com/legiosai/archivist', image: archivistScreenshot, language: 'TypeScript', languageColor: '#3178c6', topics: ['web', 'legios'] as ProjectTopic[] },

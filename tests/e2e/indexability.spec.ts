@@ -6,7 +6,7 @@ import { expect, test, type APIRequestContext } from '@playwright/test';
  * What crawlers and AI fetchers get without running JavaScript: every page is
  * HTML from the build (src/entry-server.tsx), Spanish at / and English under
  * /en/, each with its own head, hreflang and JSON-LD; plus the sitemap,
- * llms.txt and the 404 page. In the browser, the client hydrates that HTML.
+ * llms.txt, llms-full.txt and the 404 page. In the browser, the client hydrates that HTML.
  */
 const root = process.cwd();
 const ORIGIN = 'https://valentorassa.com';
@@ -88,6 +88,37 @@ test.describe('HTML without JavaScript', () => {
   });
 });
 
+test.describe('images', () => {
+  const images = (html: string) => html.match(/<img\b[^>]*>/g) ?? [];
+  const altOf = (image: string) => /\salt="([^"]*)"/.exec(image)?.[1];
+
+  test('every image in the built pages has a text alternative or is marked as decoration', async ({ request }) => {
+    once();
+    for (const pathname of [...sitemapPaths(), '/links']) {
+      for (const image of images(await rawHtml(request, pathname))) {
+        const alt = altOf(image);
+        expect(alt, `${pathname}: ${image}`).toBeDefined();
+        if (alt === '') expect(image, pathname).toContain('aria-hidden="true"');
+      }
+    }
+  });
+
+  test('a talk page names its picture after the talk, and the selector thumbnails are decoration', async ({ request }) => {
+    once();
+    for (const [pathname, alt] of [
+      ['/charlas/jcc-2026', 'El problema no es el prompt: seguridad real en aplicaciones con IA · JCC 2026'],
+      ['/en/charlas/jcc-2026', 'The problem is not the prompt: real security in AI applications · JCC 2026'],
+    ]) {
+      const all = images(await rawHtml(request, pathname));
+      const screen = all.filter((image) => image.includes('/charlas/jcc-2026/poster.webp'));
+      expect(screen.map(altOf), pathname).toEqual([alt]);
+      const thumbs = all.filter((image) => image.includes('/thumb.webp'));
+      expect(thumbs.length, pathname).toBeGreaterThan(20);
+      for (const thumb of thumbs) expect(altOf(thumb), `${pathname}: ${thumb}`).toBe('');
+    }
+  });
+});
+
 test.describe('structured data', () => {
   const person = { '@type': 'Person', '@id': `${ORIGIN}/#person`, name: 'Valentín Torassa Colombero', url: `${ORIGIN}/` };
 
@@ -114,6 +145,9 @@ test.describe('structured data', () => {
       expect(node('WebSite')).toHaveLength(1);
       // The nine public repositories the page shows; the private work has no code to point at.
       expect(node('SoftwareSourceCode').map((item) => item.name)).toEqual(['blackice', 'VT-SecretShare', 'Open-Security-Labs', 'comandle', 'VT-Agent-Firewall', 'VT-Security-Fixes', 'pluma', 'VT-Ragnaros', 'VT-Lens']);
+      // comandle is a Legios tool, so the studio publishes it, with the @id its own sites use; the personal repositories have no publisher.
+      const legios = { '@type': 'Organization', '@id': 'https://legios.com.ar/#organization', name: 'Legios', url: 'https://legios.com.ar/', sameAs: ['https://github.com/legiosai'] };
+      expect(node('SoftwareSourceCode').filter((item) => item.publisher).map((item) => [item.name, item.publisher])).toEqual([['comandle', legios]]);
     }
   });
 
@@ -253,6 +287,48 @@ test.describe('site files', () => {
       expect(text).toContain(`](${url})`);
     }
     expect(text.indexOf('## English')).toBeGreaterThan(text.indexOf('## Contacto'));
+  });
+
+  test('llms-full.txt writes out the long bio, every talk and every project, and llms.txt links it', async ({ request }) => {
+    once();
+    expect(await (await request.get('/llms.txt')).text()).toContain(`](${ORIGIN}/llms-full.txt)`);
+    const response = await request.get('/llms-full.txt');
+    expect(response.ok()).toBe(true);
+    expect(response.headers()['content-type']).toContain('text/plain');
+    const text = await response.text();
+    expect(text.startsWith('# Valentín Torassa Colombero\n\n> ')).toBe(true);
+    expect(text).toContain(`](${ORIGIN}/llms.txt)`);
+    for (const heading of ['## Páginas', '## Charlas y papers', '## Proyectos', '## Otros sitios', '## Contacto', '## English', '## Talks and papers (English pages)', '## Projects (English)']) {
+      expect(text).toContain(`\n${heading}\n`);
+    }
+    expect(text.indexOf('## English')).toBeGreaterThan(text.indexOf('## Contacto'));
+    // The long bio, not the short one of llms.txt.
+    expect(text).toContain('Valentín Torassa Colombero vive en Rosario, Argentina');
+    expect(text).toContain('Valentín Torassa Colombero is based in Rosario, Argentina');
+    // A talk with what it was about and its links, and a poster with its coauthors.
+    expect(text).toContain(`### [Abstraction Leaks: Why Understanding Linux Internals Still Matters](${ORIGIN}/charlas/debconf26)`);
+    expect(text).toContain('Por qué comprender kernel, procesos, memoria y redes sigue siendo esencial detrás de las abstracciones modernas.');
+    expect(text).toContain(`- [Slides](${ORIGIN}/charlas/debconf26/slides)`);
+    expect(text).toContain('- [Póster](https://sedici.unlp.edu.ar/handle/10915/183861): Con Santiago Roatta y María Eugenia Casco');
+    // Every talk and paper page of the sitemap, in both languages.
+    const talkPaths = sitemapPaths().filter((pathname) => /\/charlas\/./.test(pathname));
+    expect(talkPaths.length).toBeGreaterThan(40);
+    for (const pathname of talkPaths) expect(text, pathname).toContain(`](${ORIGIN}${pathname})`);
+    // Projects as the home page's index lists them: what each is, its whole description and its links.
+    expect(text).toContain('### comandle\n\nJavaScript · Linux · Web · Legios\n');
+    expect(text).toContain('- [Repositorio](https://github.com/legiosai/quartermaster)');
+    expect(text).toContain('- [Repository](https://github.com/ValentinTorassa/VT-Lens)');
+    expect(text).toContain('- [podman#28637](https://github.com/podman-container-tools/podman/pull/28637)');
+  });
+
+  test('robots.txt allows the public site, states the content signals and keeps /geo/ out', async ({ request }) => {
+    once();
+    const response = await request.get('/robots.txt');
+    expect(response.ok()).toBe(true);
+    const text = await response.text();
+    expect(text).toContain('User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n');
+    expect(text).toContain('Disallow: /geo/');
+    expect(text).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
   });
 
   test('unknown paths get the branded 404 page, not indexed', async ({ request, page }) => {

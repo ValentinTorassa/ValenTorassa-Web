@@ -94,6 +94,15 @@ const person = {
   ],
 };
 
+/** Legios, the studio: every Legios tool names it as its publisher, with this same @id on each site. */
+const legios = {
+  '@type': 'Organization',
+  '@id': 'https://legios.com.ar/#organization',
+  name: 'Legios',
+  url: 'https://legios.com.ar/',
+  sameAs: ['https://github.com/legiosai'],
+};
+
 const website = {
   '@type': 'WebSite',
   '@id': WEBSITE_ID,
@@ -262,6 +271,7 @@ export function pageHead(route: Route, today: string): PageHead {
               programmingLanguage: repo.language,
               ...(repo.siteHref ? { url: repo.siteHref } : {}),
               author: { '@id': PERSON_ID },
+              ...(repo.topics.includes('legios') ? { publisher: legios } : {}),
             })),
           ],
         },
