@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 /**
  * /libro is the page for the book (src/LibroPage.tsx). Its purchase section
@@ -8,17 +8,27 @@ import { expect, test } from '@playwright/test';
  * Pluma's Vercel env, never in this repo); nothing here takes a payment.
  * It comes in one version per market (docs/book-by-country.md): a request with
  * no country gets the one for outside Argentina, which sells the e-book; one
- * from Argentina (CF-IPCountry: AR) gets the Rosario print pre-order and the
- * waitlist for the e-book.
+ * from Argentina (CF-IPCountry: AR) gets the Rosario print and the waitlist for
+ * the e-book. The print is a pre-order until midnight between 15 and 16
+ * December 2026 in Argentina and a sale at the cover price after it, so the
+ * tests from Argentina pin the clock.
  */
 const PURCHASE = 'https://vtsecurity.com.ar/libro?ref=web-libro#comprar';
 const purchaseFor = (ref: string) => `https://vtsecurity.com.ar/libro?ref=${ref}#comprar`;
 const presaleFor = (ref = 'web-libro') => `https://vtsecurity.com.ar/libro?ref=${ref}#preventa`;
+const printFor = (ref = 'web-libro') => `https://vtsecurity.com.ar/libro?ref=${ref}#impreso`;
+// presaleEndsOn in src/libroContent.ts. Argentina is UTC-3.
+const PRESALE_ENDS_ON = '2026-12-16';
+const BEFORE_THE_CLOSE = new Date('2026-12-14T15:00:00Z'); // 14 Dec, 12:00 in Argentina
+const AFTER_THE_CLOSE = new Date('2026-12-16T15:00:00Z'); // 16 Dec, 12:00 in Argentina
 const WAITLIST = 'https://vtsecurity.com.ar/libro?ref=web-libro#book-wait-h';
 const waitlistFor = (ref: string) => `https://vtsecurity.com.ar/libro?ref=${ref}#book-wait-h`;
 const FROM_ARGENTINA = { 'cf-ipcountry': 'AR' };
 const builtPages = ['dist/geo/intl/libro.html', 'dist/geo/intl/en/libro.html', 'dist/geo/ar/libro.html', 'dist/geo/ar/en/libro.html'];
 const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'viewport independent; run once');
+// On a phone a card's button fills the card, so the print's is as wide as the waitlist's under it.
+const onAPhone = () => test.info().project.name === 'mobile';
+const widthOf = (page: Page, selector: string) => page.locator(selector).evaluate((element) => element.getBoundingClientRect().width);
 
 test.describe('/libro', () => {
   test('shows the book, its contents and the purchase, and fits the viewport', async ({ page }) => {
@@ -51,6 +61,7 @@ test.describe('/libro', () => {
     await expect(page.locator('#comprar .book-buy-provider')).toHaveText(['PayPal']);
     await expect(page.locator('#lista')).toHaveCount(0);
     await expect(page.locator('#preventa')).toHaveCount(0);
+    await expect(page.locator('#librerias')).toHaveCount(0);
     await expect(page.locator('#muestra')).toContainText('PDF · 15 páginas · sin registro');
     await expect(page.locator('#muestra')).toContainText('no hace falta registrarte ni comprar nada.');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
@@ -162,9 +173,12 @@ test.describe('/libro', () => {
       expect(html, file).not.toMatch(/mpago\.l[ai]|mercadopago\.com|paypal\.(me|com)/);
       expect(html, file).not.toMatch(/\$\s?8\.500|ARS\s?8,500/);
       if (file.startsWith('dist/geo/ar/')) {
-        expect(html, file).toContain(`href="${presaleFor()}"`);
+        // The build renders the print offer for its own date; once live, the page goes by the visitor's.
+        const builtOn = html.match(/data-rendered-on="([0-9-]+)"/)?.[1] ?? '';
+        expect(html, file).toContain(`href="${builtOn < PRESALE_ENDS_ON ? presaleFor() : printFor()}"`);
       } else {
         expect(html, file).not.toContain(presaleFor());
+        expect(html, file).not.toContain(printFor());
       }
     }
   });
@@ -300,28 +314,36 @@ test.describe('/libro by country', () => {
     expect(await market('/libro?ref=links-ig', { 'cf-ipcountry': 'AR' })).toBe('ar');
   });
 
-  test('each version hydrates without a mismatch', async ({ browser }) => {
+  test('each version hydrates without a mismatch, before and after the pre-order closes', async ({ browser }) => {
     desktopOnly();
     for (const headers of [{}, FROM_ARGENTINA]) {
-      const context = await browser.newContext({ extraHTTPHeaders: headers });
-      const page = await context.newPage();
-      const errors: string[] = [];
-      page.on('pageerror', (error) => errors.push(error.message));
-      page.on('console', (message) => {
-        if (message.type() === 'error') errors.push(message.text());
-      });
-      for (const url of ['/libro', '/en/libro']) {
-        await page.goto(url);
-        await page.waitForLoadState('networkidle');
+      for (const time of [BEFORE_THE_CLOSE, AFTER_THE_CLOSE]) {
+        const context = await browser.newContext({ extraHTTPHeaders: headers });
+        const page = await context.newPage();
+        await page.clock.setFixedTime(time);
+        const errors: string[] = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        page.on('console', (message) => {
+          if (message.type() === 'error') errors.push(message.text());
+        });
+        for (const url of ['/libro', '/en/libro']) {
+          await page.goto(url);
+          await page.waitForLoadState('networkidle');
+        }
+        const label = `${JSON.stringify(headers)} ${time.toISOString()}`;
+        expect(errors.filter((error) => /hydrat|Minified React error|did not match/i.test(error)), label).toEqual([]);
+        await context.close();
       }
-      expect(errors.filter((error) => /hydrat|Minified React error|did not match/i.test(error)), JSON.stringify(headers)).toEqual([]);
-      await context.close();
     }
   });
 });
 
 test.describe('/libro from Argentina', () => {
   test.use({ extraHTTPHeaders: FROM_ARGENTINA });
+  // Before the pre-order closes; the sale after it is in the next block.
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(BEFORE_THE_CLOSE);
+  });
 
   test('offers the Rosario print pre-order and the e-book waitlist, and fits the viewport', async ({ page }) => {
     await page.goto('/libro');
@@ -343,12 +365,14 @@ test.describe('/libro from Argentina', () => {
     await expect(page.locator('#preventa')).toContainText('$ 30.000');
     await expect(page.locator('#preventa a.btn')).toHaveAttribute('href', presaleFor());
     await expect(page.locator('#comprar')).toHaveCount(0);
+    await expect(page.locator('#librerias')).toHaveCount(0);
     await expect(page.locator('#lista h2')).toContainText('lista de espera');
     await expect(page.locator('#lista a.btn')).toHaveAttribute('href', WAITLIST);
     await expect(page.locator('#muestra')).toContainText('Podés leer la muestra sin anotarte.');
     await expect(page.locator('#indice .book-toc-part li')).toHaveCount(12);
     await expect(page.locator('main')).not.toContainText(/USD|PayPal/);
     await expect(page.locator('form')).toHaveCount(0);
+    if (onAPhone()) expect(await widthOf(page, '#preventa a.btn')).toBeCloseTo(await widthOf(page, '#lista a.btn'), 0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   });
 
@@ -407,5 +431,98 @@ test.describe('/libro from Argentina', () => {
     await page.goto('/');
     await expect(page.locator('.book-bar a')).toHaveAttribute('href', '/libro');
     await expect(page.locator('.book-bar')).not.toContainText(/\$|USD|compr/i);
+  });
+});
+
+test.describe('/libro from Argentina after the pre-order closes', () => {
+  test.use({ extraHTTPHeaders: FROM_ARGENTINA });
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(AFTER_THE_CLOSE);
+  });
+
+  test('offers the Rosario print at the cover price and the e-book waitlist, and fits the viewport', async ({ page }) => {
+    await page.goto('/libro');
+    await expect(page.locator('html')).toHaveAttribute('data-market', 'ar');
+    await expect(page.locator('.book-hero .eyebrow')).toHaveText('Libro · ya salió');
+    const primary = page.locator('.book-hero-actions .btn-primary');
+    await expect(primary).toHaveAttribute('href', '#impreso');
+    await expect(primary).toContainText('El libro impreso');
+    await expect(primary).toHaveAccessibleName(/solo en rosario/i);
+    await expect(primary).toContainText('$ 35.000');
+    await expect(page.locator('#preventa')).toHaveCount(0);
+    await expect(page.locator('#impreso-area')).toBeVisible();
+    await expect(page.locator('#impreso-entrega dt')).toHaveText(['Entrega', 'Después del pago']);
+    await expect(page.locator('#impreso-entrega dd')).toHaveText([
+      /punto de retiro o pedí envío a domicilio dentro de Rosario/,
+      /cuenta de Mercado Pago para coordinar la entrega/,
+    ]);
+    await expect(page.locator('#impreso')).toContainText('$ 35.000');
+    const buy = page.locator('#impreso a.btn');
+    await expect(buy).toContainText('Comprar en VT Security');
+    await expect(buy).toHaveAccessibleDescription(/solo en rosario/i);
+    await expect(buy).toHaveAttribute('href', printFor());
+    await expect(page.locator('#comprar')).toHaveCount(0);
+    await expect(page.locator('#lista a.btn')).toHaveAttribute('href', WAITLIST);
+    await expect(page.locator('main')).not.toContainText(/preventa|30\.000|USD|PayPal/i);
+    // Only in Rosario until the Mercado Libre listing is set (printMercadoLibreUrl in src/libroContent.ts).
+    await expect(page.locator('main')).not.toContainText('Mercado Libre');
+
+    // The bookstores in Rosario that carry it, each opening the map at its address.
+    const stores = page.locator('#librerias');
+    await expect(stores.locator('h2')).toHaveText('En librerías de Rosario');
+    await expect(stores.locator('.book-store-name')).toHaveText(['Buchín Libros', 'Homo Sapiens', 'Librería Municipal', 'Mandrake Libros', 'Paradoxa Libros']);
+    await expect(stores.locator('.book-store-address')).toHaveText(['Entre Ríos 735', 'Sarmiento 829', 'Pte. Roca 731', 'Rioja 1869', 'Mendoza 923']);
+    await expect(stores.locator('a').first()).toHaveAttribute(
+      'href',
+      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Buchín Libros, Entre Ríos 735, Rosario')}`,
+    );
+    await stores.scrollIntoViewIfNeeded();
+    await expect(stores.locator('img')).toHaveCount(5);
+    await expect
+      .poll(() => stores.locator('img').evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 0)))
+      .toBe(true);
+    // Each logo is drawn inside its tile, whatever its shape.
+    expect(
+      await stores.locator('.book-store-logo').evaluateAll((tiles) =>
+        tiles.every((tile) => {
+          const box = tile.getBoundingClientRect();
+          const logo = tile.querySelector('img')!.getBoundingClientRect();
+          return logo.width > 0 && logo.left >= box.left && logo.right <= box.right && logo.top >= box.top && logo.bottom <= box.bottom;
+        }),
+      ),
+    ).toBe(true);
+    if (onAPhone()) expect(await widthOf(page, '#impreso a.btn')).toBeCloseTo(await widthOf(page, '#lista a.btn'), 0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  });
+
+  test('in English too', async ({ page }) => {
+    desktopOnly();
+    await page.goto('/en/libro');
+    await expect(page.locator('.book-hero .eyebrow')).toHaveText('Book · out now');
+    const primary = page.locator('.book-hero-actions .btn-primary');
+    await expect(primary).toHaveAttribute('href', '#impreso');
+    await expect(primary).toContainText('The printed book');
+    await expect(primary).toHaveAccessibleName(/rosario only/i);
+    await expect(primary).toContainText('ARS 35,000');
+    await expect(page.locator('#impreso-entrega dt')).toHaveText(['Delivery', 'After you pay']);
+    await expect(page.locator('#impreso a.btn')).toContainText('Buy on VT Security');
+    await expect(page.locator('#impreso a.btn')).toHaveAttribute('href', printFor());
+    await expect(page.locator('#lista a.btn')).toHaveAttribute('href', WAITLIST);
+    await expect(page.locator('main')).not.toContainText(/pre-order|30,000|USD|PayPal|Mercado Libre/i);
+    await expect(page.locator('#librerias h2')).toHaveText('In bookstores in Rosario');
+    await expect(page.locator('#librerias li')).toHaveCount(5);
+  });
+
+  test('switches at midnight between 15 and 16 December in Argentina, keeping the campaign ref', async ({ page }) => {
+    desktopOnly();
+    await page.clock.setFixedTime(new Date('2026-12-16T02:59:00Z')); // 15 Dec, 23:59 in Argentina
+    await page.goto('/libro?ref=muestra-linkedin');
+    await expect(page.locator('#preventa a.btn')).toHaveAttribute('href', presaleFor('muestra-linkedin'));
+    await expect(page.locator('#impreso')).toHaveCount(0);
+
+    await page.clock.setFixedTime(new Date('2026-12-16T03:00:00Z')); // 16 Dec, 00:00 in Argentina
+    await page.reload();
+    await expect(page.locator('#impreso a.btn')).toHaveAttribute('href', printFor('muestra-linkedin'));
+    await expect(page.locator('#preventa')).toHaveCount(0);
   });
 });

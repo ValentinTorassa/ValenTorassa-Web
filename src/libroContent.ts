@@ -39,9 +39,9 @@ export const saleState = (market: Market): SaleState => (ebookOnSale[market] ? '
  * environment, never in this public repo, so every buy button here points to
  * that section. The waitlist form is on the same page (#book-wait-h); Pluma
  * shows it where the e-book is not on sale. An incoming campaign ref travels
- * along to each section, including #preventa for the print edition.
+ * along to each section, including #preventa and #impreso for the print edition.
  */
-export const plumaBookHref = (section: 'comprar' | 'preventa' | 'book-wait-h', ref: string | null) =>
+export const plumaBookHref = (section: 'comprar' | 'preventa' | 'impreso' | 'book-wait-h', ref: string | null) =>
   `https://vtsecurity.com.ar/libro?ref=${encodeURIComponent(ref || 'web-libro')}#${section}`;
 
 /**
@@ -64,6 +64,40 @@ export const ebookPriceLabel: Record<Language, { ars: string; usd: string }> = {
 export const samplePdfUrl = '/libro/muestra-capitulo-1.pdf';
 
 const printPresalePriceArs = 30_000;
+const printPriceArs = 35_000;
+
+/**
+ * The Rosario print pre-order runs until midnight between 15 and 16 December
+ * 2026, Argentina time, the same cut as Pluma's (PRESALE_ENDS_AT). This is the
+ * first day it is over. From then on Argentina gets the print at the cover
+ * price (`printSale`), sold on vtsecurity.com.ar/libro#impreso.
+ */
+export const presaleEndsOn = '2026-12-16';
+/** `today` is a date in Argentina, as `useToday` gives it (YYYY-MM-DD). */
+export const presaleOpen = (today: string) => today < presaleEndsOn;
+
+/**
+ * The print's Mercado Libre listing, with shipping across Argentina. Empty
+ * until the listing is live: until then the print is sold only in Rosario.
+ * With it, the sale after the pre-order offers both (`printSaleNationwide`),
+ * and Mercado Libre comes first.
+ */
+export const printMercadoLibreUrl = '';
+
+/**
+ * The bookstores in Rosario that carry the print, shown from `presaleEndsOn`
+ * to visitors from Argentina. Each opens the map at its address.
+ */
+export type BookstoreId = 'buchin' | 'homo-sapiens' | 'libreria-municipal' | 'mandrake' | 'paradoxa';
+export const bookstores: { id: BookstoreId; name: string; address: string }[] = [
+  { id: 'buchin', name: 'Buchín Libros', address: 'Entre Ríos 735' },
+  { id: 'homo-sapiens', name: 'Homo Sapiens', address: 'Sarmiento 829' },
+  { id: 'libreria-municipal', name: 'Librería Municipal', address: 'Pte. Roca 731' },
+  { id: 'mandrake', name: 'Mandrake Libros', address: 'Rioja 1869' },
+  { id: 'paradoxa', name: 'Paradoxa Libros', address: 'Mendoza 923' },
+];
+export const bookstoreMapHref = ({ name, address }: { name: string; address: string }) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name}, ${address}, Rosario`)}`;
 
 export const book = {
   title: 'No podés defender lo que no entendés',
@@ -88,6 +122,18 @@ export const sourceTalkHref = '/charlas/debconf26';
 
 type Chapter = { number?: number; title: string };
 type BookPart = { label: string; chapters: Chapter[] };
+/** The print edition in Argentina: the pre-order, and the sale after it. */
+type PrintOffer = {
+  eyebrow: string;
+  title: string;
+  price: string;
+  area: string;
+  delivery: { when: string; how: string }[];
+  /** The button to VT Security. */
+  cta: string;
+  /** The button to Mercado Libre, where the offer has one. */
+  mercadoLibreCta?: string;
+};
 
 type LibroContent = {
   documentTitle: string;
@@ -99,14 +145,13 @@ type LibroContent = {
   lead: string[];
   coverAlt: string;
   buyCta: string;
-  printPresale: {
-    eyebrow: string;
-    title: string;
-    price: string;
-    area: string;
-    delivery: { when: string; how: string }[];
-    cta: string;
-  };
+  /** Until `presaleEndsOn`. */
+  printPresale: PrintOffer;
+  /** From `presaleEndsOn` on, while the print is sold only in Rosario. */
+  printSale: PrintOffer;
+  /** From `presaleEndsOn` on, once it is on Mercado Libre too (`printMercadoLibreUrl`). */
+  printSaleNationwide: PrintOffer;
+  bookstores: { title: string };
   waitlistCta: string;
   contentsCta: string;
   sample: {
@@ -177,6 +222,30 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       ],
       cta: 'Ver disponibilidad en VT Security',
     },
+    printSale: {
+      eyebrow: `Libro · ${bookStatus.es.onSale}`,
+      title: 'El libro impreso',
+      price: `$\u00a0${printPriceArs.toLocaleString('es-AR')}`,
+      area: 'Solo en Rosario',
+      delivery: [
+        { when: 'Entrega', how: 'Coordiná un punto de retiro o pedí envío a domicilio dentro de Rosario.' },
+        { when: 'Después del pago', how: 'Te escribo al mail de tu cuenta de Mercado Pago para coordinar la entrega.' },
+      ],
+      cta: 'Comprar en VT Security',
+    },
+    printSaleNationwide: {
+      eyebrow: `Libro · ${bookStatus.es.onSale}`,
+      title: 'El libro impreso',
+      price: `$\u00a0${printPriceArs.toLocaleString('es-AR')}`,
+      area: 'Envío a todo el país',
+      delivery: [
+        { when: 'En todo el país', how: 'Por Mercado Libre, con envío a domicilio.' },
+        { when: 'En Rosario', how: 'También lo podés pagar en VT Security y coordinamos un punto de retiro o el envío a tu casa.' },
+      ],
+      cta: 'Comprar en Rosario',
+      mercadoLibreCta: 'Comprar en Mercado Libre',
+    },
+    bookstores: { title: 'En librerías de Rosario' },
     waitlistCta: 'Anotarme en la lista de espera',
     contentsCta: 'Ver el índice',
     sample: {
@@ -299,6 +368,30 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       ],
       cta: 'Check availability on VT Security',
     },
+    printSale: {
+      eyebrow: `Book · ${bookStatus.en.onSale}`,
+      title: 'The printed book',
+      price: `ARS\u00a0${printPriceArs.toLocaleString('en-US')}`,
+      area: 'Rosario only',
+      delivery: [
+        { when: 'Delivery', how: 'Arrange a pickup location or have your copy delivered to your home in Rosario.' },
+        { when: 'After you pay', how: 'I email you at your Mercado Pago account address to arrange the delivery.' },
+      ],
+      cta: 'Buy on VT Security',
+    },
+    printSaleNationwide: {
+      eyebrow: `Book · ${bookStatus.en.onSale}`,
+      title: 'The printed book',
+      price: `ARS\u00a0${printPriceArs.toLocaleString('en-US')}`,
+      area: 'Ships across Argentina',
+      delivery: [
+        { when: 'Across Argentina', how: 'On Mercado Libre, delivered to your home.' },
+        { when: 'In Rosario', how: 'You can also pay on VT Security and we arrange a pickup location or delivery to your home.' },
+      ],
+      cta: 'Buy in Rosario',
+      mercadoLibreCta: 'Buy on Mercado Libre',
+    },
+    bookstores: { title: 'In bookstores in Rosario' },
     waitlistCta: 'Join the waitlist',
     contentsCta: 'See the contents',
     sample: {

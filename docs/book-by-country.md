@@ -5,7 +5,7 @@ the same rule as Pluma's `vtsecurity.com.ar/libro`, where the payment happens:
 
 | Visitor | What the page shows | Built file |
 | --- | --- | --- |
-| From Argentina | The ARS 30,000 print pre-order for Rosario, with availability at `vtsecurity.com.ar/libro#preventa`, and the e-book waitlist at `#book-wait-h` | `dist/geo/ar/libro.html` |
+| From Argentina | The print for Rosario: the ARS 30,000 pre-order until midnight between 15 and 16 December 2026, with availability at `vtsecurity.com.ar/libro#preventa`, then the print at ARS 35,000 at `#impreso`. Also the e-book waitlist at `#book-wait-h` | `dist/geo/ar/libro.html` |
 | From anywhere else | The book as out, a buy button and the purchase: USD 5,61 with PayPal on `vtsecurity.com.ar/libro#comprar` | `dist/geo/intl/libro.html` |
 
 The English page follows the same rule (`dist/geo/<market>/en/libro.html`).
@@ -42,6 +42,34 @@ with its own copy of the rule before anyone can pay.
 - Both versions have `https://valentorassa.com/libro` as canonical, and
   `robots.txt` keeps crawlers out of `/geo/`.
 
+## The print after the pre-order
+
+The Rosario pre-order closes at midnight between 15 and 16 December 2026,
+Argentina time, the same cut as Pluma's (`PRESALE_ENDS_AT`). `presaleEndsOn` in
+`src/libroContent.ts` is the first day it is over. `LibroPage` picks the offer
+with `useToday`: the build renders the one for its own date, and once the page
+is live the visitor's date in Argentina decides. From that day on, the
+Argentine version shows the print at the cover price (`printSale`), and its
+button goes to `vtsecurity.com.ar/libro#impreso`. Under it, `#librerias` lists
+the bookstores in Rosario that carry it (`bookstores`), each with its logo
+from `src/assets/librerias/` and a link to the map. A bookstore added without
+a logo shows its name in the tile until there is one.
+
+- **Mercado Libre:** set `printMercadoLibreUrl` once the listing is live. The
+  sale then ships across Argentina (`printSaleNationwide`): Mercado Libre is
+  the first button and Rosario through VT Security the second. Update the
+  "after the pre-order closes" tests in `tests/e2e/libro.spec.ts` in the same
+  change.
+
+- A build from before the 16th still has the pre-order in its HTML. Until the
+  next deploy, a visitor sees it until the page's script runs and replaces it.
+  Any deploy from the 16th on renders the sale into the HTML.
+- `#impreso` exists on the blog only while `BOOK_PRINT_PAYMENT_URL` and
+  `BOOK_PRINT_PRICE` are in Pluma's Production env. Without them, the link
+  lands on the top of the blog's `/libro`, which then offers no print.
+- Pluma also closes the pre-order early if it sells out. This page cannot know
+  that, so until the 16th its button still says to check availability.
+
 ## Selling in Argentina
 
 Set `ebookOnSale.ar` in `src/libroContent.ts` to `true` when Pluma sells the
@@ -49,8 +77,8 @@ e-book in Argentina again (`BOOK_EBOOK_PRICE` and `BOOK_EBOOK_PAYMENT_URL` back
 in its Production env). The Argentine version then shows the purchase with the
 price in pesos and Mercado Pago (`purchase.options.ar`) instead of the
 waitlist. In the same change, update the e-book price assertion in
-`tests/e2e/libro.spec.ts`. The print link leads to Pluma, which checks stock
-before showing the payment button.
+`tests/e2e/libro.spec.ts`. The print links lead to Pluma, which checks the
+pre-order's stock before showing its payment button.
 
 ## Limits
 
