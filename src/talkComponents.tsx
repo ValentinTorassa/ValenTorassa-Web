@@ -199,6 +199,7 @@ function TalkCard({ talk, language, labels, today, isPast, inGroup = false, feat
             srcSet={sources}
             sizes="(min-width: 900px) 620px, 100vw"
             alt=""
+            aria-hidden="true"
             width={1280}
             height={720}
             decoding="async"

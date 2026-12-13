@@ -126,12 +126,13 @@ type EntryServer = {
   renderNotFound(): string
   sitemapXml(today: string, committedOn: Record<string, string | undefined>): string
   llmsTxt(today: string): string
+  llmsFullTxt(today: string): string
 }
 
 /**
  * Static pages: after the client build, renders every page in both languages
  * to HTML (Spanish at /, English under /en/), each with its own head, and
- * writes the 404 page, sitemap.xml and llms.txt. The client then hydrates.
+ * writes the 404 page, sitemap.xml, llms.txt and llms-full.txt. The client then hydrates.
  */
 function staticPagesPlugin(): Plugin {
   let isBuild = false
@@ -274,6 +275,7 @@ function staticPagesPlugin(): Plugin {
       }
       await writeFile(path.join(dist, 'sitemap.xml'), server.sitemapXml(today, commits))
       await writeFile(path.join(dist, 'llms.txt'), server.llmsTxt(today))
+      await writeFile(path.join(dist, 'llms-full.txt'), server.llmsFullTxt(today))
     },
   }
 }
