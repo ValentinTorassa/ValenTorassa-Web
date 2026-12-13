@@ -219,7 +219,7 @@ function LibroPage({ language, market }: { language: Language; market: Market })
                   <li key={store.id}>
                     <a href={bookstoreMapHref(store)} target="_blank" rel="noopener noreferrer">
                       <span className="book-store-logo" aria-hidden="true">
-                        {logo ? <img src={logo} alt="" loading="lazy" decoding="async" /> : <span className="book-store-wordmark">{store.name}</span>}
+                        {logo ? <img src={logo} alt="" aria-hidden="true" loading="lazy" decoding="async" /> : <span className="book-store-wordmark">{store.name}</span>}
                       </span>
                       <span className="book-store-name">{store.name}</span>
                       <span className="book-store-address">

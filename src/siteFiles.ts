@@ -7,7 +7,7 @@ import { book, libroByLanguage } from './libroContent';
 import { paperOfTalk, papers, type Paper } from './research';
 import { pageHead, routes, routeUrl, type PageKey, type Route } from './seo';
 import { absoluteUrl, SITE_ORIGIN } from './site';
-import { contactEmail, socialLinks, type Language } from './siteContent';
+import { contactEmail, mastodonUrl, socialLinks, type Language } from './siteContent';
 import { speakerKitByLanguage } from './speakerKitContent';
 import { talkMedia } from './talkMedia';
 import { talkPageMeta, talkPages } from './talkSeo';
@@ -108,22 +108,26 @@ function pageLines(language: Language, today: string) {
   ];
 }
 
-/** VT Security and Open Security Labs, described in one language. */
+/** VT Security, Open Security Labs and Legios (in the home page's own words), described in one language. */
 function otherSiteLines(language: Language) {
   const labs = home[language].research.repos.find((repo) => repo.siteHref?.includes('securitylabs'));
+  const { legios } = home[language].research;
   return [
     link('VT Security', 'https://vtsecurity.com.ar/', language === 'es'
       ? 'blog y canal en español sobre ciberseguridad, Linux y sistemas'
       : 'Spanish-language blog and channel on cybersecurity, Linux, and systems'),
     ...(labs ? [link('Open Security Labs', 'https://securitylabs.valentorassa.com/', labs.description)] : []),
+    link(legios.label, legios.links[0].href, legios.intro),
   ];
 }
 
+/** The profiles of the site's lists, plus Mastodon, which the pages only link with rel="me". */
 function contactLines() {
   const profiles = socialLinks.filter((profile) => !['Email', 'Blog'].includes(profile.name));
   return [
     link('Email', `mailto:${contactEmail}`),
     ...profiles.map((profile) => link(profile.name, profile.href)),
+    link('Mastodon', mastodonUrl),
   ];
 }
 

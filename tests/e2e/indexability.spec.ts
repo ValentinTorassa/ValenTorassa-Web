@@ -135,11 +135,20 @@ test.describe('structured data', () => {
       expect(full.sameAs).toEqual(expect.arrayContaining([
         'https://www.wikidata.org/wiki/Q141749900',
         'https://bsky.app/profile/vtsecurity.bsky.social',
+        'https://infosec.exchange/@vtsecurity',
         'https://www.threads.com/@vt_security_',
         'https://www.facebook.com/vtsecurity',
         'https://dev.to/vtsecurity',
         'https://es.everybodywiki.com/Valent%C3%ADn_Torassa_Colombero',
       ]));
+      // Mastodon sits right after Bluesky; the list is only in the structured data, never a list of links on the page.
+      const sameAs = full.sameAs as string[];
+      expect(sameAs.indexOf('https://infosec.exchange/@vtsecurity')).toBe(sameAs.indexOf('https://bsky.app/profile/vtsecurity.bsky.social') + 1);
+      // He founded VT Security and, with Sol Soletti, Legios.
+      expect(full.founder).toEqual([
+        { '@id': 'https://vtsecurity.com.ar/#organization' },
+        { '@type': 'Organization', '@id': 'https://legios.com.ar/#organization', name: 'Legios', url: 'https://legios.com.ar/' },
+      ]);
       const image = new URL(full.image as string);
       expect((await request.get(image.pathname)).ok(), 'Person image exists').toBe(true);
       expect(node('WebSite')).toHaveLength(1);
@@ -287,6 +296,10 @@ test.describe('site files', () => {
       expect(text).toContain(`](${url})`);
     }
     expect(text.indexOf('## English')).toBeGreaterThan(text.indexOf('## Contacto'));
+    // Legios in the home page's own words, and the Mastodon profile with the others.
+    expect(text).toContain('- [Legios](https://legios.com.ar/): Legios es el estudio open source que armamos con Sol Soletti.');
+    expect(text).toContain('- [Legios](https://legios.com.ar/): Legios is the open source studio Sol Soletti and I started.');
+    expect(text).toContain('- [Mastodon](https://infosec.exchange/@vtsecurity)');
   });
 
   test('llms-full.txt writes out the long bio, every talk and every project, and llms.txt links it', async ({ request }) => {
@@ -329,6 +342,16 @@ test.describe('site files', () => {
     expect(text).toContain('User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n');
     expect(text).toContain('Disallow: /geo/');
     expect(text).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
+  });
+
+  test('the IndexNow key is a plain text file at the root, out of the sitemap', async ({ request }) => {
+    once();
+    const key = '4f7c1e9a2b6d48c3a51e0d7f93b8c2a6';
+    const response = await request.get(`/${key}.txt`);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()['content-type']).toContain('text/plain');
+    expect(await response.text()).toBe(key);
+    expect(sitemap()).not.toContain(key);
   });
 
   test('unknown paths get the branded 404 page, not indexed', async ({ request, page }) => {

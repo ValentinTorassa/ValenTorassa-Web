@@ -52,6 +52,17 @@ const NAME = 'Valentín Torassa Colombero';
 /** How every page other than home refers to the person. */
 export const personRef = { '@type': 'Person', '@id': PERSON_ID, name: NAME, url: `${SITE_ORIGIN}/` };
 
+/** Legios, the open source studio he started with Sol Soletti, with the @id its own sites use. */
+const legiosRef = {
+  '@type': 'Organization',
+  '@id': 'https://legios.com.ar/#organization',
+  name: 'Legios',
+  url: 'https://legios.com.ar/',
+};
+
+/** Every Legios tool names the studio as its publisher. */
+const legios = { ...legiosRef, sameAs: ['https://github.com/legiosai'] };
+
 const person = {
   '@type': 'Person',
   '@id': PERSON_ID,
@@ -74,7 +85,7 @@ const person = {
     'ISO/IEC 27001',
     'Artificial intelligence infrastructure',
   ],
-  founder: { '@id': 'https://vtsecurity.com.ar/#organization' },
+  founder: [{ '@id': 'https://vtsecurity.com.ar/#organization' }, legiosRef],
   sameAs: [
     'https://www.wikidata.org/wiki/Q141749900',
     'https://orcid.org/0009-0005-7980-4128',
@@ -83,6 +94,7 @@ const person = {
     'https://www.youtube.com/@vtcibersecurity',
     'https://x.com/ValenSecurity',
     'https://bsky.app/profile/vtsecurity.bsky.social',
+    mastodonUrl,
     'https://www.threads.com/@vt_security_',
     'https://www.instagram.com/vtsecurity/',
     'https://www.facebook.com/vtsecurity',
@@ -92,15 +104,6 @@ const person = {
     'https://securitylabs.valentorassa.com/',
     'https://es.everybodywiki.com/Valent%C3%ADn_Torassa_Colombero',
   ],
-};
-
-/** Legios, the studio: every Legios tool names it as its publisher, with this same @id on each site. */
-const legios = {
-  '@type': 'Organization',
-  '@id': 'https://legios.com.ar/#organization',
-  name: 'Legios',
-  url: 'https://legios.com.ar/',
-  sameAs: ['https://github.com/legiosai'],
 };
 
 const website = {
