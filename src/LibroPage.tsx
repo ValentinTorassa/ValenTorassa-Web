@@ -13,8 +13,30 @@ import portraitAvif176 from './assets/author-176.avif';
 import portraitAvif264 from './assets/author-264.avif';
 import portraitWebp176 from './assets/author-176.webp';
 import portraitWebp264 from './assets/author-264.webp';
-import { book, ebookPriceLabel, libroByLanguage, plumaBookHref, saleState, samplePdfUrl, sourceTalkHref, youtubeChannelUrl, type Market } from './libroContent';
-import { counterpartPath, localePath } from './site';
+// The bookstores' logos, from their own sites. Paradoxa's is in black ink (theirs is white, for a dark header);
+// the Librería Municipal's is the Editorial Municipal de Rosario's, which runs it.
+import buchinLogo from './assets/librerias/buchin.svg';
+import homoSapiensLogo from './assets/librerias/homo-sapiens.png';
+import libreriaMunicipalLogo from './assets/librerias/libreria-municipal.png';
+import mandrakeLogo from './assets/librerias/mandrake.png';
+import paradoxaLogo from './assets/librerias/paradoxa.png';
+import {
+  book,
+  bookstoreMapHref,
+  bookstores,
+  ebookPriceLabel,
+  libroByLanguage,
+  plumaBookHref,
+  presaleOpen,
+  printMercadoLibreUrl,
+  saleState,
+  samplePdfUrl,
+  sourceTalkHref,
+  youtubeChannelUrl,
+  type BookstoreId,
+  type Market,
+} from './libroContent';
+import { counterpartPath, localePath, useToday } from './site';
 import { siteChromeByLanguage, type Language } from './siteContent';
 import { SiteFooter, SiteHeader } from './siteChrome';
 import { countBookClick } from './bookMetrics';
@@ -22,12 +44,24 @@ import { countBookClick } from './bookMetrics';
 const coverAvif = `${coverAvif360} 360w, ${coverAvif540} 540w, ${coverAvif720} 720w`;
 const coverWebp = `${coverWebp360} 360w, ${coverWebp540} 540w, ${coverWebp720} 720w`;
 const coverSizes = '(min-width: 900px) 380px, 260px';
+/** A bookstore without a logo here shows its name in the tile. */
+const bookstoreLogos: Partial<Record<BookstoreId, string>> = {
+  buchin: buchinLogo,
+  'homo-sapiens': homoSapiensLogo,
+  'libreria-municipal': libreriaMunicipalLogo,
+  mandrake: mandrakeLogo,
+  paradoxa: paradoxaLogo,
+};
 
 /**
  * /libro for one market (see `Market`): the build renders it for each, and the
  * client hydrates with the one in <html data-market>. Where the e-book is on
- * sale, visitors see its purchase section. Argentina also has a separate
- * print pre-order, with availability checked on VT Security.
+ * sale, visitors see its purchase section. Argentina also has the Rosario
+ * print: the pre-order until the night before the launch, with availability
+ * checked on VT Security, and then the sale at the cover price (`presaleOpen`),
+ * on Mercado Libre too once its listing is set, with the bookstores that
+ * carry it. The date comes from `useToday`: the build's date in the HTML,
+ * then the visitor's once the page is live.
  */
 function LibroPage({ language, market }: { language: Language; market: Market }) {
   const page = libroByLanguage[language];
@@ -35,7 +69,16 @@ function LibroPage({ language, market }: { language: Language; market: Market })
   const { contents, sample, purchase, waitlist, author } = page;
   const state = saleState(market);
   const onSale = state === 'onSale';
-  const printPresale = market === 'ar' ? page.printPresale : null;
+  const today = useToday();
+  const presale = presaleOpen(today);
+  const mercadoLibreUrl = market === 'ar' && !presale ? printMercadoLibreUrl : '';
+  const print =
+    market !== 'ar'
+      ? null
+      : presale
+        ? { ...page.printPresale, section: 'preventa' as const }
+        : { ...(mercadoLibreUrl ? page.printSaleNationwide : page.printSale), section: 'impreso' as const };
+  const showBookstores = market === 'ar' && !presale;
   const option = purchase.options[market];
   const price = ebookPriceLabel[language][option.price];
   // Keep the server render stable, then carry the campaign tag to vtsecurity.com.ar.
@@ -67,7 +110,7 @@ function LibroPage({ language, market }: { language: Language; market: Market })
       <main className="book-page">
         <header className="book-hero" id="top">
           <div className="book-hero-text">
-            <span className="eyebrow">{printPresale?.eyebrow ?? page.eyebrow[state]}</span>
+            <span className="eyebrow">{print?.eyebrow ?? page.eyebrow[state]}</span>
             <h1 lang="es">{book.title}</h1>
             <p className="book-subtitle" lang="es">{book.subtitle}</p>
             {page.languageNote ? <p className="book-language-note">{page.languageNote}</p> : null}
@@ -75,14 +118,14 @@ function LibroPage({ language, market }: { language: Language; market: Market })
               {page.lead.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
             <div className="book-hero-actions">
-              {printPresale && (
-                <a className="btn btn-primary" href="#preventa">
+              {print && (
+                <a className="btn btn-primary" href={`#${print.section}`}>
                   <ShoppingBag aria-hidden="true" />
                   <span className="book-presale-label">
-                    {printPresale.title}
-                    <strong className="book-presale-area">{printPresale.area}</strong>
+                    {print.title}
+                    <strong className="book-presale-area">{print.area}</strong>
                   </span>
-                  <span className="book-hero-price">{printPresale.price}</span>
+                  <span className="book-hero-price">{print.price}</span>
                 </a>
               )}
               {onSale ? (
@@ -92,11 +135,11 @@ function LibroPage({ language, market }: { language: Language; market: Market })
                   <span className="book-hero-price">{price}</span>
                 </a>
               ) : null}
-              <a className={onSale || printPresale ? 'btn btn-secondary' : 'btn btn-primary'} href={samplePdfUrl} target="_blank" rel="noopener noreferrer" onClick={() => recordClick('pdf')}>
+              <a className={onSale || print ? 'btn btn-secondary' : 'btn btn-primary'} href={samplePdfUrl} target="_blank" rel="noopener noreferrer" onClick={() => recordClick('pdf')}>
                 <BookOpenText aria-hidden="true" />
                 {sample.cta}
               </a>
-              {!onSale && !printPresale && (
+              {!onSale && !print && (
                 <a className="btn btn-secondary" href="#lista">
                   <Mail aria-hidden="true" />
                   {page.waitlistCta}
@@ -124,13 +167,13 @@ function LibroPage({ language, market }: { language: Language; market: Market })
           </figure>
         </header>
 
-        {printPresale && (
-          <section className="book-section" id="preventa" aria-labelledby="preventa-title">
+        {print && (
+          <section className="book-section" id={print.section} aria-labelledby={`${print.section}-title`}>
             <div className="book-card book-buy">
               <div className="book-buy-text">
-                <h2 id="preventa-title">{printPresale.title}</h2>
-                <dl className="book-presale-delivery" id="preventa-entrega">
-                  {printPresale.delivery.map(({ when, how }) => (
+                <h2 id={`${print.section}-title`}>{print.title}</h2>
+                <dl className="book-presale-delivery" id={`${print.section}-entrega`}>
+                  {print.delivery.map(({ when, how }) => (
                     <div key={when}>
                       <dt>{when}</dt>
                       <dd>{how}</dd>
@@ -140,15 +183,54 @@ function LibroPage({ language, market }: { language: Language; market: Market })
               </div>
               <div className="book-buy-action">
                 <div className="book-presale-terms">
-                  <strong className="book-buy-price">{printPresale.price}</strong>
-                  <strong className="book-presale-area" id="preventa-area">{printPresale.area}</strong>
+                  <strong className="book-buy-price">{print.price}</strong>
+                  <strong className="book-presale-area" id={`${print.section}-area`}>{print.area}</strong>
                 </div>
-                <a className="btn btn-primary" href={plumaBookHref('preventa', referral)} aria-describedby="preventa-area preventa-entrega" target="_blank" rel="noopener noreferrer">
-                  {printPresale.cta}
-                  <ArrowUpRight aria-hidden="true" />
-                </a>
+                <div className="book-buy-buttons">
+                  {mercadoLibreUrl && print.mercadoLibreCta ? (
+                    <a className="btn btn-primary" href={mercadoLibreUrl} aria-describedby={`${print.section}-area ${print.section}-entrega`} target="_blank" rel="noopener noreferrer">
+                      {print.mercadoLibreCta}
+                      <ArrowUpRight aria-hidden="true" />
+                    </a>
+                  ) : null}
+                  <a
+                    className={mercadoLibreUrl ? 'btn btn-secondary' : 'btn btn-primary'}
+                    href={plumaBookHref(print.section, referral)}
+                    aria-describedby={`${print.section}-area ${print.section}-entrega`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {print.cta}
+                    <ArrowUpRight aria-hidden="true" />
+                  </a>
+                </div>
               </div>
             </div>
+          </section>
+        )}
+
+        {showBookstores && (
+          <section className="book-section" id="librerias" aria-labelledby="librerias-title">
+            <h2 id="librerias-title">{page.bookstores.title}</h2>
+            <ul className="book-stores">
+              {bookstores.map((store) => {
+                const logo = bookstoreLogos[store.id];
+                return (
+                  <li key={store.id}>
+                    <a href={bookstoreMapHref(store)} target="_blank" rel="noopener noreferrer">
+                      <span className="book-store-logo" aria-hidden="true">
+                        {logo ? <img src={logo} alt="" loading="lazy" decoding="async" /> : <span className="book-store-wordmark">{store.name}</span>}
+                      </span>
+                      <span className="book-store-name">{store.name}</span>
+                      <span className="book-store-address">
+                        {store.address}
+                        <ArrowUpRight aria-hidden="true" />
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
           </section>
         )}
 
