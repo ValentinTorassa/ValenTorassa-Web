@@ -288,6 +288,9 @@ function CharlasPage({ language, talkId }: CharlasPageProps) {
   // Photos are of the talk itself, so they appear from its day on.
   const photos = dayHasCome ? media.photos ?? [] : [];
   const date = formatTalkDate(talk, language, currentYear);
+  // The picture on the screen is the talk's own (the deck's first slide, the paper's first page or
+  // its Tux), so it is named like the talk's share image: title and event.
+  const screenAlt = talkPageMeta(talk.id, language)?.imageAlt ?? talk.title[language];
   const when = [date, formatTalkTime(talk)].filter(Boolean).join(', ');
   const meta = [
     formatTalkPlace(talk, language) || talk.city,
@@ -641,13 +644,13 @@ function CharlasPage({ language, talkId }: CharlasPageProps) {
               {showReel ? (
                 <video ref={reelRef} src={media.reel} poster={media.poster} autoPlay={!reelPaused} muted loop playsInline />
               ) : deckHasReleased && media.poster ? (
-                <img src={media.poster} alt="" />
+                <img src={media.poster} alt={screenAlt} />
               ) : dayHasCome && media.page ? (
-                <img src={media.page} alt="" />
+                <img src={media.page} alt={screenAlt} />
               ) : media.still ? (
-                <img src={media.still} alt="" />
+                <img src={media.still} alt={screenAlt} />
               ) : media.cover ? (
-                <img src={media.cover} alt="" />
+                <img src={media.cover} alt={screenAlt} />
               ) : (
                 <div className="hub-titlecard">
                   <span>{[talk.event, talk.track].filter(Boolean).join(' · ')}</span>
@@ -720,7 +723,7 @@ function CharlasPage({ language, talkId }: CharlasPageProps) {
                       >
                         <span className="deck-thumb">
                           {picture ? (
-                            <img src={picture} alt="" loading="lazy" decoding="async" />
+                            <img src={picture} alt="" aria-hidden="true" loading="lazy" decoding="async" />
                           ) : (
                             <em>{glyph(item)}</em>
                           )}

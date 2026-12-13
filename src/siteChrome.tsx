@@ -48,6 +48,7 @@ export function MarkImage({ className, width, height, sizes, loading = 'lazy' }:
         className={className}
         src={vtMarkFallback}
         alt=""
+        aria-hidden="true"
         width={width}
         height={height}
         loading={loading}

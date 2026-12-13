@@ -30,7 +30,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { FaAws } from 'react-icons/fa';
-import { contentByLanguage, type FeaturedRepo, type PrivateProject, type ProjectTopic, type SiteProject, type StackTag } from './homeContent';
+import { contentByLanguage, podmanContribution, type FeaturedRepo, type PrivateProject, type ProjectTopic, type SiteProject, type StackTag } from './homeContent';
 import { talkLabelsByLanguage } from './eventsContent';
 import { blogUrl, contactEmail, headerSocialLinks, isExternalLink, linksPageLink, socialLinks, type Language } from './siteContent';
 import { talks, type Talk } from './events';
@@ -53,7 +53,7 @@ import './home.css';
 
 const contactSocialLinks = socialLinks.filter((link) => link.name !== 'Email');
 const GITHUB_PROFILE = 'https://github.com/ValentinTorassa';
-const PODMAN_PR = 'https://github.com/podman-container-tools/podman/pull/28637';
+const { ref: PODMAN_REF, href: PODMAN_PR } = podmanContribution;
 
 /** The small marks beside each employer on the experience rail (the symbol part of each logo). */
 const COMPANY_MARKS: Record<string, string> = {
@@ -405,7 +405,7 @@ function App({ language }: { language: Language }) {
             <Reveal as="article" className="card xp-now">
               <div className="xp-now-main">
                 <p className="xp-org">
-                  <span className="xp-logo"><img src={COMPANY_MARKS[currentRole.company] ?? currentRole.logo} alt="" width="28" height="28" loading="lazy" decoding="async" /></span>
+                  <span className="xp-logo"><img src={COMPANY_MARKS[currentRole.company] ?? currentRole.logo} alt="" aria-hidden="true" width="28" height="28" loading="lazy" decoding="async" /></span>
                   <span className="xp-company">{currentRole.company}</span>
                   <span className="xp-when is-now"><i className="pulse" aria-hidden="true" />{currentRole.period}</span>
                 </p>
@@ -431,7 +431,7 @@ function App({ language }: { language: Language }) {
               {earlierRoles.map((role) => (
                 <Reveal as="li" className="xp-card" key={`${role.company}-${role.role}`}>
                   <p className="xp-org">
-                    <span className="xp-logo"><img src={COMPANY_MARKS[role.company] ?? role.logo} alt="" width="22" height="22" loading="lazy" decoding="async" /></span>
+                    <span className="xp-logo"><img src={COMPANY_MARKS[role.company] ?? role.logo} alt="" aria-hidden="true" width="22" height="22" loading="lazy" decoding="async" /></span>
                     <span className="xp-company">{role.company}</span>
                   </p>
                   <h4>{role.role}</h4>
@@ -452,7 +452,7 @@ function App({ language }: { language: Language }) {
                 <h3 className="sub-h">{content.education.academicTitle}</h3>
                 <div className="card edu-card">
                   <p className="edu-org">
-                    <img src={uaiShield} alt="" width="30" height="38" loading="lazy" decoding="async" />
+                    <img src={uaiShield} alt="" aria-hidden="true" width="30" height="38" loading="lazy" decoding="async" />
                     {content.education.items[0].place}
                   </p>
                   {content.education.items.map((item) => (
@@ -488,7 +488,7 @@ function App({ language }: { language: Language }) {
                 {content.education.communities.map((community) => (
                   <div className="community" key={community.name}>
                     {community.kind === 'ibm' ? (
-                      <img className="community-badge" src={ibmContributorBadge} alt="" width={48} height={48} loading="lazy" decoding="async" />
+                      <img className="community-badge" src={ibmContributorBadge} alt="" aria-hidden="true" width={48} height={48} loading="lazy" decoding="async" />
                     ) : (
                       <span className="tile" style={{ '--b': CERT_COLORS.aws[0], '--bd': CERT_COLORS.aws[1] } as CSSProperties}>
                         <FaAws aria-hidden="true" />
@@ -566,7 +566,7 @@ function App({ language }: { language: Language }) {
                     ) : null}
                     {talkMedia[featuredTalk.id]?.thumb ? (
                       <a className="talk-ticket-pic" href={href(`/charlas/${featuredTalk.id}`)} tabIndex={-1} aria-hidden="true">
-                        <img src={talkMedia[featuredTalk.id]?.thumb} alt="" width={480} height={270} loading="lazy" decoding="async" />
+                        <img src={talkMedia[featuredTalk.id]?.thumb} alt="" aria-hidden="true" width={480} height={270} loading="lazy" decoding="async" />
                       </a>
                     ) : null}
                   </article>
@@ -782,7 +782,7 @@ function TalkCard({ talk, href, when, where, language, children }: { talk: Talk;
   return (
     <li>
       <article className="card lift talk">
-        {thumb ? <img className="talk-pic" src={thumb} alt="" width={480} height={270} loading="lazy" decoding="async" /> : null}
+        {thumb ? <img className="talk-pic" src={thumb} alt="" aria-hidden="true" width={480} height={270} loading="lazy" decoding="async" /> : null}
         <p className="talk-meta">
           <span>{talk.event}</span>
           {when ? <time dateTime={talk.date}>{when}</time> : null}
@@ -810,7 +810,6 @@ type IndexRow = { name: string; kind: string[]; text: string; links: IndexLink[]
 type ProjectFilter = 'all' | ProjectTopic;
 
 const PROJECT_FILTERS: ProjectFilter[] = ['all', 'security', 'ai', 'linux', 'web', 'legios'];
-const PODMAN_REF = 'podman#28637';
 
 /** The first sentence of a description: a card shows it, the full index keeps the rest. */
 const firstSentence = (text: string) => /^.+?[.!?](?=\s+[A-ZÁÉÍÓÚÑ¿¡]|$)/u.exec(text)?.[0] ?? text;
@@ -838,7 +837,7 @@ function ProjectShot({ repo }: { repo: ShelfProject }) {
     <>
       <BrowserBar address={repo.previewAddress ?? repo.name} />
       <span className={stage}>
-        <img src={repo.previewImage} alt={repo.previewAlt ?? ''} width={width} height={height} loading="lazy" decoding="async" />
+        <img src={repo.previewImage} alt={repo.previewAlt ?? repo.name} width={width} height={height} loading="lazy" decoding="async" />
       </span>
     </>
   );

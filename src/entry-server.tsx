@@ -11,15 +11,15 @@ import { todayInArgentina } from './eventSchedule';
 import { markets, type Market } from './libroContent';
 import { headHtml, pageHead, routes, routeUrl, type PageKey, type Route } from './seo';
 import { localePath, setServerRenderDate } from './site';
-import { llmsTxt, sitemapXml } from './siteFiles';
+import { llmsFullTxt, llmsTxt, sitemapXml } from './siteFiles';
 import { socialImages } from './socialImages';
 import { talkPages } from './talkSeo';
 
 /**
  * Build-time renderer (vite.config.ts runs it after the client build): the HTML
- * of every page in both languages, plus the 404 page, sitemap and llms.txt.
+ * of every page in both languages, plus the 404 page, sitemap, llms.txt and llms-full.txt.
  */
-export { llmsTxt, routes, sitemapXml, socialImages, talkPages, todayInArgentina };
+export { llmsFullTxt, llmsTxt, routes, sitemapXml, socialImages, talkPages, todayInArgentina };
 export type { Market, PageKey, Route };
 
 /** The client build's HTML entry each page is rendered into. */
