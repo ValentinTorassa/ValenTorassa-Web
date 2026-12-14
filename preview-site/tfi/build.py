@@ -5,13 +5,16 @@ python3 build.py <delivery-dir>
 
 <delivery-dir> is the local «Entrega Final 2C» folder. It holds what stays out of this public repo:
   web-privada/fuente/slug.txt  the slug, the only thing that keeps the page unlisted
-  web-privada/assets/          videos, posters and the deck (presentacion.html, still with its speaker notes)
+  web-privada/assets/          videos and posters
   videos-promo/*.srt           subtitles of the ad
   web-privada/deploy/          the output: a static Vercel project linked to valentorassa-preview (.vercel)
 
 The page lives at /<slug>/ in that project and valentorassa.com proxies /p/:path* to it (../../vercel.json),
 so the link is https://valentorassa.com/p/<slug>, without a trailing slash. Every response carries
 X-Robots-Tag: noindex. Deploy with `vercel deploy --prod --yes` from web-privada/deploy/.
+
+The deck inside the page is the one of the defense. It comes from this repo, public/charlas/<DECK>/slides.html:
+the public copy, already without speaker notes. When that copy changes, build and deploy this page again.
 """
 import json
 import re
@@ -21,7 +24,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROBOTS = '<meta name="robots" content="noindex,nofollow,noarchive">'
-FILES = ['presentacion.html', 'pitch.mp4', 'pitch.jpg', 'video.mp4', 'portada.jpg', 'publicidad.mp4', 'publicidad.jpg', 'aviso.mp4', 'aviso.jpg']
+DECK = 'uai-defensa-trabajo-final-2026'
+BACK = re.compile(r'<a class="vt-back-to-talk"[^>]*>[^<]*</a>')
+FILES = ['pitch.mp4', 'pitch.jpg', 'video.mp4', 'portada.jpg', 'publicidad.mp4', 'publicidad.jpg', 'aviso.mp4', 'aviso.jpg']
 
 
 def vtt(srt: Path) -> str:
@@ -52,17 +57,17 @@ def main() -> None:
     assert '__' + 'SLUG' not in page and '/*__' not in page
     (site / 'index.html').write_text(page)
 
-    # The deck, without the speaker notes: they are the talk's script, not something to hand out.
-    deck = site / 'presentacion.html'
-    html, n = re.subn(r'"notes":"(?:[^"\\]|\\.)*"', '"notes":""', deck.read_text())
-    assert n == 16, n
-    for a, b in [('<meta charset="utf-8">', '<meta charset="utf-8">\n' + ROBOTS),
-                 (' <span>/</span> N notas', ''),
-                 (' / N notas / F pantalla completa', ' / F pantalla completa'),
-                 ('</head>', '<style>#notesButton{display:none!important}</style>\n</head>')]:
-        assert html.count(a) == 1, a
-        html = html.replace(a, b)
-    deck.write_text(html)
+    # The deck of the defense, from its public copy: the speaker notes are already out of it (they are the talk's
+    # script, not something to hand out) and the site's tests read that copy. Here it loses the link back to the
+    # talk's page, which has no place inside this one, and gains the robots tag.
+    html = (HERE.parents[1] / 'public' / 'charlas' / DECK / 'slides.html').read_text()
+    notes = re.findall(r'"notes":\s*"((?:[^"\\]|\\.)*)"', html)
+    assert notes and not any(notes), 'the public copy of the deck has speaker notes'
+    html, n = BACK.subn('', html)
+    assert n == 1, n
+    charset = '<meta charset="utf-8">'
+    assert 0 < html.find(charset) < 200, 'the deck does not open with its charset tag'
+    (site / 'presentacion.html').write_text(html.replace(charset, charset + '\n' + ROBOTS, 1))
 
     (site / 'publicidad.vtt').write_text(vtt(delivery / 'videos-promo' / 'blackice-publicidad-sustentable-16x9.srt'))
 

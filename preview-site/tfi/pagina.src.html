@@ -142,10 +142,10 @@ footer .links a{color:var(--muted)}
     <p class="lede">Un cortafuegos de aplicaciones para macOS que controla a qué se conectan los agentes de programación.</p>
     <p class="by">Valentín Torassa Colombero, con Esteban Suárez. En desarrollo desde el 2 de noviembre de 2026.</p>
     <div class="chips">
-      <span class="chip">versión 1.1.1</span>
+      <span class="chip">versión 1.3.0</span>
       <span class="chip">código abierto · Apache-2.0</span>
       <a class="chip" href="https://github.com/ValentinTorassa/blackice" target="_blank" rel="noopener">repositorio</a>
-      <a class="chip" href="https://blackice-macos.vercel.app" target="_blank" rel="noopener">sitio</a>
+      <a class="chip" href="https://blackice.valentorassa.com" target="_blank" rel="noopener">sitio</a>
     </div>
   </div>
 
@@ -173,7 +173,7 @@ footer .links a{color:var(--muted)}
         <li><span class="k">extensión de red</span><span class="v">macOS la consulta por cada conexión nueva.</span></li>
         <li><span class="k">daemon</span><span class="v">Le pasa al agente las conexiones en pausa y aplica su respuesta.</span></li>
         <li><span class="k">cli y barra de menú</span><span class="v">Manejan blackice. Lo que cambia la seguridad pide Touch ID.</span></li>
-        <li><span class="k">quién se conecta</span><span class="v">Cada app se reconoce por su firma, no por su ruta. A python o node no se les aceptan reglas: se pregunta cada vez.</span></li>
+        <li><span class="k">quién se conecta</span><span class="v">Cada app se reconoce por su firma, no por su ruta. A python o node no se les aceptan reglas de permiso: se pregunta cada vez.</span></li>
         <li><span class="k">adónde va</span><span class="v">Comprueba que la dirección y el nombre del servidor coincidan con el host permitido.</span></li>
       </ul>
     </div>
@@ -183,28 +183,27 @@ footer .links a{color:var(--muted)}
     <div class="wrap">
       <h2>En números</h2>
       <div class="stats">
-        <div class="stat"><span class="v">25</span><span class="l">versiones en 14 días, de la 0.1.0 a la 1.1.1, firmadas y notarizadas por Apple</span></div>
-        <div class="stat"><span class="v">662</span><span class="l">pruebas automáticas en 77 suites</span></div>
-        <div class="stat"><span class="v">29</span><span class="l">corridas registradas en una Mac real</span></div>
-        <div class="stat"><span class="v">447</span><span class="l">commits en 16 días</span></div>
-        <div class="stat"><span class="v">88</span><span class="l">pull requests integrados</span></div>
+        <div class="stat"><span class="v">28</span><span class="l">versiones en 35 días, de la 0.1.0 a la 1.3.0, firmadas y notarizadas por Apple</span></div>
+        <div class="stat"><span class="v">794</span><span class="l">pruebas automáticas en 97 suites</span></div>
+        <div class="stat"><span class="v">33</span><span class="l">corridas registradas en una Mac real</span></div>
+        <div class="stat"><span class="v">533</span><span class="l">commits en 42 días</span></div>
+        <div class="stat"><span class="v">117</span><span class="l">pull requests integrados</span></div>
         <div class="stat"><span class="v">4</span><span class="l">agentes conectados: fx, Claude Code, Codex y opencode</span></div>
       </div>
-      <p class="note">Al 17/11/2026.</p>
+      <p class="note">Al 13/12/2026. El documento describe la versión 1.1.1 y sus números son del 17/11: 25 versiones, 662 pruebas en 77 suites, 29 corridas, 447 commits y 88 pull requests. Después salieron la 1.2.0 (blackice run --log), la 1.2.1 (correcciones) y la 1.3.0 (reglas deny).</p>
     </div>
   </section>
 
   <section id="alcance">
     <div class="wrap">
       <h2>Alcance</h2>
-      <p class="say">Cuántas personas lo vieron, lo visitaron o lo bajaron en sus primeras dos semanas.</p>
+      <p class="say">Cuántas personas lo vieron, lo visitaron o lo bajaron.</p>
       <div class="stats">
         <div class="stat"><span class="v">74.055</span><span class="l">impresiones y reproducciones en redes</span></div>
-        <div class="stat"><span class="v">73</span><span class="l">descargas del instalador</span></div>
-        <div class="stat"><span class="v">152</span><span class="l">visitas al repositorio en 14 días, de 67 personas</span></div>
-        <div class="stat"><span class="v">60</span><span class="l">visitas al sitio desde el 14/11</span></div>
-        <div class="stat"><span class="v">8</span><span class="l">estrellas en GitHub y 1 fork</span></div>
-        <div class="stat"><span class="v">1</span><span class="l">pull request de un colaborador externo, en revisión</span></div>
+        <div class="stat"><span class="v">101</span><span class="l">descargas del instalador</span></div>
+        <div class="stat"><span class="v">152</span><span class="l">visitas al repositorio en sus dos primeras semanas, de 67 personas</span></div>
+        <div class="stat"><span class="v">303</span><span class="l">visitas al sitio desde el 14/11</span></div>
+        <div class="stat"><span class="v">10</span><span class="l">estrellas en GitHub</span></div>
       </div>
       <ul class="rows">
         <li><span class="k">facebook</span><span class="v">37.330 impresiones</span></li>
@@ -213,7 +212,7 @@ footer .links a{color:var(--muted)}
         <li><span class="k">youtube</span><span class="v">8.612 vistas, entre tres videos</span></li>
         <li><span class="k">x</span><span class="v">1.127 impresiones</span></li>
       </ul>
-      <p class="note">Redes: cuatro publicaciones del 12 al 16/11, medidas a las 24 o 48 h de cada una. Descargas: los .zip de las 25 versiones en GitHub, que bajan tanto el script de instalación como Homebrew. Al 17/11/2026.</p>
+      <p class="note">Redes: cuatro publicaciones del 12 al 16/11, medidas a las 24 o 48 h de cada una. Descargas: los .zip de las 28 versiones en GitHub, que bajan tanto el script de instalación como Homebrew. Descargas, sitio y estrellas al 13/12/2026.</p>
     </div>
   </section>
 
@@ -236,10 +235,10 @@ footer .links a{color:var(--muted)}
   <section id="presentacion">
     <div class="wrap">
       <h2>La presentación</h2>
-      <div class="stage"><iframe id="deck" src="presentacion#s1" title="Presentación de blackice" allow="fullscreen; autoplay" allowfullscreen loading="lazy"></iframe></div>
+      <div class="stage"><iframe id="deck" src="presentacion" title="Presentación de blackice" allow="fullscreen; autoplay" allowfullscreen loading="lazy"></iframe></div>
       <div class="tools">
         <div class="btns"><button class="btn" id="full" type="button">Pantalla completa</button><a class="btn" href="presentacion" target="_blank" rel="noopener">Abrir en otra pestaña</a></div>
-        <span class="keys">16 escenas · se avanza con las flechas</span>
+        <span class="keys">15 escenas · se avanza con las flechas</span>
       </div>
     </div>
   </section>
@@ -257,9 +256,9 @@ footer .links a{color:var(--muted)}
       <div class="group">
         <h3>debian · equipo debian med</h3>
         <ul class="rows">
-          <li><span class="k">invesalius</span><span class="v">Parche para CVE-2024-44825: un proyecto <code>.inv3</code> armado podía escribir fuera de su carpeta. <a href="https://salsa.debian.org/med-team/invesalius/-/merge_requests/3" target="_blank" rel="noopener">MR !3</a> integrado; el bug <a href="https://bugs.debian.org/1136204" target="_blank" rel="noopener">#1136204</a> quedó cerrado con la 3.1.99998-9 en unstable.</span></li>
+          <li><span class="k">invesalius</span><span class="v">Parche para CVE-2024-44825: un proyecto <code>.inv3</code> armado podía escribir fuera de su carpeta. <a href="https://salsa.debian.org/med-team/invesalius/-/merge_requests/3" target="_blank" rel="noopener">MR !3</a> integrado; el bug <a href="https://bugs.debian.org/1136204" target="_blank" rel="noopener">#1136204</a> quedó cerrado con la 3.1.99998-9 en unstable. El pedido para llevarlo a Debian 13 es el <a href="https://bugs.debian.org/1154239" target="_blank" rel="noopener">#1154239</a>.</span></li>
           <li><span class="k">pydicom</span><span class="v">Arreglo de CVE-2026-32711 para Debian 13. <a href="https://salsa.debian.org/med-team/pydicom/-/merge_requests/1" target="_blank" rel="noopener">MR !1</a> integrado en la rama de trixie; la actualización espera al equipo de release (<a href="https://bugs.debian.org/1148120" target="_blank" rel="noopener">#1148120</a>).</span></li>
-          <li><span class="k">gdcm</span><span class="v">Cinco CVE corregidos para Debian 13 y 12: <a href="https://salsa.debian.org/med-team/gdcm/-/merge_requests/6" target="_blank" rel="noopener">MR !6</a> y <a href="https://salsa.debian.org/med-team/gdcm/-/merge_requests/7" target="_blank" rel="noopener">MR !7</a>, integrados el 17/11. El pedido de actualización es el <a href="https://bugs.debian.org/1153126" target="_blank" rel="noopener">#1153126</a>, y la regresión que encontré con su parche, el <a href="https://bugs.debian.org/1152837" target="_blank" rel="noopener">#1152837</a>.</span></li>
+          <li><span class="k">gdcm</span><span class="v">Cinco CVE corregidos para Debian 13 y 12: <a href="https://salsa.debian.org/med-team/gdcm/-/merge_requests/6" target="_blank" rel="noopener">MR !6</a> y <a href="https://salsa.debian.org/med-team/gdcm/-/merge_requests/7" target="_blank" rel="noopener">MR !7</a>, integrados el 17/11. El pedido de actualización es el <a href="https://bugs.debian.org/1153126" target="_blank" rel="noopener">#1153126</a>. La regresión que encontré con su parche (<a href="https://bugs.debian.org/1152837" target="_blank" rel="noopener">#1152837</a>) se corrigió en unstable con la 3.2.10-2.</span></li>
         </ul>
       </div>
       <div class="group">
@@ -267,11 +266,11 @@ footer .links a{color:var(--muted)}
         <ul class="rows">
           <li><span class="k">blackice</span><span class="v">Se desarrolló con Vercel y se va a integrar a su equipo de desarrollo. Ningún aporte de código a sus repositorios está integrado todavía.</span></li>
           <li><span class="k">fx</span><span class="v">Su agente fue el primero en responder en blackice. Mi arreglo (<a href="https://github.com/vercel-labs/fx/pull/1659" target="_blank" rel="noopener">PR #1659</a>) lo retomó el mantenedor en el <a href="https://github.com/vercel-labs/fx/pull/1747" target="_blank" rel="noopener">PR #1747</a>, que me acredita. Sigue abierto.</span></li>
-          <li><span class="k">deepsec</span><span class="v">Su escáner revisó blackice y salieron 10 correcciones. Mi aporte a deepsec (<a href="https://github.com/vercel-labs/deepsec/pull/137" target="_blank" rel="noopener">PR #137</a>) espera revisión.</span></li>
+          <li><span class="k">deepsec</span><span class="v">Su escáner revisó blackice y salieron 10 correcciones. Cuando revisó la 1.2.0 salieron 7 más, que están en la 1.2.1. Mi aporte a deepsec (<a href="https://github.com/vercel-labs/deepsec/pull/137" target="_blank" rel="noopener">PR #137</a>) espera revisión.</span></li>
           <li><span class="k">v0</span><span class="v">Sorteamos cinco cupones de USD 100 en la comunidad.</span></li>
         </ul>
       </div>
-      <p class="note">Integrado quiere decir aceptado en el repositorio del proyecto. En Debian 13 y 12, el paquete corregido llega después del visto bueno del equipo de release. Al 17/11/2026.</p>
+      <p class="note">Integrado quiere decir aceptado en el repositorio del proyecto. En Debian 13 y 12, el paquete corregido llega después del visto bueno del equipo de release. Al 13/12/2026.</p>
     </div>
   </section>
 
@@ -335,7 +334,7 @@ footer .links a{color:var(--muted)}
   <div class="wrap">
     <div class="links">
       <a href="https://github.com/ValentinTorassa/blackice" target="_blank" rel="noopener">repositorio</a>
-      <a href="https://blackice-macos.vercel.app" target="_blank" rel="noopener">sitio de blackice</a>
+      <a href="https://blackice.valentorassa.com" target="_blank" rel="noopener">sitio de blackice</a>
       <a href="https://github.com/ValentinTorassa/blackice/tree/main/evidence" target="_blank" rel="noopener">corridas</a>
       <a href="https://valentorassa.com/charlas" target="_blank" rel="noopener">charlas y trabajos</a>
     </div>

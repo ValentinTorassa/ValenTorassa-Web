@@ -5,7 +5,7 @@ Pages shared by link before they are public. They are served by the separate Ver
 (`../vercel.json`). Every `/p` response carries `X-Robots-Tag: noindex`, and nothing on the site,
 the sitemap or the menu links to them.
 
-Only the source lives here. Each page's slug and media (videos, posters, decks) stay in a local
+Only the source lives here. Each page's slug and media (videos, posters) stay in a local
 folder outside the repo, so the link stays unlisted even though this repo is public.
 
 ## tfi
@@ -15,8 +15,10 @@ The page for the professors of the final engineering project at UAI (blackice). 
 
 - `tfi/pagina.src.html`: the page. `__SLUG__` and `/*__PIXEL__*/` are filled in by the build.
 - `tfi/pixel.css`: Geist Pixel (SIL Open Font License), inlined into the page.
-- `tfi/build.py`: copies the media from the local delivery folder, strips the speaker notes
-  from the deck and writes the static project to that folder's `web-privada/deploy/`.
+- `tfi/build.py`: copies the media from the local delivery folder, takes the deck of the defense
+  from its public copy (`public/charlas/uai-defensa-trabajo-final-2026/slides.html`, already
+  without speaker notes) and writes the static project to that folder's `web-privada/deploy/`.
+  When that copy changes, build and deploy the page again.
 
 ```bash
 python3 preview-site/tfi/build.py "<delivery folder>"
