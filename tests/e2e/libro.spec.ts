@@ -19,7 +19,7 @@ const presaleFor = (ref = 'web-libro') => `https://vtsecurity.com.ar/libro?ref=$
 const printFor = (ref = 'web-libro') => `https://vtsecurity.com.ar/libro?ref=${ref}#impreso`;
 const MERCADO_LIBRE = 'https://articulo.mercadolibre.com.ar/MLA-2391886029-no-podes-defender-lo-que-no-entendes-linux-ciberseguridad-_JM';
 // presaleEndsOn in src/libroContent.ts. Argentina is UTC-3.
-const PRESALE_ENDS_ON = '2026-12-16';
+const PRESALE_ENDS_ON = '2026-12-15';
 const BEFORE_THE_CLOSE = new Date('2026-12-14T15:00:00Z'); // 14 Dec, 12:00 in Argentina
 const AFTER_THE_CLOSE = new Date('2026-12-16T15:00:00Z'); // 16 Dec, 12:00 in Argentina
 const WAITLIST = 'https://vtsecurity.com.ar/libro?ref=web-libro#book-wait-h';
@@ -518,14 +518,14 @@ test.describe('/libro from Argentina after the pre-order closes', () => {
     await expect(page.locator('#librerias li')).toHaveCount(5);
   });
 
-  test('switches at midnight between 15 and 16 December in Argentina, keeping the campaign ref', async ({ page }) => {
+  test('switches with the date in Argentina on the day the pre-order closed, keeping the campaign ref', async ({ page }) => {
     desktopOnly();
-    await page.clock.setFixedTime(new Date('2026-12-16T02:59:00Z')); // 15 Dec, 23:59 in Argentina
+    await page.clock.setFixedTime(new Date('2026-12-15T02:59:00Z')); // 14 Dec, 23:59 in Argentina
     await page.goto('/libro?ref=muestra-linkedin');
     await expect(page.locator('#preventa a.btn')).toHaveAttribute('href', presaleFor('muestra-linkedin'));
     await expect(page.locator('#impreso')).toHaveCount(0);
 
-    await page.clock.setFixedTime(new Date('2026-12-16T03:00:00Z')); // 16 Dec, 00:00 in Argentina
+    await page.clock.setFixedTime(new Date('2026-12-15T03:00:00Z')); // 15 Dec, 00:00 in Argentina
     await page.reload();
     await expect(page.locator('#impreso a.btn-primary')).toHaveAttribute('href', MERCADO_LIBRE);
     await expect(page.locator('#impreso a.btn-secondary')).toHaveAttribute('href', printFor('muestra-linkedin'));
