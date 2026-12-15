@@ -77,12 +77,13 @@ export const presaleEndsOn = '2026-12-16';
 export const presaleOpen = (today: string) => today < presaleEndsOn;
 
 /**
- * The print's Mercado Libre listing, with shipping across Argentina. Empty
- * until the listing is live: until then the print is sold only in Rosario.
- * With it, the sale after the pre-order offers both (`printSaleNationwide`),
- * and Mercado Libre comes first.
+ * The print's Mercado Libre listing, with shipping across Argentina, live
+ * since 15 December 2026. With it, the sale after the pre-order offers both
+ * (`printSaleNationwide`), and Mercado Libre comes first. Emptied, the print
+ * is sold only in Rosario (`printSale`).
  */
-export const printMercadoLibreUrl = '';
+export const printMercadoLibreUrl =
+  'https://articulo.mercadolibre.com.ar/MLA-2391886029-no-podes-defender-lo-que-no-entendes-linux-ciberseguridad-_JM';
 
 /**
  * The bookstores in Rosario that carry the print, shown from `presaleEndsOn`
