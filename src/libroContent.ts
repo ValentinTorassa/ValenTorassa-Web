@@ -87,7 +87,13 @@ export const printMercadoLibreUrl =
   'https://articulo.mercadolibre.com.ar/MLA-2391886029-no-podes-defender-lo-que-no-entendes-linux-ciberseguridad-_JM';
 
 /**
- * The bookstores in Rosario that carry the print, shown from `presaleEndsOn`
+ * The first day the bookstores show: the day the copies reach them. It is a
+ * day after the pre-order closed, since that closed early.
+ */
+export const bookstoresFrom = '2026-12-16';
+
+/**
+ * The bookstores in Rosario that carry the print, shown from `bookstoresFrom`
  * to visitors from Argentina. Each opens the map at its address.
  */
 export type BookstoreId = 'buchin' | 'homo-sapiens' | 'libreria-municipal' | 'mandrake' | 'paradoxa';

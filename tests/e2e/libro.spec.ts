@@ -530,5 +530,11 @@ test.describe('/libro from Argentina after the pre-order closes', () => {
     await expect(page.locator('#impreso a.btn-primary')).toHaveAttribute('href', MERCADO_LIBRE);
     await expect(page.locator('#impreso a.btn-secondary')).toHaveAttribute('href', printFor('muestra-linkedin'));
     await expect(page.locator('#preventa')).toHaveCount(0);
+    // The bookstores wait a day more, until the copies reach them.
+    await expect(page.locator('#librerias')).toHaveCount(0);
+
+    await page.clock.setFixedTime(new Date('2026-12-16T03:00:00Z')); // 16 Dec, 00:00 in Argentina
+    await page.reload();
+    await expect(page.locator('#librerias li')).toHaveCount(5);
   });
 });

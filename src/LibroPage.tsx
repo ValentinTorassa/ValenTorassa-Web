@@ -24,6 +24,7 @@ import {
   book,
   bookstoreMapHref,
   bookstores,
+  bookstoresFrom,
   ebookPriceLabel,
   libroByLanguage,
   plumaBookHref,
@@ -78,7 +79,7 @@ function LibroPage({ language, market }: { language: Language; market: Market })
       : presale
         ? { ...page.printPresale, section: 'preventa' as const }
         : { ...(mercadoLibreUrl ? page.printSaleNationwide : page.printSale), section: 'impreso' as const };
-  const showBookstores = market === 'ar' && !presale;
+  const showBookstores = market === 'ar' && today >= bookstoresFrom;
   const option = purchase.options[market];
   const price = ebookPriceLabel[language][option.price];
   // Keep the server render stable, then carry the campaign tag to vtsecurity.com.ar.

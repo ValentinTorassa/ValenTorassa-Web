@@ -51,7 +51,8 @@ hours before its planned end at midnight: Pluma stopped offering it that day
 with `useToday`: the build renders the one for its own date, and once the page
 is live the visitor's date in Argentina decides. From that day on, the
 Argentine version shows the print at the cover price (`printSale`), and its
-button goes to `vtsecurity.com.ar/libro#impreso`. Under it, `#librerias` lists
+button goes to `vtsecurity.com.ar/libro#impreso`. Under it, from 16 December
+(`bookstoresFrom`, the day the copies reach them), `#librerias` lists
 the bookstores in Rosario that carry it (`bookstores`), each with its logo
 from `src/assets/librerias/` and a link to the map. A bookstore added without
 a logo shows its name in the tile until there is one.
