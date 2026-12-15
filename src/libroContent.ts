@@ -67,12 +67,13 @@ const printPresalePriceArs = 30_000;
 const printPriceArs = 35_000;
 
 /**
- * The Rosario print pre-order runs until midnight between 15 and 16 December
- * 2026, Argentina time, the same cut as Pluma's (PRESALE_ENDS_AT). This is the
- * first day it is over. From then on Argentina gets the print at the cover
- * price (`printSale`), sold on vtsecurity.com.ar/libro#impreso.
+ * The Rosario print pre-order closed on 15 December 2026, in the afternoon, a
+ * few hours before its planned end at midnight: the same day Pluma stopped
+ * offering it. This is the first day it is over. From then on Argentina gets
+ * the print at the cover price (`printSale`), sold on
+ * vtsecurity.com.ar/libro#impreso.
  */
-export const presaleEndsOn = '2026-12-16';
+export const presaleEndsOn = '2026-12-15';
 /** `today` is a date in Argentina, as `useToday` gives it (YYYY-MM-DD). */
 export const presaleOpen = (today: string) => today < presaleEndsOn;
 
@@ -86,7 +87,13 @@ export const printMercadoLibreUrl =
   'https://articulo.mercadolibre.com.ar/MLA-2391886029-no-podes-defender-lo-que-no-entendes-linux-ciberseguridad-_JM';
 
 /**
- * The bookstores in Rosario that carry the print, shown from `presaleEndsOn`
+ * The first day the bookstores show: the day the copies reach them. It is a
+ * day after the pre-order closed, since that closed early.
+ */
+export const bookstoresFrom = '2026-12-16';
+
+/**
+ * The bookstores in Rosario that carry the print, shown from `bookstoresFrom`
  * to visitors from Argentina. Each opens the map at its address.
  */
 export type BookstoreId = 'buchin' | 'homo-sapiens' | 'libreria-municipal' | 'mandrake' | 'paradoxa';
