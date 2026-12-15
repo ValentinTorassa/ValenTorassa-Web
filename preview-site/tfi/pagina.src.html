@@ -130,7 +130,7 @@ footer .links a{color:var(--muted)}
   <div class="wrap">
     <a class="brand" href="#inicio"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2L28 9V23L16 30L4 23V18H16V14H4V9Z"/></svg>blackice</a>
     <nav aria-label="Secciones">
-      <a href="#problema">problema</a><a href="#funciona">cómo funciona</a><a href="#numeros">números</a><a href="#alcance">alcance</a><a href="#videos">videos</a><a href="#presentacion">presentación</a><a href="#aportes">aportes</a><a href="#tfi">trabajo final</a><a href="#sigue">lo que sigue</a>
+      <a href="#problema">problema</a><a href="#funciona">cómo funciona</a><a href="#numeros">números</a><a href="#alcance">alcance</a><a href="#videos">videos</a><a href="#presentacion">presentación</a><a href="#negocio">negocio</a><a href="#aportes">aportes</a><a href="#tfi">trabajo final</a><a href="#sigue">lo que sigue</a>
     </nav>
   </div>
 </header>
@@ -238,8 +238,87 @@ footer .links a{color:var(--muted)}
       <div class="stage"><iframe id="deck" src="presentacion" title="Presentación de blackice" allow="fullscreen; autoplay" allowfullscreen loading="lazy"></iframe></div>
       <div class="tools">
         <div class="btns"><button class="btn" id="full" type="button">Pantalla completa</button><a class="btn" href="presentacion" target="_blank" rel="noopener">Abrir en otra pestaña</a></div>
-        <span class="keys">15 escenas · se avanza con las flechas</span>
+        <span class="keys">16 escenas · se avanza con las flechas</span>
       </div>
+    </div>
+  </section>
+
+  <section id="negocio">
+    <div class="wrap">
+      <h2>El negocio</h2>
+      <p class="say">blackice no se vende. Lo que evalúa el punto 8 del documento es si los servicios de transferencia de la línea pagan sus costos, con mi tiempo incluido, y dejan un excedente.</p>
+      <div class="stats">
+        <div class="stat"><span class="v">2.952</span><span class="l">dólares de inversión, con fondos propios y sin deuda</span></div>
+        <div class="stat"><span class="v">1.938</span><span class="l">dólares de VAN, a una tasa de corte real del 18,5 %</span></div>
+        <div class="stat"><span class="v">45,5 %</span><span class="l">de TIR, por encima de la tasa de corte</span></div>
+        <div class="stat"><span class="v">1,9</span><span class="l">años para recuperar la inversión; 2,2 con flujos descontados</span></div>
+        <div class="stat"><span class="v">5.008</span><span class="l">dólares de ventas al año para el equilibrio, que se alcanza en enero de 2028</span></div>
+        <div class="stat"><span class="v">1.765</span><span class="l">dólares de pérdida máxima en efectivo si el frente se cierra en 2027</span></div>
+      </div>
+      <p class="note">Tres ejercicios, de 2027 a 2029, en dólares constantes de octubre de 2026. Mi hora se imputa a 12 dólares como costo de oportunidad: sin ese cargo, el VAN mediría mi trabajo sin pagar y no el proyecto.</p>
+
+      <div class="group" style="margin-top:44px">
+        <h3>qué se vende</h3>
+        <ul class="rows">
+          <li><span class="k">taller introductorio</span><span class="v">USD 450 por cohorte. 10 horas mías.</span></li>
+          <li><span class="k">diagnóstico técnico</span><span class="v">USD 1.000. 18 horas mías y 4 de un revisor externo.</span></li>
+          <li><span class="k">piloto corto</span><span class="v">USD 1.600. Hasta cuatro semanas: 28 horas mías y 8 del revisor.</span></li>
+          <li><span class="k">acompañamiento</span><span class="v">USD 180 por mes, con un tope de 4 horas.</span></li>
+          <li><span class="k">taller de validación</span><span class="v">Sin costo. Una vez por año en una cátedra, a cambio de una devolución escrita.</span></li>
+        </ul>
+        <p class="note">Precios de referencia, netos de IVA, entre 45 y 57 dólares por hora mía. La tarifa real sale del primer piloto.</p>
+      </div>
+
+      <div class="group">
+        <h3>quién paga</h3>
+        <ul class="rows">
+          <li><span class="k">instituciones</span><span class="v">Los talleres: un 15 % de las ventas. Pagan a 60 días.</span></li>
+          <li><span class="k">pymes con linux</span><span class="v">Diagnósticos, pilotos y acompañamientos: el 85 % restante. Pagan un anticipo y el saldo a 30 días.</span></li>
+        </ul>
+        <p class="note">No hay estudio de demanda. Las cantidades son supuestos de evaluación, limitados por mis horas.</p>
+      </div>
+
+      <div class="group">
+        <h3>ventas y flujo de fondos</h3>
+        <ul class="rows">
+          <li><span class="k">inicio de 2027</span><span class="v">Inversión: −2.952. Un servidor de laboratorio y un disco de respaldo (850), los gastos de arranque (1.052) y el capital de trabajo (1.050).</span></li>
+          <li><span class="k">2027</span><span class="v">Ventas 5.130 · flujo 97</span></li>
+          <li><span class="k">2028</span><span class="v">Ventas 9.610 · flujo 3.289</span></li>
+          <li><span class="k">2029</span><span class="v">Ventas 11.870 · flujo 4.103</span></li>
+        </ul>
+        <p class="note">La tasa de corte suma primas: 5 % del Tesoro de Estados Unidos, 4,5 % de prima de mercado con beta 1, 7 % de riesgo país y 5 % de prima específica. Da 21,5 % nominal en dólares y 18,5 % real.</p>
+      </div>
+
+      <div class="group">
+        <h3>escenarios</h3>
+        <ul class="rows">
+          <li><span class="k">optimista</span><span class="v">Ventas 32.043 · VAN 3.737 · TIR 69,6 % · repago en 1,5 años</span></li>
+          <li><span class="k">base</span><span class="v">Ventas 26.610 · VAN 1.938 · TIR 45,5 % · repago en 1,9 años</span></li>
+          <li><span class="k">pesimista 1</span><span class="v">Demora y menor conversión. Ventas 14.140 · VAN −2.293 · la inversión no se recupera</span></li>
+          <li><span class="k">pesimista 2</span><span class="v">Sin demanda PyME y con presión de precio. Ventas 4.480 · VAN −6.873 · la inversión no se recupera</span></li>
+        </ul>
+        <p class="note">El VAN se anula si los precios bajan 16 %, si el volumen cae 25 % o si mi hora vale 16,1 dólares. Con la tasa de corte cinco puntos más arriba o más abajo sigue positivo: 1.461 y 2.493.</p>
+      </div>
+
+      <div class="cols" style="margin-top:44px">
+        <div>
+          <h3>si sale mal</h3>
+          <ul class="list">
+            <li>El plan de contingencia se activa con indicadores de 2027: ventas por debajo del 70 % del presupuesto en un trimestre, o ningún servicio pago al 30 de junio.</li>
+            <li>Cinco medidas: monotributo desde 2028, la mitad de mis horas fijas, 50 % de anticipo, talleres en cohortes abiertas cobradas al contado y sin viajes.</li>
+            <li>No se toma deuda. Con esas medidas, el VAN del pesimista 1 pasa de −2.293 a −623 y la inversión se recupera en 2,6 años.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>cuándo se cierra</h3>
+          <ul class="list">
+            <li>Con dos trimestres seguidos bajo el equilibrio después de la contingencia, o sin demanda PyME a fines de 2027.</li>
+            <li>La salida es ordenada: no se toman encargos nuevos, se cumple lo contratado y los materiales que pueden ser públicos se publican.</li>
+            <li>La investigación, los aportes y la plataforma abierta siguen igual: no dependen de estos ingresos.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">Punto 8 del documento, Tablas 24 a 46. Importes en dólares constantes. No se buscan inversores ni socios de capital.</p>
     </div>
   </section>
 
