@@ -17,6 +17,7 @@ const PURCHASE = 'https://vtsecurity.com.ar/libro?ref=web-libro#comprar';
 const purchaseFor = (ref: string) => `https://vtsecurity.com.ar/libro?ref=${ref}#comprar`;
 const presaleFor = (ref = 'web-libro') => `https://vtsecurity.com.ar/libro?ref=${ref}#preventa`;
 const printFor = (ref = 'web-libro') => `https://vtsecurity.com.ar/libro?ref=${ref}#impreso`;
+const MERCADO_LIBRE = 'https://articulo.mercadolibre.com.ar/MLA-2391886029-no-podes-defender-lo-que-no-entendes-linux-ciberseguridad-_JM';
 // presaleEndsOn in src/libroContent.ts. Argentina is UTC-3.
 const PRESALE_ENDS_ON = '2026-12-16';
 const BEFORE_THE_CLOSE = new Date('2026-12-14T15:00:00Z'); // 14 Dec, 12:00 in Argentina
@@ -440,32 +441,34 @@ test.describe('/libro from Argentina after the pre-order closes', () => {
     await page.clock.setFixedTime(AFTER_THE_CLOSE);
   });
 
-  test('offers the Rosario print at the cover price and the e-book waitlist, and fits the viewport', async ({ page }) => {
+  test('offers the print on Mercado Libre and in Rosario at the cover price, and the e-book waitlist, and fits the viewport', async ({ page }) => {
     await page.goto('/libro');
     await expect(page.locator('html')).toHaveAttribute('data-market', 'ar');
     await expect(page.locator('.book-hero .eyebrow')).toHaveText('Libro · ya salió');
     const primary = page.locator('.book-hero-actions .btn-primary');
     await expect(primary).toHaveAttribute('href', '#impreso');
     await expect(primary).toContainText('El libro impreso');
-    await expect(primary).toHaveAccessibleName(/solo en rosario/i);
+    await expect(primary).toHaveAccessibleName(/envío a todo el país/i);
     await expect(primary).toContainText('$ 35.000');
     await expect(page.locator('#preventa')).toHaveCount(0);
-    await expect(page.locator('#impreso-area')).toBeVisible();
-    await expect(page.locator('#impreso-entrega dt')).toHaveText(['Entrega', 'Después del pago']);
+    await expect(page.locator('#impreso-area')).toHaveText('Envío a todo el país');
+    await expect(page.locator('#impreso-entrega dt')).toHaveText(['En todo el país', 'En Rosario']);
     await expect(page.locator('#impreso-entrega dd')).toHaveText([
-      /punto de retiro o pedí envío a domicilio dentro de Rosario/,
-      /cuenta de Mercado Pago para coordinar la entrega/,
+      /Por Mercado Libre, con envío a domicilio/,
+      /pagar en VT Security y coordinamos un punto de retiro o el envío a tu casa/,
     ]);
     await expect(page.locator('#impreso')).toContainText('$ 35.000');
+    // Mercado Libre first (printMercadoLibreUrl in src/libroContent.ts), Rosario through VT Security second.
     const buy = page.locator('#impreso a.btn');
-    await expect(buy).toContainText('Comprar en VT Security');
-    await expect(buy).toHaveAccessibleDescription(/solo en rosario/i);
-    await expect(buy).toHaveAttribute('href', printFor());
+    await expect(buy).toHaveText(['Comprar en Mercado Libre', 'Comprar en Rosario']);
+    await expect(buy.first()).toHaveClass(/btn-primary/);
+    await expect(buy.first()).toHaveAttribute('href', MERCADO_LIBRE);
+    await expect(buy.first()).toHaveAccessibleDescription(/envío a todo el país/i);
+    await expect(buy.last()).toHaveClass(/btn-secondary/);
+    await expect(buy.last()).toHaveAttribute('href', printFor());
     await expect(page.locator('#comprar')).toHaveCount(0);
     await expect(page.locator('#lista a.btn')).toHaveAttribute('href', WAITLIST);
-    await expect(page.locator('main')).not.toContainText(/preventa|30\.000|USD|PayPal/i);
-    // Only in Rosario until the Mercado Libre listing is set (printMercadoLibreUrl in src/libroContent.ts).
-    await expect(page.locator('main')).not.toContainText('Mercado Libre');
+    await expect(page.locator('main')).not.toContainText(/preventa|30\.000|USD|PayPal|solo en rosario/i);
 
     // The bookstores in Rosario that carry it, each opening the map at its address.
     const stores = page.locator('#librerias');
@@ -491,7 +494,8 @@ test.describe('/libro from Argentina after the pre-order closes', () => {
         }),
       ),
     ).toBe(true);
-    if (onAPhone()) expect(await widthOf(page, '#impreso a.btn')).toBeCloseTo(await widthOf(page, '#lista a.btn'), 0);
+    // On a phone the two buttons stack, each as wide as the card.
+    if (onAPhone()) expect(await widthOf(page, '#impreso a.btn-primary')).toBeCloseTo(await widthOf(page, '#impreso a.btn-secondary'), 0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   });
 
@@ -502,13 +506,14 @@ test.describe('/libro from Argentina after the pre-order closes', () => {
     const primary = page.locator('.book-hero-actions .btn-primary');
     await expect(primary).toHaveAttribute('href', '#impreso');
     await expect(primary).toContainText('The printed book');
-    await expect(primary).toHaveAccessibleName(/rosario only/i);
+    await expect(primary).toHaveAccessibleName(/ships across argentina/i);
     await expect(primary).toContainText('ARS 35,000');
-    await expect(page.locator('#impreso-entrega dt')).toHaveText(['Delivery', 'After you pay']);
-    await expect(page.locator('#impreso a.btn')).toContainText('Buy on VT Security');
-    await expect(page.locator('#impreso a.btn')).toHaveAttribute('href', printFor());
+    await expect(page.locator('#impreso-entrega dt')).toHaveText(['Across Argentina', 'In Rosario']);
+    await expect(page.locator('#impreso a.btn')).toHaveText(['Buy on Mercado Libre', 'Buy in Rosario']);
+    await expect(page.locator('#impreso a.btn-primary')).toHaveAttribute('href', MERCADO_LIBRE);
+    await expect(page.locator('#impreso a.btn-secondary')).toHaveAttribute('href', printFor());
     await expect(page.locator('#lista a.btn')).toHaveAttribute('href', WAITLIST);
-    await expect(page.locator('main')).not.toContainText(/pre-order|30,000|USD|PayPal|Mercado Libre/i);
+    await expect(page.locator('main')).not.toContainText(/pre-order|30,000|USD|PayPal|rosario only/i);
     await expect(page.locator('#librerias h2')).toHaveText('In bookstores in Rosario');
     await expect(page.locator('#librerias li')).toHaveCount(5);
   });
@@ -522,7 +527,8 @@ test.describe('/libro from Argentina after the pre-order closes', () => {
 
     await page.clock.setFixedTime(new Date('2026-12-16T03:00:00Z')); // 16 Dec, 00:00 in Argentina
     await page.reload();
-    await expect(page.locator('#impreso a.btn')).toHaveAttribute('href', printFor('muestra-linkedin'));
+    await expect(page.locator('#impreso a.btn-primary')).toHaveAttribute('href', MERCADO_LIBRE);
+    await expect(page.locator('#impreso a.btn-secondary')).toHaveAttribute('href', printFor('muestra-linkedin'));
     await expect(page.locator('#preventa')).toHaveCount(0);
   });
 });
