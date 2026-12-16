@@ -23,6 +23,8 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import charts  # noqa: E402
 ROBOTS = '<meta name="robots" content="noindex,nofollow,noarchive">'
 DECK = 'uai-defensa-trabajo-final-2026'
 BACK = re.compile(r'<a class="vt-back-to-talk"[^>]*>[^<]*</a>')
@@ -56,6 +58,17 @@ def main() -> None:
     page = page.replace('__SLUG__', slug)
     assert '__' + 'SLUG' not in page and '/*__' not in page
     (site / 'index.html').write_text(page)
+
+    # The business plan in detail, at /p/<slug>/negocio: the figures of points 1 to 9 of the document, with charts
+    # drawn from the same tables (charts.py). The page links to it from its business section.
+    biz = (HERE / 'negocio.src.html').read_text()
+    for key, draw in charts.CHARTS.items():
+        mark = f'<!--C:{key}-->'
+        assert biz.count(mark) == 1, key
+        biz = biz.replace(mark, draw())
+    biz = biz.replace('/*__PIXEL__*/', (HERE / 'pixel.css').read_text()).replace('__SLUG__', slug)
+    assert '<!--C:' not in biz and '__' + 'SLUG' not in biz and '/*__' not in biz
+    (site / 'negocio.html').write_text(biz)
 
     # The deck of the defense, from its public copy: the speaker notes are already out of it (they are the talk's
     # script, not something to hand out) and the site's tests read that copy. Here it loses the link back to the
