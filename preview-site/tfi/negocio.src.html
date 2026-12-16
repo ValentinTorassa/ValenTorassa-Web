@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="color-scheme" content="dark">
+<title>blackice · El negocio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ededed' d='M16 2L28 9V23L16 30L4 23V18H16V14H4V9Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/*__PIXEL__*/
+:root{
+  --bg:#000;--card:#0a0a0a;--raise:#141414;--fg:#ededed;--muted:#a1a1a1;--faint:#6e6e6e;--line:#1f1f1f;--line2:#333;
+  --sans:'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --pixel:'Geist Pixel Square','Geist Mono',ui-monospace,monospace;
+  color-scheme:dark
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--fg);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
+a:hover{text-decoration-color:var(--fg)}
+:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+.bar{position:sticky;top:0;z-index:9;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:400 20px/1 var(--pixel);color:var(--fg);text-decoration:none}
+.brand svg{width:22px;height:22px;fill:var(--fg)}
+.bar nav{display:flex;gap:4px 18px;flex-wrap:wrap;font:400 13px/1 var(--mono)}
+.bar nav a{color:var(--muted);text-decoration:none;padding:6px 0}
+.bar nav a:hover{color:var(--fg)}
+
+.hero{padding-block:64px 40px}
+.eyebrow{font:400 13px/1 var(--mono);color:var(--muted);margin:0 0 18px}
+h1{font:400 clamp(52px,10vw,104px)/1 var(--pixel);margin:0 0 22px;letter-spacing:-.01em}
+.lede{font-size:clamp(19px,2.4vw,23px);line-height:1.45;color:var(--fg);max-width:40ch;margin:0 0 12px}
+.by{color:var(--muted);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.chip{font:400 13px/1 var(--mono);padding:8px 12px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);text-decoration:none}
+
+section{padding-block:52px;border-top:1px solid var(--line)}
+h2{font:400 clamp(28px,4vw,40px)/1.1 var(--pixel);margin:0 0 24px}
+h3{font:500 17px/1.3 var(--sans);margin:0 0 8px}
+p{margin:0 0 12px}
+.say{font-size:clamp(18px,2vw,20px);line-height:1.5;max-width:56ch;margin:0 0 28px}
+.note{font:400 13px/1.5 var(--mono);color:var(--faint);margin:20px 0 0;max-width:90ch}
+
+.rows{list-style:none;margin:28px 0 0;padding:0}
+.rows li{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.rows li:last-child{border-bottom:1px solid var(--line)}
+.rows .k{font:400 14px/1.5 var(--mono);color:var(--fg)}
+.rows .v{color:var(--muted)}
+.group{margin-top:40px}
+.group:first-of-type{margin-top:0}
+.group h3{font:400 13px/1 var(--mono);color:var(--faint);margin:0}
+.group .rows{margin-top:12px}
+
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 30px}
+.stat{border-top:1px solid var(--line2);padding-top:14px;min-width:0}
+.stat .v{display:block;font:400 clamp(40px,5.5vw,60px)/1 var(--pixel);font-variant-numeric:tabular-nums}
+.stat .l{display:block;margin-top:10px;color:var(--muted);font-size:15px}
+
+.list{list-style:none;margin:0;padding:0}
+.list li{position:relative;padding:10px 0 10px 22px;border-top:1px solid var(--line);color:var(--muted)}
+.list li:last-child{border-bottom:1px solid var(--line)}
+.list li::before{content:"";position:absolute;left:2px;top:20px;width:8px;height:8px;background:var(--line2);border-radius:2px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px}
+.cols > div{min-width:0}
+.cols h3{font:400 13px/1 var(--mono);color:var(--faint);margin-bottom:12px}
+
+.tw{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:12px 0 12px 16px;border-top:1px solid var(--line);text-align:right;font:400 14px/1.4 var(--mono);color:var(--muted);white-space:nowrap}
+th:first-child,td:first-child{padding-left:0;text-align:left;white-space:normal}
+td:first-child{font-family:var(--sans);font-size:15px;color:var(--fg)}
+thead th{font-size:13px;color:var(--faint);border-top:0}
+tbody tr:last-child td{border-bottom:1px solid var(--line)}
+tr.sum td{color:var(--fg)}
+tr.sub td:first-child{padding-left:16px;color:var(--muted)}
+
+footer{border-top:1px solid var(--line);padding-block:28px 48px;font:400 13px/1.6 var(--mono);color:var(--faint)}
+footer p{margin:0 0 6px}
+
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rows li{grid-template-columns:minmax(0,1fr);gap:2px}}
+@media (max-width:480px){.stats{grid-template-columns:minmax(0,1fr)}.bar nav{display:none}}
+
+.chart{margin-top:16px;overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:640px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:24px;font:400 13px/1 var(--mono);color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px}
+.sw.line{width:18px;height:0;border-top:2px solid;border-radius:0}
+.sw.dash{border-top-style:dashed}
+.ct{font:400 13px/1 var(--mono);color:var(--faint);margin:40px 0 0}
+#tip{position:fixed;left:0;top:0;pointer-events:none;z-index:20;background:var(--raise);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font:400 13px/1.3 var(--mono);color:var(--fg);opacity:0}
+.by a{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
+.foda{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
+.foda > div{padding:20px 24px 22px 0;border-bottom:1px solid var(--line);min-width:0}
+.foda > div:nth-child(odd){border-right:1px solid var(--line)}
+.foda > div:nth-child(even){padding-left:24px}
+.foda h3,.canvas h3{font:400 13px/1 var(--mono);color:var(--faint);margin:0 0 12px}
+.plain{list-style:none;margin:0;padding:0}
+.plain li{color:var(--muted);padding:3px 0}
+.canvas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.canvas > div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px;min-width:0}
+.canvas p{color:var(--muted);font-size:14px;margin:0 0 8px}
+.cv-soc{grid-column:1/3;grid-row:1/3}.cv-act{grid-column:3/5;grid-row:1}.cv-rec{grid-column:3/5;grid-row:2}
+.cv-pro{grid-column:5/7;grid-row:1/3}.cv-rel{grid-column:7/9;grid-row:1}.cv-can{grid-column:7/9;grid-row:2}
+.cv-seg{grid-column:9/11;grid-row:1/3}.cv-cos{grid-column:1/6;grid-row:3}.cv-ing{grid-column:6/11;grid-row:3}
+.quote{font-size:clamp(20px,2.4vw,24px);line-height:1.45;max-width:46ch;margin:0 0 8px;padding-left:18px;border-left:2px solid var(--line2)}
+@media (max-width:860px){.foda,.canvas{grid-template-columns:minmax(0,1fr)}.foda > div{padding:18px 0!important;border-right:0!important}.canvas > div{grid-column:auto!important;grid-row:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#inicio"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2L28 9V23L16 30L4 23V18H16V14H4V9Z"/></svg>blackice</a>
+    <nav aria-label="Secciones">
+      <a href="#pregunta">pregunta</a><a href="#foda">foda</a><a href="#oferta">oferta</a><a href="#mercado">mercado</a><a href="#resultados">resultados</a><a href="#flujo">flujo</a><a href="#escenarios">escenarios</a><a href="#riesgo">riesgo</a><a href="#canvas">canvas</a><a href="#marketing">marketing</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero" id="inicio">
+    <p class="eyebrow">trabajo final de ingeniería · uai · 2026 · plan de negocios</p>
+    <h1>El negocio</h1>
+    <p class="lede">Una línea de investigación aplicada con servicios de transferencia: talleres, diagnósticos, pilotos y acompañamiento. Sin venta de licencias.</p>
+    <p class="by">Valentín Torassa Colombero. Puntos 1 a 9 del documento, versión 1.13 del 24 de noviembre de 2026. <a href="/p/__SLUG__">La página del proyecto</a>.</p>
+    <div class="chips">
+      <span class="chip">usd constantes de octubre de 2026</span>
+      <span class="chip">tres ejercicios: 2027 a 2029</span>
+      <span class="chip">fondos propios, sin deuda</span>
+      <span class="chip">precios de referencia</span>
+    </div>
+  </div>
+
+  <section id="pregunta">
+    <div class="wrap">
+      <h2>La pregunta</h2>
+      <p class="say">El punto 8 no evalúa blackice como producto. Evalúa si el frente de servicios (P4) paga sus costos, con el tiempo del autor incluido, y deja un excedente. La investigación, los aportes, la plataforma abierta y la difusión no se financian con esos ingresos ni dependen de ellos.</p>
+      <div class="stats">
+        <div class="stat"><span class="v">1.938</span><span class="l">dólares de VAN, a una tasa de corte real del 18,5 %</span></div>
+        <div class="stat"><span class="v">45,5 %</span><span class="l">de TIR</span></div>
+        <div class="stat"><span class="v">2.952</span><span class="l">dólares de inversión inicial</span></div>
+        <div class="stat"><span class="v">1,9</span><span class="l">años de repago; 2,2 con flujos descontados</span></div>
+        <div class="stat"><span class="v">26.610</span><span class="l">dólares de ventas en los tres ejercicios</span></div>
+        <div class="stat"><span class="v">2,0</span><span class="l">horas por semana de prestación para el equilibrio</span></div>
+      </div>
+      <p class="note">La hora del autor se imputa a USD 12 como costo de oportunidad. Sin ese cargo, el VAN mediría el valor de su trabajo y no el del proyecto. Tipo de cambio: ARS 1.550 por dólar (BNA vendedor, cierre de octubre de 2026). Todas las cifras salen de modelo/modelo_financiero.py, que calcula mes a mes los 36 meses. La oferta todavía no se vendió de forma sostenida: los importes son supuestos de evaluación.</p>
+    </div>
+  </section>
+
+
+  <section id="foda">
+    <div class="wrap">
+      <h2>FODA</h2>
+      <p class="say">La capacitación genérica en contenedores está saturada. La intersección de software libre, seguridad y formación abierta en español tiene menos oferta local. Es atractiva si se sostiene la evidencia técnica y no se promete más de lo que permite la capacidad inicial.</p>
+      <div class="foda">
+        <div>
+          <h3>fortalezas</h3>
+          <ul class="plain">
+            <li>Cuatro trabajos académicos conectados: WICC y tres CACIC.</li>
+            <li>Evidencia en dos ecosistemas: PR integrado en Podman y parches SRU en Ubuntu.</li>
+            <li>Plataforma propia con audiencia: 32 laboratorios y más de 1.500 visitantes en 30 días.</li>
+            <li>Vinculación con la UAI, dirección de investigación y bajo costo por software libre.</li>
+            <li>Política clara frente al uso de LLMs.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>oportunidades</h3>
+          <ul class="plain">
+            <li>Adopción de software libre en pymes y sector público.</li>
+            <li>Presión de seguridad sobre la cadena de suministro.</li>
+            <li>Migración de Docker a Podman y demanda de capacitación rootless.</li>
+            <li>Escasez de material técnico abierto en español.</li>
+            <li>Portfolios verificables y espacios de extensión universitaria.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>debilidades</h3>
+          <ul class="plain">
+            <li>Etapa inicial sin pilotos pagos validados.</li>
+            <li>Capacidad operativa de una sola persona.</li>
+            <li>Marca todavía no instalada.</li>
+            <li>Dependencia de los tiempos de revisión upstream.</li>
+            <li>Sin presupuesto relevante de marketing.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>amenazas</h3>
+          <ul class="plain">
+            <li>Competidores con respaldo corporativo.</li>
+            <li>Volatilidad macroeconómica.</li>
+            <li>Contenido gratuito o generado automáticamente.</li>
+            <li>Cambios regulatorios e impositivos.</li>
+            <li>Concentración en plataformas gestionadas y cerradas.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="group" style="margin-top:44px">
+        <h3>estrategias (3.2)</h3>
+        <ul class="rows">
+          <li><span class="k">fo · ofensiva</span><span class="v">Usar la producción académica para posicionarse temprano: difundir papers, laboratorios y PRs en GitHub, Open Security Labs y redes profesionales.</span></li>
+          <li><span class="k">fa · defensiva</span><span class="v">Diferenciarse de los competidores corporativos con trazabilidad académica y aportes reales: publicar bitácoras y evidencia de revisión.</span></li>
+          <li><span class="k">do · reorientación</span><span class="v">Suplir la falta de pilotos pagos con publicación abierta y difusión por canales propios. El taller en la cátedra queda para después.</span></li>
+          <li><span class="k">da · supervivencia</span><span class="v">Mantener el alcance acotado: no aceptar pilotos largos hasta validar la capacidad operativa.</span></li>
+        </ul>
+      </div>
+      <div class="group">
+        <h3>competencia (2.2.1)</h3>
+        <ul class="rows">
+          <li><span class="k">red hat</span><span class="v">Capacitación oficial: alto reconocimiento, precio elevado, foco enterprise.</span></li>
+          <li><span class="k">cursos masivos</span><span class="v">Bajo costo, foco en Docker, calidad variable y poca trazabilidad académica.</span></li>
+          <li><span class="k">consultoras devops</span><span class="v">Capacidad comercial alta, foco en Kubernetes y cloud, no necesariamente en Podman rootless.</span></li>
+          <li><span class="k">comunidades técnicas</span><span class="v">Contenido gratuito y valioso, sin estructura de servicio ni acompañamiento sostenido.</span></li>
+          <li><span class="k">plataformas de seguridad</span><span class="v">Buena didáctica, pero pagas, en inglés y con laboratorios cerrados. No hay un equivalente abierto en español.</span></li>
+        </ul>
+      </div>
+      <p class="note">Puntos 2.2 y 3. Figura 3: Cuadro FODA de la línea de transferencia en software libre y seguridad.</p>
+    </div>
+  </section>
+
+  <section id="oferta">
+    <div class="wrap">
+      <h2>Qué se ofrece</h2>
+      <p class="say">Los materiales se publican abiertos, así que no se cobra el acceso. Se cobra el acompañamiento: la instancia guiada, el diagnóstico y la adaptación a cada equipo. El precio es por paquete, no por hora.</p>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Paquete</th><th>Horas autor</th><th>Horas revisor</th><th>Costo directo</th><th>Precio</th><th>USD por hora autor</th></tr></thead>
+          <tbody>
+            <tr><td>Taller introductorio</td><td>10</td><td>0</td><td>135</td><td>450</td><td>45,0</td></tr>
+            <tr><td>Diagnóstico técnico</td><td>18</td><td>4</td><td>326</td><td>1.000</td><td>55,6</td></tr>
+            <tr><td>Piloto corto, hasta 4 semanas</td><td>28</td><td>8</td><td>556</td><td>1.600</td><td>57,1</td></tr>
+            <tr><td>Acompañamiento, abono mensual</td><td>4</td><td>0</td><td>48</td><td>180</td><td>45,0</td></tr>
+            <tr><td>Taller de validación</td><td>10</td><td>0</td><td>135</td><td>0</td><td>–</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Tabla 25. USD netos de IVA. El costo directo suma las horas del autor a USD 12, las del revisor a USD 25 y el entorno de laboratorio. El taller de validación es un precio cero deliberado: se dicta una vez por año en una cátedra a cambio de una devolución escrita. No se publican tarifas antes del primer piloto; la tarifa real sale de su costo medido. Como comparable, el curso oficial de Red Hat sobre Podman (DO188) cuesta entre USD 2.279 y 3.525 por participante; un taller de esta propuesta, USD 450 por cohorte.</p>
+    </div>
+  </section>
+
+  <section id="mercado">
+    <div class="wrap">
+      <h2>A quién</h2>
+      <p class="say">Primero lo académico, donde la devolución sirve para mejorar los laboratorios. Después, pymes con base Linux que ya usan contenedores.</p>
+      <div class="group">
+        <h3>mercado meta: los filtros</h3>
+        <p class="quote" style="margin-top:16px">Estudiantes avanzados, perfiles junior y docentes de materias técnicas que necesitan material reproducible para aprender Linux, seguridad, contenedores rootless y contribución a software libre; y, en segunda instancia, equipos PyME con base Linux que ya utilizan contenedores y necesitan ordenar su adopción de Podman o el mantenimiento de seguridad de sus dependencias.</p>
+        <p class="note" style="margin-top:8px">El segmento objetivo inicial, tal como lo define el punto 4.5.</p>
+        <ul class="rows">
+          <li><span class="k">geografía</span><span class="v">Desde Rosario, con cobertura inicial en Santa Fe, Rosario y Buenos Aires (2.1.1). Talleres en línea y diagnósticos remotos (1.1).</span></li>
+          <li><span class="k">tipo de cliente</span><span class="v">B2B y B2I: empresas e instituciones (1.1).</span></li>
+          <li><span class="k">criterio de corte</span><span class="v">La cercanía con el problema técnico y la utilidad de la transferencia, no solo la capacidad de pago (4.1).</span></li>
+          <li><span class="k">pymes</span><span class="v">Entran las que ya usan contenedores en servidores Linux. Quedan fuera las que no usan contenedores: educarlas desde cero cuesta mucho y diluye el foco (4.2).</span></li>
+          <li><span class="k">personas</span><span class="v">Estudiantes avanzados de sistemas, perfiles backend junior y DevOps iniciales (4.2).</span></li>
+          <li><span class="k">prioridad</span><span class="v">Tres criterios por segmento: atractivo comercial, facilidad de acceso y valor académico (Tabla 6).</span></li>
+          <li><span class="k">orden</span><span class="v">Primero lo académico, para validar materiales y capacidad operativa; después las pymes Linux (4.5).</span></li>
+          <li><span class="k">límite</span><span class="v">Las horas del autor: el frente de servicios usa como máximo la mitad (Tablas 24 y 36).</span></li>
+          <li><span class="k">en qué se basa</span><span class="v">En la cercanía con el problema y en la etapa del proyecto, que primero tiene que validar materiales. La evidencia es la audiencia medida: más de 1.500 visitantes únicos en 30 días en Open Security Labs y una transmisión con más de 1.000 espectadores (Tabla 10).</span></li>
+        </ul>
+        <p class="note">El documento no tiene un estudio de demanda ni un cálculo del tamaño del mercado (6.4.4 y 9.2). Lo que comprueba es que la demanda necesaria sea plausible: el escenario base de 2028 necesita nueve contrataciones pagas, menos de una por cada mil visitas anuales si se mantiene la audiencia de Open Security Labs. El supuesto crítico es la conversión, sobre todo en pymes, no el tamaño.</p>
+      </div>
+      <div class="group">
+        <h3>segmentos y prioridad (tabla 6)</h3>
+        <ul class="rows">
+          <li><span class="k">estudiantes y juniors</span><span class="v">Prioridad alta: permiten validar talleres y laboratorios. Atractivo comercial medio, acceso alto.</span></li>
+          <li><span class="k">instituciones</span><span class="v">Prioridad alta: alinean con la materia y la dirección de investigación. Pagan a 60 días.</span></li>
+          <li><span class="k">pymes linux</span><span class="v">Prioridad media-alta, después de validar el material. Atractivo comercial alto. Ciclo de decisión de 4 a 8 semanas.</span></li>
+          <li><span class="k">pymes sin contenedores</span><span class="v">Prioridad baja: requieren educación básica, fuera del foco.</span></li>
+        </ul>
+      </div>
+      <div class="group">
+        <h3>lo que ya hay (tabla 10)</h3>
+        <ul class="rows">
+          <li><span class="k">open security labs</span><span class="v">Seis rutas y 32 laboratorios. Más de 1.500 visitantes únicos en 30 días y tres contribuyentes externos con pull requests integrados.</span></li>
+          <li><span class="k">transmisión en vivo</span><span class="v">Más de 1.000 espectadores, con un pico de 160 simultáneos. 4.500 reproducciones al 2 de agosto de 2026.</span></li>
+        </ul>
+      </div>
+      <p class="note">Son registros públicos, no proyecciones. Las cantidades de ventas del punto 8 son supuestos de evaluación, limitados por las horas que el autor confirmó.</p>
+    </div>
+  </section>
+
+  <section id="resultados">
+    <div class="wrap">
+      <h2>Ventas y resultados</h2>
+<!--C:ventas-->
+      <p class="ct">estado de resultados (tabla 32)</p>
+      <div class="tw">
+        <table>
+          <thead><tr><th>USD</th><th>2027</th><th>2028</th><th>2029</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr><td>Ventas</td><td>5.130</td><td>9.610</td><td>11.870</td><td>26.610</td></tr>
+            <tr><td>Costos variables</td><td>−2.134</td><td>−3.762</td><td>−4.577</td><td>−10.473</td></tr>
+            <tr class="sum"><td>Contribución marginal</td><td>2.996</td><td>5.848</td><td>7.293</td><td>16.137</td></tr>
+            <tr><td>Costos fijos</td><td>−2.414</td><td>−2.414</td><td>−2.414</td><td>−7.242</td></tr>
+            <tr><td>Amortizaciones</td><td>−634</td><td>−634</td><td>−634</td><td>−1.902</td></tr>
+            <tr class="sum"><td>Resultado antes de Ganancias</td><td>−52</td><td>2.800</td><td>4.245</td><td>6.993</td></tr>
+            <tr><td>Ganancias (35 %)</td><td>0</td><td>−962</td><td>−1.486</td><td>−2.448</td></tr>
+            <tr class="sum"><td>Resultado neto</td><td>−52</td><td>1.838</td><td>2.759</td><td>4.545</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="group">
+        <h3>de dónde salen las ventas (tabla 26)</h3>
+<!--C:paquetes-->
+        <ul class="rows">
+          <li><span class="k">talleres</span><span class="v">3 por año: 1.350 por año, 4.050 en total.</span></li>
+          <li><span class="k">diagnósticos</span><span class="v">2, 2 y 3: 7.000 en total.</span></li>
+          <li><span class="k">pilotos</span><span class="v">1, 2 y 2: 8.000 en total.</span></li>
+          <li><span class="k">acompañamiento</span><span class="v">1, 17 y 24 meses de abono: 7.560 en total. Un cliente desde diciembre de 2027 y otro desde agosto de 2028.</span></li>
+        </ul>
+      </div>
+      <div class="group">
+        <h3>a dónde va cada dólar de ventas, 2027 a 2029</h3>
+<!--C:reparto-->
+        <p class="note">Calculado con los totales de la Tabla 32: 26.610 de ventas.</p>
+      </div>
+      <p class="note">Tablas 26 y 32. Régimen general como persona humana, alícuota del 35 %: el resultado no depende de la forma jurídica que se elija. 2027 cierra con un quebranto de USD 52 que se traslada a 2028. Con monotributo, el VAN sube a USD 4.243 y la TIR a 73,9 %; la evaluación conserva el régimen general porque es el más exigente.</p>
+    </div>
+  </section>
+
+  <section id="inversion">
+    <div class="wrap">
+      <h2>Inversión</h2>
+      <p class="say">USD 2.952 con fondos propios. Es baja porque los activos principales de la línea ya existen y son abiertos: laboratorios, publicaciones y aportes upstream.</p>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Concepto</th><th>Vida útil</th><th>USD</th></tr></thead>
+          <tbody>
+            <tr class="sum"><td>Activos fijos</td><td></td><td>850</td></tr>
+            <tr class="sub"><td>Servidor de laboratorio dedicado (32 GB RAM, 1 TB NVMe)</td><td>3 años</td><td>750</td></tr>
+            <tr class="sub"><td>Disco externo de respaldo cifrado (2 TB)</td><td>3 años</td><td>100</td></tr>
+            <tr class="sum"><td>Activos diferidos</td><td></td><td>1.052</td></tr>
+            <tr class="sub"><td>Estudios legales: contrato, confidencialidad y licencias</td><td>3 años</td><td>300</td></tr>
+            <tr class="sub"><td>Inscripción fiscal y asesoramiento contable</td><td>3 años</td><td>120</td></tr>
+            <tr class="sub"><td>Capacitación en facilitación y dictado</td><td>3 años</td><td>200</td></tr>
+            <tr class="sub"><td>Puesta en marcha del catálogo (36 h del autor)</td><td>3 años</td><td>432</td></tr>
+            <tr class="sum"><td>Capital de trabajo</td><td>se recupera</td><td>1.050</td></tr>
+            <tr class="sum"><td>Inversión total</td><td></td><td>2.952</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Tabla 30. El capital de trabajo cubre el peor saldo acumulado dentro del año: USD −1.016 en mayo de 2027, porque los costos empiezan en enero y las primeras cobranzas llegan en abril. El software es libre y el equipo de transmisión ya existe.</p>
+    </div>
+  </section>
+
+  <section id="flujo">
+    <div class="wrap">
+      <h2>Flujo de fondos</h2>
+<!--C:flujo-->
+      <p class="ct">tablas 40 y 41</p>
+      <div class="tw">
+        <table>
+          <thead><tr><th>USD constantes</th><th>Inicio 2027</th><th>2027</th><th>2028</th><th>2029</th></tr></thead>
+          <tbody>
+            <tr class="sum"><td>Flujo de fondos del proyecto</td><td>−2.952</td><td>97</td><td>3.289</td><td>4.103</td></tr>
+            <tr><td>Acumulado</td><td>−2.952</td><td>−2.855</td><td>434</td><td>4.537</td></tr>
+            <tr><td>Descontado al 18,5 %</td><td>−2.952</td><td>82</td><td>2.342</td><td>2.466</td></tr>
+            <tr class="sum"><td>Acumulado descontado</td><td>−2.952</td><td>−2.870</td><td>−528</td><td>1.938</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cols" style="margin-top:44px">
+        <div>
+          <h3>tasa de corte (tabla 37)</h3>
+          <ul class="list">
+            <li>Bono del Tesoro de EE. UU. a 10 años: 5,0 %</li>
+            <li>Prima de mercado con beta 1: 4,5 %</li>
+            <li>Riesgo país: 7,0 %</li>
+            <li>Prima específica por escala, una sola persona e iliquidez: 5,0 %</li>
+            <li>21,5 % nominal en dólares; con 2,5 % de inflación en dólares, 18,5 % real</li>
+          </ul>
+        </div>
+        <div>
+          <h3>punto de equilibrio (tabla 42)</h3>
+          <ul class="list">
+            <li>2027: equilibrio en 5.219, ventas de 5.130. Margen de seguridad −1,7 %.</li>
+            <li>2028: equilibrio en 5.008, ventas de 9.610. Margen 47,9 %.</li>
+            <li>2029: equilibrio en 4.961, ventas de 11.870. Margen 58,2 %.</li>
+            <li>Sobre doce meses móviles, el equilibrio llega en enero de 2028.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="group" style="margin-top:44px">
+        <h3>2027 por trimestre (tabla 39)</h3>
+<!--C:trimestres-->
+      </div>
+      <p class="note">Tablas 40 y 41. El beta y la prima específica son supuestos: no se encontró un beta sectorial verificable. La caja nunca queda negativa: el mínimo mensual es de USD 34, en mayo de 2027, y al cierre de 2029 acumula USD 6.822.</p>
+    </div>
+  </section>
+
+  <section id="escenarios">
+    <div class="wrap">
+      <h2>Escenarios</h2>
+<!--C:escenarios-->
+      <p class="ct">tabla 44</p>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Escenario</th><th>Ventas 2027–2029</th><th>VAN</th><th>TIR</th><th>Repago</th></tr></thead>
+          <tbody>
+            <tr><td>Optimista: precios 10 % más altos y dos talleres extra por año desde 2028</td><td>32.043</td><td>3.737</td><td>69,6 %</td><td>1,5 años</td></tr>
+            <tr class="sum"><td>Base</td><td>26.610</td><td>1.938</td><td>45,5 %</td><td>1,9 años</td></tr>
+            <tr><td>Pesimista 1: el primer servicio pago se demora y convierte menos</td><td>14.140</td><td>−2.293</td><td>negativa</td><td>no se recupera</td></tr>
+            <tr><td>Pesimista 2: sin demanda pyme y con presión de precio</td><td>4.480</td><td>−6.873</td><td>negativa</td><td>no se recupera</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="group">
+        <h3>sensibilidad del base (tabla 45)</h3>
+<!--C:sensibilidad-->
+        <ul class="rows">
+          <li><span class="k">el van se anula</span><span class="v">Con precios 16 % más bajos, con 25 % menos de volumen o con la hora del autor a USD 16,1.</span></li>
+          <li><span class="k">precios ±20 %</span><span class="v">VAN de −446 y de 4.287.</span></li>
+          <li><span class="k">volumen ±20 %</span><span class="v">VAN de 388 y de 3.473.</span></li>
+          <li><span class="k">tasa ±5 puntos</span><span class="v">VAN de 1.461 y de 2.493.</span></li>
+        </ul>
+      </div>
+      <p class="note">Tablas 43 a 45. Es rentable en el base y en el optimista, y no en los pesimistas. El margen es estrecho; lo que lo sostiene es el bajo monto en riesgo y la reversibilidad. La variable crítica es la conversión de la demanda pyme en pilotos y acompañamientos.</p>
+    </div>
+  </section>
+
+  <section id="riesgo">
+    <div class="wrap">
+      <h2>Si sale mal</h2>
+      <div class="cols">
+        <div>
+          <h3>alertas (tabla 46)</h3>
+          <ul class="list">
+            <li>Ventas acumuladas por debajo del 70 % del presupuesto al cierre de un trimestre.</li>
+            <li>Ningún servicio pago al 30 de junio de 2027.</li>
+            <li>Instituciones que pagan a más de 90 días en dos talleres seguidos.</li>
+            <li>Caja por debajo de USD 525, la mitad del capital de trabajo.</li>
+            <li>Horas de P4 por encima del tope en un mes.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>contingencia</h3>
+          <ul class="list">
+            <li>Monotributo desde 2028.</li>
+            <li>La mitad de las horas fijas del autor desde octubre de 2027.</li>
+            <li>50 % de anticipo en diagnósticos y pilotos.</li>
+            <li>Talleres en cohortes abiertas, cobrados al contado.</li>
+            <li>Sin viajes desde 2028. No se toma deuda.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="group" style="margin-top:44px">
+        <h3>resultado y salida</h3>
+        <ul class="rows">
+          <li><span class="k">pesimista 1 con contingencia</span><span class="v">El VAN pasa de −2.293 a −623, la TIR llega a 12,3 % y la inversión se recupera en 2,6 años. No lo vuelve rentable, pero recupera el capital.</span></li>
+          <li><span class="k">cuándo se cierra</span><span class="v">Dos trimestres seguidos bajo el equilibrio después de la contingencia, o sin demanda pyme a fines de 2027.</span></li>
+          <li><span class="k">cuánto se pierde</span><span class="v">Si se cierra a fines de 2027 en el pesimista 2: USD 3.709 de pérdida económica, de los que 1.944 son horas imputadas del autor. En efectivo, USD 1.765, neto de vender el servidor por USD 340.</span></li>
+        </ul>
+      </div>
+      <p class="note">Puntos 8.11 y 8.12. La salida es ordenada: no se toman encargos nuevos, se cumple lo contratado y lo que puede ser público se publica en Open Security Labs. La investigación y los aportes siguen igual.</p>
+    </div>
+  </section>
+
+  <section id="factibilidad">
+    <div class="wrap">
+      <h2>Capacidad y factibilidad</h2>
+<!--C:horas-->
+      <p class="ct">tabla 36</p>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Horas de P4 del autor</th><th>Usadas</th><th>Tope</th><th>Uso anual</th></tr></thead>
+          <tbody>
+            <tr><td>2027</td><td>240</td><td>338</td><td>71 %</td></tr>
+            <tr><td>2028</td><td>296</td><td>416</td><td>71 %</td></tr>
+            <tr><td>2029</td><td>342</td><td>416</td><td>82 %</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Tabla 36. El tope de P4 es la mitad de las horas que el autor confirmó (12 por semana en la primera mitad de 2027 y 16 desde el cuarto trimestre). Ningún mes lo supera; el modelo lo verifica y se detiene si un escenario lo excede.</p>
+      <div class="group" style="margin-top:44px">
+        <h3>factibilidades (tabla 51)</h3>
+        <ul class="rows">
+          <li><span class="k">técnica</span><span class="v">Factible. Falta incorporar el entorno aislado antes del primer diagnóstico.</span></li>
+          <li><span class="k">comercial</span><span class="v">Factible a escala acotada. Falta validar la conversión pyme con el primer diagnóstico (2027).</span></li>
+          <li><span class="k">administrativa</span><span class="v">Factible. Falta formalizar el revisor externo por proyecto.</span></li>
+          <li><span class="k">legal</span><span class="v">Factible. Antes del primer servicio pago hay que elegir la forma de contratación y tener el modelo de contrato.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="canvas">
+    <div class="wrap">
+      <h2>Business Model Canvas</h2>
+      <div class="canvas">
+        <div class="cv-soc"><h3>socios clave</h3><p>Cátedras de la facultad: cohortes reales y encuadre institucional.</p><p>Comunidades upstream: Podman y Debian revisan e integran los aportes.</p><p>Vercel y Vercel Labs: herramientas abiertas que blackice integra.</p><p>Revisor técnico externo.</p><p>Congresos: WICC y CACIC.</p></div>
+        <div class="cv-act"><h3>actividades clave</h3><p>Contribuir a proyectos de software libre.</p><p>Desarrollar y mantener blackice.</p><p>Preparar y revisar laboratorios y guías.</p><p>Dictar talleres, diagnósticos y pilotos.</p></div>
+        <div class="cv-rec"><h3>recursos clave</h3><p>Horas del autor.</p><p>Contribuciones aceptadas: evidencia pública.</p><p>blackice: software libre con 662 pruebas automáticas.</p><p>Paper WICC 2026 y borradores CACIC.</p><p>Equipo aislado y respaldo cifrado.</p></div>
+        <div class="cv-pro"><h3>propuesta de valor</h3><p>Material abierto y reproducible para aprender Linux, seguridad, contenedores rootless y contribución a software libre, en castellano.</p><p>Acompañamiento respaldado por aportes integrados y verificables, no declarados.</p><p>blackice: ver cada conexión nueva de la Mac y decidir.</p><p>Sin atar a un proveedor.</p></div>
+        <div class="cv-rel"><h3>relaciones</h3><p>Acompañamiento cercano por cohorte.</p><p>Devolución escrita en cada instancia.</p><p>Pocos casos de alto valor antes que muchos contactos.</p></div>
+        <div class="cv-can"><h3>canales</h3><p>Repositorio y sitio propios.</p><p>Institución educativa o empresa que convoca.</p><p>Comunidad de software libre y congresos.</p><p>Aula de la sede Rosario.</p></div>
+        <div class="cv-seg"><h3>segmentos</h3><p>Primero: estudiantes avanzados, perfiles junior y docentes de materias técnicas.</p><p>Después: pymes con base Linux que ya usan contenedores.</p></div>
+        <div class="cv-cos"><h3>estructura de costos</h3><p>Horas del autor (USD 12/h) y del revisor (USD 25/h); entornos temporales de laboratorio.</p><p>Fijos: contador USD 30/mes, servicios digitales USD 8/mes, dos viajes por año de USD 100 y aportes previsionales.</p><p>Inversión inicial: USD 2.952, con fondos propios y sin deuda.</p></div>
+        <div class="cv-ing"><h3>fuentes de ingresos</h3><p>Taller introductorio USD 450 · diagnóstico técnico USD 1.000 · piloto corto USD 1.600 · acompañamiento USD 180/mes.</p><p>Taller de validación a precio cero, a cambio de la devolución escrita.</p><p>Ventas: USD 5.130 (2027), 9.610 (2028) y 11.870 (2029). No se venden licencias: blackice y los materiales son libres.</p></div>
+      </div>
+      <p class="note">Anexo 11.6, Figura 36: Business Model Canvas de la línea, noviembre de 2026. Reemplaza al de mayo de 2026.</p>
+    </div>
+  </section>
+
+  <section id="linea">
+    <div class="wrap">
+      <h2>La línea</h2>
+      <p class="say">Lo que la línea ya tiene, y no depende de que el frente de servicios funcione.</p>
+      <ul class="rows">
+        <li><span class="k">podman</span><span class="v">PR #28637 integrado en containers/podman el 23 de junio de 2026.</span></li>
+        <li><span class="k">ubuntu</span><span class="v">Parches y debdiffs para libsoup3, libyaml-syck-perl y gdcm, con los bugs de Launchpad #2157576, #2157577 y #2157578.</span></li>
+        <li><span class="k">debian</span><span class="v">Cuatro cambios integrados por el equipo, en invesalius, pydicom y gdcm. Ninguno llegó todavía a una versión estable.</span></li>
+        <li><span class="k">open security labs</span><span class="v">En producción: seis rutas y 32 laboratorios.</span></li>
+        <li><span class="k">papers</span><span class="v">Uno presentado en WICC y tres enviados a CACIC 2026.</span></li>
+        <li><span class="k">vercel</span><span class="v">PR #137 en vercel-labs/deepsec, abierto. PR #1659 en vercel-labs/fx, cerrado sin integrar y retomado por su mantenedor en el #1747, abierto.</span></li>
+      </ul>
+      <p class="note">Tabla 2, al 2 de agosto de 2026; las filas de Debian, blackice y Vercel, al 17 de noviembre de 2026.</p>
+    </div>
+  </section>
+
+  <section id="blackice">
+    <div class="wrap">
+      <h2>blackice</h2>
+      <p class="say">La primera herramienta propia de la línea. Es software libre, Apache 2.0, y no se vende: entra al plan como activo del programa de aportes (P2) y como el caso donde ICONIX se aplica completo.</p>
+      <div class="stats">
+        <div class="stat"><span class="v">25</span><span class="l">versiones en 14 días, firmadas y notarizadas por Apple</span></div>
+        <div class="stat"><span class="v">662</span><span class="l">pruebas automáticas en 77 suites</span></div>
+        <div class="stat"><span class="v">29</span><span class="l">corridas registradas en una Mac real</span></div>
+        <div class="stat"><span class="v">447</span><span class="l">commits desde el 2 de noviembre</span></div>
+        <div class="stat"><span class="v">88</span><span class="l">pull requests integrados</span></div>
+        <div class="stat"><span class="v">10</span><span class="l">correcciones que salieron de la revisión con deepsec</span></div>
+      </div>
+      <p class="note">Sección 5.3.5, al 17 de noviembre de 2026, versión 1.1.1. Límites: las corridas son de una sola Mac, con macOS 27, y las hicieron sus autores.</p>
+    </div>
+  </section>
+
+  <section id="marketing">
+    <div class="wrap">
+      <h2>Marketing</h2>
+      <p class="quote">La línea de trabajo que conecta investigación académica con contribución real a software libre, y que entrega materiales reproducibles en lugar de recomendaciones genéricas.</p>
+      <p class="note" style="margin-top:8px">La posición buscada (6.3). El atributo que la sostiene es la verificabilidad: exige investigar y participar de la revisión de un proyecto abierto, y eso no escala con publicidad.</p>
+
+      <div class="group" style="margin-top:44px">
+        <h3>objetivos (tabla 11)</h3>
+        <ul class="rows">
+          <li><span class="k">o1</span><span class="v">Consolidar la línea como investigación citable, con los tres trabajos publicados o aceptados. Evidencia: constancias de WICC y CACIC.</span></li>
+          <li><span class="k">o2</span><span class="v">Sostener al menos una contribución aceptada en un proyecto de software libre de referencia. Evidencia: el PR integrado.</span></li>
+          <li><span class="k">o3</span><span class="v">Tener laboratorios reproducibles que terceros ejecuten sin el autor. Evidencia: repositorio con ejecución verificada.</span></li>
+          <li><span class="k">o4</span><span class="v">Validar los materiales con cohortes reales en dos contextos, cátedra y equipo técnico. Evidencia: devolución escrita.</span></li>
+          <li><span class="k">o5</span><span class="v">Producir un diagnóstico de contenedores que otros equipos puedan autoaplicar. Evidencia: checklist publicado y una aplicación documentada.</span></li>
+        </ul>
+        <p class="note">El plan de marketing no fija metas de facturación ni de cantidad de clientes (6.2). Las cantidades del punto 8 son supuestos para evaluar, no metas.</p>
+      </div>
+
+      <div class="group">
+        <h3>cobertura y participación (tabla 12)</h3>
+        <div class="tw">
+          <table>
+            <thead><tr><th>Dimensión</th><th style="text-align:left">Etapa inicial</th><th style="text-align:left">Consolidación</th></tr></thead>
+            <tbody>
+              <tr><td>Académica</td><td style="text-align:left;white-space:normal">Una cátedra de la propia facultad.</td><td style="text-align:left;white-space:normal">Varias materias de sistemas operativos, infraestructura e ingeniería de software.</td></tr>
+              <tr><td>Técnica</td><td style="text-align:left;white-space:normal">Un equipo pequeño en un piloto acotado.</td><td style="text-align:left;white-space:normal">Equipos de pymes tecnológicas de la región.</td></tr>
+              <tr><td>Comunitaria</td><td style="text-align:left;white-space:normal">Una contribución documentada.</td><td style="text-align:left;white-space:normal">Participación sostenida en la revisión del proyecto.</td></tr>
+              <tr><td>En el nicho</td><td style="text-align:left;white-space:normal">Presencia incipiente, sostenida por la publicación.</td><td style="text-align:left;white-space:normal">Referencia en castellano para adopción rootless.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="group">
+        <h3>frente a las alternativas (tabla 13)</h3>
+        <ul class="rows">
+          <li><span class="k">cursos y bootcamps</span><span class="v">Ofrecen contenido amplio y masivo. Acá el material es acotado, reproducible y con respaldo académico verificable.</span></li>
+          <li><span class="k">consultoría técnica</span><span class="v">Resuelve un problema puntual. Acá queda conocimiento documentado en el equipo, no dependencia del consultor.</span></li>
+          <li><span class="k">documentación oficial</span><span class="v">Es la referencia completa. Acá hay criterio de adopción y un recorrido guiado.</span></li>
+          <li><span class="k">blogs y video</span><span class="v">Acceso inmediato y gratuito. Acá cada afirmación remite a una fuente o a evidencia ejecutable.</span></li>
+        </ul>
+      </div>
+
+      <div class="cols" style="margin-top:44px">
+        <div>
+          <h3>producto (tabla 14)</h3>
+          <ul class="list">
+            <li>Guías de adopción: rootless, Quadlet y systemd. Documento público versionado.</li>
+            <li>Laboratorios: prácticas Go + Podman repetibles. Repositorio con instrucciones.</li>
+            <li>Talleres: instancia guiada por cohorte, presencial o remota.</li>
+            <li>Diagnóstico: informe con hallazgos y prioridades.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>qué no es (6.4.1)</h3>
+          <ul class="list">
+            <li>Una plataforma de software ni un servicio con suscripción.</li>
+            <li>Un bootcamp ni una certificación con validez formal.</li>
+            <li>Consultoría llave en mano ni soporte de producción.</li>
+            <li>Un reemplazo de la documentación oficial.</li>
+            <li>Un emprendimiento constituido: es una línea de investigación con salida de transferencia.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="group" style="margin-top:44px">
+        <h3>qué pesa en la decisión de adoptar (tabla 15)</h3>
+        <ul class="rows">
+          <li><span class="k">peso alto</span><span class="v">Reproducibilidad, evidencia pública y respaldo académico.</span></li>
+          <li><span class="k">peso medio</span><span class="v">Licencia abierta, idioma castellano, independencia de proveedor y costo de entrada.</span></li>
+        </ul>
+        <p class="note">No hay todavía un estudio de demanda con relevamiento sistemático de usuarios (6.4.4). Las hipótesis sobre disposición a adoptar y a pagar son conjeturas; validarlas es el objeto de los pilotos.</p>
+      </div>
+
+      <div class="group">
+        <h3>comunicación (tabla 17)</h3>
+        <ul class="rows">
+          <li><span class="k">congresos y papers</span><span class="v">Para la comunidad académica. La prueba es la evaluación por pares.</span></li>
+          <li><span class="k">repositorio y revisión</span><span class="v">Para la comunidad de software libre. La prueba es el cambio integrado.</span></li>
+          <li><span class="k">cátedras y talleres</span><span class="v">Para estudiantes y docentes. La prueba es el laboratorio que corre en clase.</span></li>
+          <li><span class="k">sitio del proyecto</span><span class="v">Para equipos técnicos y pymes. La prueba es el diagnóstico autoaplicable.</span></li>
+          <li><span class="k">paquete para docentes</span><span class="v">Para dirección y evaluadores. La prueba es el conjunto ordenado de artefactos.</span></li>
+        </ul>
+        <p class="note">Un solo mensaje: investigación aplicada con evidencia verificable. Sin publicidad paga.</p>
+      </div>
+
+      <div class="group">
+        <h3>el sitio: las siete c (tabla 18)</h3>
+        <ul class="rows">
+          <li><span class="k">contexto</span><span class="v">Estética sobria y técnica, navegación plana, la lectura antes que el impacto.</span></li>
+          <li><span class="k">contenido</span><span class="v">Guías, laboratorios y publicaciones, fechados y versionados.</span></li>
+          <li><span class="k">comunidad</span><span class="v">La discusión va al repositorio y a los issues, donde queda registrada.</span></li>
+          <li><span class="k">personalización</span><span class="v">Recorridos para estudiante, docente y equipo técnico sobre el mismo material.</span></li>
+          <li><span class="k">comunicación</span><span class="v">Contacto institucional, sin captura de datos innecesaria.</span></li>
+          <li><span class="k">conexión</span><span class="v">Enlaces a la documentación oficial, a las actas y a la evidencia de contribución.</span></li>
+          <li><span class="k">comercio</span><span class="v">Mínimo y explícito: los paquetes se describen por alcance, sin carrito ni pago en línea.</span></li>
+        </ul>
+      </div>
+
+      <div class="cols" style="margin-top:44px">
+        <div>
+          <h3>distribución (tabla 19)</h3>
+          <ul class="list">
+            <li>Nivel 0, repositorio y sitio propios: canal principal, sin intermediarios.</li>
+            <li>Nivel 1, institución o empresa: convoca la cohorte y aporta el contexto de validación.</li>
+            <li>Nivel 2, comunidad y congresos: amplifican y legitiman.</li>
+            <li>Estrategia selectiva y abierta: el material, abierto; las instancias guiadas, en pocos casos de alto valor.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>just in time (6.7.6)</h3>
+          <ul class="list">
+            <li>El laboratorio se produce cuando la cohorte está confirmada.</li>
+            <li>Cada práctica fija sus versiones y registra la fecha de verificación.</li>
+            <li>En cada ciclo se revisa lo vigente y se retira lo que no se puede garantizar.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="group" style="margin-top:44px">
+        <h3>asociaciones (tabla 20)</h3>
+        <div class="tw">
+          <table>
+            <thead><tr><th>Socio</th><th style="text-align:left">Aporte</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td>Cátedras de la facultad</td><td style="text-align:left;white-space:normal">Cohortes reales y encuadre institucional.</td><td>existente</td></tr>
+              <tr><td>Comunidad upstream</td><td style="text-align:left;white-space:normal">Revisión técnica y legitimación de la contribución.</td><td>iniciado</td></tr>
+              <tr><td>Distribuciones Linux</td><td style="text-align:left;white-space:normal">Contexto de empaquetado y seguridad para los laboratorios.</td><td>existente</td></tr>
+              <tr><td>Vercel y Vercel Labs</td><td style="text-align:left;white-space:normal">Herramientas que blackice integra, revisión de aportes y créditos para la comunidad.</td><td>iniciado</td></tr>
+              <tr><td>Comunidades técnicas</td><td style="text-align:left;white-space:normal">Difusión y convocatoria a instancias abiertas.</td><td>a explorar</td></tr>
+              <tr><td>Pymes de la región</td><td style="text-align:left;white-space:normal">Caso real para piloto y devolución de campo.</td><td>a explorar</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="note">Punto 6 del documento: Plan de Marketing.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Fuente: Torassa_Valentin_E3-2C_v6.pdf, versión 1.13, puntos 1 a 9. Importes en dólares constantes de octubre de 2026, netos de IVA.</p>
+    <p>Valentín Torassa Colombero · UAI · 2026</p>
+  </div>
+</footer>
+
+
+<div id="tip" aria-hidden="true"></div>
+<script>
+const tip = document.getElementById('tip');
+document.addEventListener('pointermove', e => {
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if (!t) { tip.style.opacity = 0; return; }
+  tip.textContent = t.dataset.tip;
+  tip.style.opacity = 1;
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
+  const y = Math.min(e.clientY + 16, innerHeight - tip.offsetHeight - 8);
+  tip.style.transform = `translate(${x}px,${y}px)`;
+});
+</script>
+</body>
+</html>

@@ -15,6 +15,8 @@ The page for the professors of the final engineering project at UAI (blackice). 
 
 - `tfi/pagina.src.html`: the page. `__SLUG__` and `/*__PIXEL__*/` are filled in by the build.
 - `tfi/pixel.css`: Geist Pixel (SIL Open Font License), inlined into the page.
+- `tfi/negocio.src.html` and `tfi/charts.py`: the business plan in detail, at `/p/<slug>/negocio`, with charts
+  drawn from the tables of the document. The build fills the `<!--C:...-->` marks with them.
 - `tfi/build.py`: copies the media from the local delivery folder, takes the deck of the defense
   from its public copy (`public/charlas/uai-defensa-trabajo-final-2026/slides.html`, already
   without speaker notes) and writes the static project to that folder's `web-privada/deploy/`.
