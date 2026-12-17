@@ -16,9 +16,9 @@ import portraitWebp264 from './assets/author-264.webp';
 // The bookstores' logos, from their own sites. Paradoxa's is in black ink (theirs is white, for a dark header);
 // the Librería Municipal's is the Editorial Municipal de Rosario's, which runs it.
 import buchinLogo from './assets/librerias/buchin.svg';
+import fantasiaLogo from './assets/librerias/fantasia.png';
 import homoSapiensLogo from './assets/librerias/homo-sapiens.png';
 import libreriaMunicipalLogo from './assets/librerias/libreria-municipal.png';
-import mandrakeLogo from './assets/librerias/mandrake.png';
 import paradoxaLogo from './assets/librerias/paradoxa.png';
 import {
   book,
@@ -48,9 +48,9 @@ const coverSizes = '(min-width: 900px) 380px, 260px';
 /** A bookstore without a logo here shows its name in the tile. */
 const bookstoreLogos: Partial<Record<BookstoreId, string>> = {
   buchin: buchinLogo,
+  fantasia: fantasiaLogo,
   'homo-sapiens': homoSapiensLogo,
   'libreria-municipal': libreriaMunicipalLogo,
-  mandrake: mandrakeLogo,
   paradoxa: paradoxaLogo,
 };
 

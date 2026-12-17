@@ -94,15 +94,17 @@ export const bookstoresFrom = '2026-12-16';
 
 /**
  * The bookstores in Rosario that carry the print, shown from `bookstoresFrom`
- * to visitors from Argentina. Each opens the map at its address.
+ * to visitors from Argentina. Each opens the map at its address. The order is
+ * Valen's: Homo Sapiens first and Paradoxa in the middle. Pluma's /libro shows
+ * the same list in the same order (`src/tenants/vt/lib/bookstores.ts`).
  */
-export type BookstoreId = 'buchin' | 'homo-sapiens' | 'libreria-municipal' | 'mandrake' | 'paradoxa';
+export type BookstoreId = 'buchin' | 'fantasia' | 'homo-sapiens' | 'libreria-municipal' | 'paradoxa';
 export const bookstores: { id: BookstoreId; name: string; address: string }[] = [
-  { id: 'buchin', name: 'Buchín Libros', address: 'Entre Ríos 735' },
   { id: 'homo-sapiens', name: 'Homo Sapiens', address: 'Sarmiento 829' },
-  { id: 'libreria-municipal', name: 'Librería Municipal', address: 'Pte. Roca 731' },
-  { id: 'mandrake', name: 'Mandrake Libros', address: 'Rioja 1869' },
+  { id: 'buchin', name: 'Buchín Libros', address: 'Entre Ríos 735' },
   { id: 'paradoxa', name: 'Paradoxa Libros', address: 'Mendoza 923' },
+  { id: 'fantasia', name: 'Fantasía Libros', address: 'Mendoza 1127' },
+  { id: 'libreria-municipal', name: 'Librería Municipal', address: 'Pte. Roca 731' },
 ];
 export const bookstoreMapHref = ({ name, address }: { name: string; address: string }) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name}, ${address}, Rosario`)}`;

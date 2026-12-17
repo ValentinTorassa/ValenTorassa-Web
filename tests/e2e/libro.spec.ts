@@ -473,11 +473,11 @@ test.describe('/libro from Argentina after the pre-order closes', () => {
     // The bookstores in Rosario that carry it, each opening the map at its address.
     const stores = page.locator('#librerias');
     await expect(stores.locator('h2')).toHaveText('En librerías de Rosario');
-    await expect(stores.locator('.book-store-name')).toHaveText(['Buchín Libros', 'Homo Sapiens', 'Librería Municipal', 'Mandrake Libros', 'Paradoxa Libros']);
-    await expect(stores.locator('.book-store-address')).toHaveText(['Entre Ríos 735', 'Sarmiento 829', 'Pte. Roca 731', 'Rioja 1869', 'Mendoza 923']);
+    await expect(stores.locator('.book-store-name')).toHaveText(['Homo Sapiens', 'Buchín Libros', 'Paradoxa Libros', 'Fantasía Libros', 'Librería Municipal']);
+    await expect(stores.locator('.book-store-address')).toHaveText(['Sarmiento 829', 'Entre Ríos 735', 'Mendoza 923', 'Mendoza 1127', 'Pte. Roca 731']);
     await expect(stores.locator('a').first()).toHaveAttribute(
       'href',
-      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Buchín Libros, Entre Ríos 735, Rosario')}`,
+      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Homo Sapiens, Sarmiento 829, Rosario')}`,
     );
     await stores.scrollIntoViewIfNeeded();
     await expect(stores.locator('img')).toHaveCount(5);
