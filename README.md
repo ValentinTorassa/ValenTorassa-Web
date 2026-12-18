@@ -71,3 +71,9 @@ The source code is licensed under the [Apache License 2.0](LICENSE).
 
 The content is not: the CV text, photos, logos and other personal material in this
 repository are © Valentín Torassa Colombero, all rights reserved.
+
+### Book page consistency
+
+Run `node scripts/check-book.mjs ../pluma` with both checkouts on the revisions
+you want to compare. The check reads bookstore order, IDs, names, addresses and
+referral tags. Run `node --test scripts/check-book.test.mjs` for the fixtures.
