@@ -82,10 +82,22 @@ export const presaleOpen = (today: string) => today < presaleEndsOn;
  * since 15 December 2026. With it, the sale after the pre-order offers only
  * Mercado Libre (`printSaleNationwide`): the Rosario sale through VT Security
  * closed on 19 December 2026, when the print run sold out. Emptied, the print
- * is sold only in Rosario (`printSale`).
+ * is sold only in Rosario (`printSale`). Neither shows once the first run is
+ * sold out (`firstRunSoldOut`).
  */
 export const printMercadoLibreUrl =
   'https://articulo.mercadolibre.com.ar/MLA-2391886029-no-podes-defender-lo-que-no-entendes-linux-ciberseguridad-_JM';
+
+/**
+ * The first print run, 200 copies, sold out on 19 December 2026: that
+ * afternoon the Mercado Libre listing sold its last copy. From that day on,
+ * Argentina gets a notice where the sale was (`printSoldOut`), with no price
+ * and no button. The second run comes before February (Valen, 19 December):
+ * when it is on sale, its offer replaces the notice.
+ */
+export const firstRunSoldOutOn = '2026-12-19';
+/** `today` as in `presaleOpen`. */
+export const firstRunSoldOut = (today: string) => today >= firstRunSoldOutOn;
 
 /**
  * The first day the bookstores show: the day the copies reach them. It is a
@@ -145,6 +157,8 @@ type PrintOffer = {
   /** The button to Mercado Libre, where the offer has one. */
   mercadoLibreCta?: string;
 };
+/** Where the print offer was, once a run is sold out: what is out and when the next one comes. */
+type PrintSoldOut = { eyebrow: string; label: string; title: string; text: string };
 
 type LibroContent = {
   documentTitle: string;
@@ -162,6 +176,8 @@ type LibroContent = {
   printSale: PrintOffer;
   /** From `presaleEndsOn` on, once it is on Mercado Libre too (`printMercadoLibreUrl`). */
   printSaleNationwide: PrintOffer;
+  /** From `firstRunSoldOutOn` on, in place of the sale. */
+  printSoldOut: PrintSoldOut;
   bookstores: { title: string };
   waitlistCta: string;
   contentsCta: string;
@@ -253,6 +269,12 @@ export const libroByLanguage: Record<Language, LibroContent> = {
         { when: 'En todo el país', how: 'Por Mercado Libre, con envío a domicilio.' },
       ],
       mercadoLibreCta: 'Comprar en Mercado Libre',
+    },
+    printSoldOut: {
+      eyebrow: 'Libro · primera tirada agotada',
+      label: 'El libro impreso',
+      title: 'Primera tirada agotada',
+      text: 'La segunda tirada llega antes de febrero.',
     },
     bookstores: { title: 'En librerías de Rosario' },
     waitlistCta: 'Anotarme en la lista de espera',
@@ -397,6 +419,12 @@ export const libroByLanguage: Record<Language, LibroContent> = {
         { when: 'Across Argentina', how: 'On Mercado Libre, delivered to your home.' },
       ],
       mercadoLibreCta: 'Buy on Mercado Libre',
+    },
+    printSoldOut: {
+      eyebrow: 'Book · first print run sold out',
+      label: 'The printed book',
+      title: 'First print run sold out',
+      text: 'The second run arrives before February.',
     },
     bookstores: { title: 'In bookstores in Rosario' },
     waitlistCta: 'Join the waitlist',
