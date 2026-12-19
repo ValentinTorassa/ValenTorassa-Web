@@ -194,16 +194,18 @@ function LibroPage({ language, market }: { language: Language; market: Market })
                       <ArrowUpRight aria-hidden="true" />
                     </a>
                   ) : null}
-                  <a
-                    className={mercadoLibreUrl ? 'btn btn-secondary' : 'btn btn-primary'}
-                    href={plumaBookHref(print.section, referral)}
-                    aria-describedby={`${print.section}-area ${print.section}-entrega`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {print.cta}
-                    <ArrowUpRight aria-hidden="true" />
-                  </a>
+                  {print.cta ? (
+                    <a
+                      className={mercadoLibreUrl ? 'btn btn-secondary' : 'btn btn-primary'}
+                      href={plumaBookHref(print.section, referral)}
+                      aria-describedby={`${print.section}-area ${print.section}-entrega`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {print.cta}
+                      <ArrowUpRight aria-hidden="true" />
+                    </a>
+                  ) : null}
                 </div>
               </div>
             </div>
