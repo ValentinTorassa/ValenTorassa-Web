@@ -127,6 +127,8 @@
 :is(#preventa, #impreso, #librerias) + #lista .book-buy { box-shadow: none; }
 :is(#preventa, #impreso, #librerias) + #lista .book-buy::before { display: none; }
 .book-buy-text { display: grid; justify-items: start; gap: 14px; min-width: 0; }
+/* a notice with nothing to buy (the print once a run is sold out): the text alone, across the card */
+.book-buy-notice { grid-template-columns: minmax(0, 1fr); }
 .book-section .book-buy-text h2 { margin: 0; }
 .book-buy-text p { max-width: 34em; color: var(--text-2); font-size: 16.5px; line-height: 1.65; text-wrap: pretty; }
 .book-buy-action { display: grid; justify-items: start; gap: 16px; min-width: 0; }
