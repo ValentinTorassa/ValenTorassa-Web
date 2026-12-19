@@ -5,7 +5,7 @@ the same rule as Pluma's `vtsecurity.com.ar/libro`, where the payment happens:
 
 | Visitor | What the page shows | Built file |
 | --- | --- | --- |
-| From Argentina | The print for Rosario: the ARS 30,000 pre-order until it closed on 15 December 2026, with availability at `vtsecurity.com.ar/libro#preventa`, then the print at ARS 35,000 at `#impreso`. Also the e-book waitlist at `#book-wait-h` | `dist/geo/ar/libro.html` |
+| From Argentina | The print for Rosario: the ARS 30,000 pre-order until it closed on 15 December 2026, with availability at `vtsecurity.com.ar/libro#preventa`, then the print at ARS 35,000 at `#impreso`, and from 19 December 2026 the notice that the first run is sold out, with no button. Also the e-book waitlist at `#book-wait-h` | `dist/geo/ar/libro.html` |
 | From anywhere else | The book as out, a buy button and the purchase: USD 5,61 with PayPal on `vtsecurity.com.ar/libro#comprar` | `dist/geo/intl/libro.html` |
 
 The English page follows the same rule (`dist/geo/<market>/en/libro.html`).
@@ -63,6 +63,15 @@ a logo shows its name in the tile until there is one.
   closed on 19 December 2026, when the print run sold out. Emptied, the sale goes back to Rosario only (`printSale`); change
   the "after the pre-order closes" tests in `tests/e2e/libro.spec.ts` in the
   same change.
+
+- **Sold out:** the first run (200 copies) sold out on 19 December 2026, when
+  the Mercado Libre listing sold its last copy (`firstRunSoldOutOn`). From
+  that day on, `#impreso` is a notice with no price and no button
+  (`printSoldOut`: "Primera tirada agotada", the second run arrives before
+  February), the hero eyebrow says so, and the hero has no print button. The
+  bookstores and the e-book waitlist stay as they were. When the second run
+  is on sale, replace the notice with its offer and change the "once the
+  first run sold out" tests in `tests/e2e/libro.spec.ts` in the same change.
 
 - A build from before the 16th still has the pre-order in its HTML. Until the
   next deploy, a visitor sees it until the page's script runs and replaces it.
