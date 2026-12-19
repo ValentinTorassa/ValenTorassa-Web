@@ -26,6 +26,7 @@ import {
   bookstores,
   bookstoresFrom,
   ebookPriceLabel,
+  firstRunSoldOut,
   libroByLanguage,
   plumaBookHref,
   presaleOpen,
@@ -61,8 +62,9 @@ const bookstoreLogos: Partial<Record<BookstoreId, string>> = {
  * print: the pre-order until the night before the launch, with availability
  * checked on VT Security, and then the sale at the cover price (`presaleOpen`),
  * on Mercado Libre too once its listing is set, with the bookstores that
- * carry it. The date comes from `useToday`: the build's date in the HTML,
- * then the visitor's once the page is live.
+ * carry it. Once the first run is sold out (`firstRunSoldOut`), a notice takes
+ * the sale's place, with no button. The date comes from `useToday`: the
+ * build's date in the HTML, then the visitor's once the page is live.
  */
 function LibroPage({ language, market }: { language: Language; market: Market }) {
   const page = libroByLanguage[language];
@@ -72,9 +74,11 @@ function LibroPage({ language, market }: { language: Language; market: Market })
   const onSale = state === 'onSale';
   const today = useToday();
   const presale = presaleOpen(today);
-  const mercadoLibreUrl = market === 'ar' && !presale ? printMercadoLibreUrl : '';
+  // Sold out, Argentina gets the notice and nothing to buy for the print.
+  const soldOut = market === 'ar' && !presale && firstRunSoldOut(today) ? page.printSoldOut : null;
+  const mercadoLibreUrl = market === 'ar' && !presale && !soldOut ? printMercadoLibreUrl : '';
   const print =
-    market !== 'ar'
+    market !== 'ar' || soldOut
       ? null
       : presale
         ? { ...page.printPresale, section: 'preventa' as const }
@@ -111,7 +115,7 @@ function LibroPage({ language, market }: { language: Language; market: Market })
       <main className="book-page">
         <header className="book-hero" id="top">
           <div className="book-hero-text">
-            <span className="eyebrow">{print?.eyebrow ?? page.eyebrow[state]}</span>
+            <span className="eyebrow">{print?.eyebrow ?? soldOut?.eyebrow ?? page.eyebrow[state]}</span>
             <h1 lang="es">{book.title}</h1>
             <p className="book-subtitle" lang="es">{book.subtitle}</p>
             {page.languageNote ? <p className="book-language-note">{page.languageNote}</p> : null}
@@ -140,7 +144,8 @@ function LibroPage({ language, market }: { language: Language; market: Market })
                 <BookOpenText aria-hidden="true" />
                 {sample.cta}
               </a>
-              {!onSale && !print && (
+              {/* Not under the sold-out notice: the waitlist is the e-book's, not the next run's. */}
+              {!onSale && !print && !soldOut && (
                 <a className="btn btn-secondary" href="#lista">
                   <Mail aria-hidden="true" />
                   {page.waitlistCta}
@@ -207,6 +212,18 @@ function LibroPage({ language, market }: { language: Language; market: Market })
                     </a>
                   ) : null}
                 </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {soldOut && (
+          <section className="book-section" id="impreso" aria-labelledby="impreso-title">
+            <div className="book-card book-buy book-buy-notice">
+              <div className="book-buy-text">
+                <span className="eyebrow">{soldOut.label}</span>
+                <h2 id="impreso-title">{soldOut.title}</h2>
+                <p>{soldOut.text}</p>
               </div>
             </div>
           </section>
