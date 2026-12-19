@@ -79,8 +79,9 @@ export const presaleOpen = (today: string) => today < presaleEndsOn;
 
 /**
  * The print's Mercado Libre listing, with shipping across Argentina, live
- * since 15 December 2026. With it, the sale after the pre-order offers both
- * (`printSaleNationwide`), and Mercado Libre comes first. Emptied, the print
+ * since 15 December 2026. With it, the sale after the pre-order offers only
+ * Mercado Libre (`printSaleNationwide`): the Rosario sale through VT Security
+ * closed on 19 December 2026, when the print run sold out. Emptied, the print
  * is sold only in Rosario (`printSale`).
  */
 export const printMercadoLibreUrl =
@@ -139,8 +140,8 @@ type PrintOffer = {
   price: string;
   area: string;
   delivery: { when: string; how: string }[];
-  /** The button to VT Security. */
-  cta: string;
+  /** The button to VT Security, where the offer has one. */
+  cta?: string;
   /** The button to Mercado Libre, where the offer has one. */
   mercadoLibreCta?: string;
 };
@@ -250,9 +251,7 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       area: 'Envío a todo el país',
       delivery: [
         { when: 'En todo el país', how: 'Por Mercado Libre, con envío a domicilio.' },
-        { when: 'En Rosario', how: 'También lo podés pagar en VT Security y coordinamos un punto de retiro o el envío a tu casa.' },
       ],
-      cta: 'Comprar en Rosario',
       mercadoLibreCta: 'Comprar en Mercado Libre',
     },
     bookstores: { title: 'En librerías de Rosario' },
@@ -396,9 +395,7 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       area: 'Ships across Argentina',
       delivery: [
         { when: 'Across Argentina', how: 'On Mercado Libre, delivered to your home.' },
-        { when: 'In Rosario', how: 'You can also pay on VT Security and we arrange a pickup location or delivery to your home.' },
       ],
-      cta: 'Buy in Rosario',
       mercadoLibreCta: 'Buy on Mercado Libre',
     },
     bookstores: { title: 'In bookstores in Rosario' },

@@ -58,9 +58,9 @@ from `src/assets/librerias/` and a link to the map. A bookstore added without
 a logo shows its name in the tile until there is one.
 
 - **Mercado Libre:** `printMercadoLibreUrl` holds the listing, live since 15
-  December 2026. The sale ships across Argentina (`printSaleNationwide`):
-  Mercado Libre is the first button and Rosario through VT Security the
-  second. Emptied, the sale goes back to Rosario only (`printSale`); change
+  December 2026. The sale ships across Argentina (`printSaleNationwide`)
+  and Mercado Libre is its only button: the Rosario sale through VT Security
+  closed on 19 December 2026, when the print run sold out. Emptied, the sale goes back to Rosario only (`printSale`); change
   the "after the pre-order closes" tests in `tests/e2e/libro.spec.ts` in the
   same change.
 
