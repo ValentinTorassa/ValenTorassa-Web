@@ -28,6 +28,8 @@ const FIRST_RUN_SOLD_OUT_ON = '2026-12-19';
 const SOLD_OUT = new Date('2026-12-19T23:00:00Z'); // 19 Dec, 20:00 in Argentina
 const WAITLIST = 'https://vtsecurity.com.ar/libro?ref=web-libro#book-wait-h';
 const waitlistFor = (ref: string) => `https://vtsecurity.com.ar/libro?ref=${ref}#book-wait-h`;
+// The second print run's waitlist, in Pluma's sold-out notice: its own list, apart from the e-book's.
+const secondRunFor = (ref = 'web-libro') => `https://vtsecurity.com.ar/libro?ref=${ref}#segunda-tirada`;
 const FROM_ARGENTINA = { 'cf-ipcountry': 'AR' };
 const builtPages = ['dist/geo/intl/libro.html', 'dist/geo/intl/en/libro.html', 'dist/geo/ar/libro.html', 'dist/geo/ar/en/libro.html'];
 const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'viewport independent; run once');
@@ -181,11 +183,12 @@ test.describe('/libro', () => {
         // The build renders the print offer for its own date; once live, the page goes by the visitor's.
         const builtOn = html.match(/data-rendered-on="([0-9-]+)"/)?.[1] ?? '';
         // After the pre-order, Mercado Libre only: the Rosario sale closed when the run sold out.
-        // Then no print link at all: the notice that the first run is sold out.
+        // Then nothing to buy: the notice that the first run is sold out, with the second run's waitlist.
         if (builtOn < PRESALE_ENDS_ON) expect(html, file).toContain(`href="${presaleFor()}"`);
         else if (builtOn < FIRST_RUN_SOLD_OUT_ON) expect(html, file).toContain(`href="${MERCADO_LIBRE}"`);
         else {
           expect(html, file).toContain('id="impreso-title"');
+          expect(html, file).toContain(`href="${secondRunFor()}"`);
           expect(html, file).not.toContain(MERCADO_LIBRE);
         }
         expect(html, file).not.toContain(printFor());
@@ -549,7 +552,7 @@ test.describe('/libro from Argentina once the first run sold out', () => {
     await page.clock.setFixedTime(SOLD_OUT);
   });
 
-  test('says the first run is sold out and the second comes before February, with nothing to buy, and fits the viewport', async ({ page }) => {
+  test('says the first run is sold out and the second comes before February, with its waitlist and nothing to buy, and fits the viewport', async ({ page }) => {
     await page.goto('/libro');
     await expect(page.locator('html')).toHaveAttribute('data-market', 'ar');
     await expect(page.locator('.book-hero .eyebrow')).toHaveText('Libro · primera tirada agotada');
@@ -564,7 +567,14 @@ test.describe('/libro from Argentina once the first run sold out', () => {
     await expect(notice.locator('.eyebrow')).toHaveText('El libro impreso');
     await expect(notice.locator('h2')).toHaveText('Primera tirada agotada');
     await expect(notice.locator('p')).toHaveText('La segunda tirada llega antes de febrero.');
-    await expect(notice.locator('a')).toHaveCount(0);
+    // One button, to the second run's waitlist on VT Security (not the e-book's)
+    const waitlist = notice.locator('a');
+    await expect(waitlist).toHaveCount(1);
+    await expect(waitlist).toHaveText('Anotarme en la lista de espera');
+    await expect(waitlist).toHaveClass(/btn-primary/);
+    await expect(waitlist).toHaveAttribute('href', secondRunFor());
+    await expect(waitlist).toHaveAttribute('target', '_blank');
+    await expect(waitlist).toHaveAttribute('rel', /noopener/);
     await expect(page.locator('a[href*="mercadolibre"]')).toHaveCount(0);
     await expect(page.locator('#preventa')).toHaveCount(0);
     await expect(page.locator('main')).not.toContainText(/35\.000|Mercado Libre|preventa|USD|PayPal/i);
@@ -575,6 +585,8 @@ test.describe('/libro from Argentina once the first run sold out', () => {
     await expect(page.locator('#librerias li')).toHaveCount(5);
     const text = await page.locator('#impreso').innerText();
     expect(text).not.toMatch(/[!¡—–]/);
+    // On a phone the button fills the card, as the other cards' buttons do
+    if (onAPhone()) expect(await widthOf(page, '#impreso a.btn')).toBeCloseTo(await widthOf(page, '#lista a.btn'), 0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   });
 
@@ -586,7 +598,8 @@ test.describe('/libro from Argentina once the first run sold out', () => {
     await expect(page.locator('#impreso .eyebrow')).toHaveText('The printed book');
     await expect(page.locator('#impreso h2')).toHaveText('First print run sold out');
     await expect(page.locator('#impreso p')).toHaveText('The second run arrives before February.');
-    await expect(page.locator('#impreso a')).toHaveCount(0);
+    await expect(page.locator('#impreso a')).toHaveText(['Join the waitlist']);
+    await expect(page.locator('#impreso a')).toHaveAttribute('href', secondRunFor());
     await expect(page.locator('a[href*="mercadolibre"]')).toHaveCount(0);
     await expect(page.locator('#lista a.btn')).toHaveAttribute('href', WAITLIST);
   });
@@ -601,7 +614,7 @@ test.describe('/libro from Argentina once the first run sold out', () => {
     await page.clock.setFixedTime(new Date('2026-12-19T03:00:00Z')); // 19 Dec, 00:00 in Argentina
     await page.reload();
     await expect(page.locator('#impreso h2')).toHaveText('Primera tirada agotada');
-    await expect(page.locator('#impreso a')).toHaveCount(0);
+    await expect(page.locator('#impreso a')).toHaveAttribute('href', secondRunFor('muestra-linkedin'));
     await expect(page.locator('#lista a.btn')).toHaveAttribute('href', waitlistFor('muestra-linkedin'));
   });
 });

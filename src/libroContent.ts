@@ -39,9 +39,14 @@ export const saleState = (market: Market): SaleState => (ebookOnSale[market] ? '
  * environment, never in this public repo, so every buy button here points to
  * that section. The waitlist form is on the same page (#book-wait-h); Pluma
  * shows it where the e-book is not on sale. An incoming campaign ref travels
- * along to each section, including #preventa and #impreso for the print edition.
+ * along to each section, including #preventa and #impreso for the print edition
+ * and #segunda-tirada, the waitlist for the second print run in Pluma's
+ * sold-out notice (its own list, apart from the e-book's).
  */
-export const plumaBookHref = (section: 'comprar' | 'preventa' | 'impreso' | 'book-wait-h', ref: string | null) =>
+export const plumaBookHref = (
+  section: 'comprar' | 'preventa' | 'impreso' | 'segunda-tirada' | 'book-wait-h',
+  ref: string | null,
+) =>
   `https://vtsecurity.com.ar/libro?ref=${encodeURIComponent(ref || 'web-libro')}#${section}`;
 
 /**
@@ -157,8 +162,11 @@ type PrintOffer = {
   /** The button to Mercado Libre, where the offer has one. */
   mercadoLibreCta?: string;
 };
-/** Where the print offer was, once a run is sold out: what is out and when the next one comes. */
-type PrintSoldOut = { eyebrow: string; label: string; title: string; text: string };
+/**
+ * Where the print offer was, once a run is sold out: what is out, when the next
+ * one comes, and the button to the waitlist for it on VT Security.
+ */
+type PrintSoldOut = { eyebrow: string; label: string; title: string; text: string; cta: string };
 
 type LibroContent = {
   documentTitle: string;
@@ -275,6 +283,7 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       label: 'El libro impreso',
       title: 'Primera tirada agotada',
       text: 'La segunda tirada llega antes de febrero.',
+      cta: 'Anotarme en la lista de espera',
     },
     bookstores: { title: 'En librerías de Rosario' },
     waitlistCta: 'Anotarme en la lista de espera',
@@ -425,6 +434,7 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       label: 'The printed book',
       title: 'First print run sold out',
       text: 'The second run arrives before February.',
+      cta: 'Join the waitlist',
     },
     bookstores: { title: 'In bookstores in Rosario' },
     waitlistCta: 'Join the waitlist',
