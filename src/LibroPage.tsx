@@ -63,7 +63,8 @@ const bookstoreLogos: Partial<Record<BookstoreId, string>> = {
  * checked on VT Security, and then the sale at the cover price (`presaleOpen`),
  * on Mercado Libre too once its listing is set, with the bookstores that
  * carry it. Once the first run is sold out (`firstRunSoldOut`), a notice takes
- * the sale's place, with no button. The date comes from `useToday`: the
+ * the sale's place, with no price, and its one button leads to the waitlist
+ * for the second run on VT Security. The date comes from `useToday`: the
  * build's date in the HTML, then the visitor's once the page is live.
  */
 function LibroPage({ language, market }: { language: Language; market: Market }) {
@@ -224,6 +225,12 @@ function LibroPage({ language, market }: { language: Language; market: Market })
                 <span className="eyebrow">{soldOut.label}</span>
                 <h2 id="impreso-title">{soldOut.title}</h2>
                 <p>{soldOut.text}</p>
+                {/* The second run's waitlist, apart from the e-book's: the form is on vtsecurity.com.ar */}
+                <a className="btn btn-primary" href={plumaBookHref('segunda-tirada', referral)} target="_blank" rel="noopener noreferrer">
+                  <Mail aria-hidden="true" />
+                  {soldOut.cta}
+                  <ArrowUpRight aria-hidden="true" />
+                </a>
               </div>
             </div>
           </section>
