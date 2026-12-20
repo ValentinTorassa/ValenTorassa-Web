@@ -346,6 +346,26 @@ test.describe('/charlas', () => {
     await expect(page.locator('#help')).toBeVisible();
     await expect(page.locator('#help')).not.toContainText(/notas/i);
   });
+
+  test('the Seguridad Informática final talk is listed and its deck opens without the notes', async ({ page }) => {
+    test.skip(test.info().project.name !== 'desktop', 'viewport independent; run once');
+
+    await page.clock.setFixedTime(new Date('2026-12-19T15:00:00Z'));
+    await page.goto('/charlas?lang=es#uai-seguridad-final-2026');
+    await expect(page.locator('.hub-name')).toHaveText('Partida guardada');
+    await expect(page.locator('a.hub-open')).toHaveAttribute('href', '/charlas/uai-seguridad-final-2026/slides');
+    await page.locator('a.hub-open').click();
+    await expect(page).toHaveURL(/\/charlas\/uai-seguridad-final-2026\/slides/);
+    await expect(page.locator('#stage')).toBeVisible();
+    await expect(page.locator('a.vt-back-to-talk')).toHaveAttribute('href', '/charlas/uai-seguridad-final-2026');
+    // The copy has no notes: there is no panel, and neither N nor ?notas brings one.
+    await expect(page.locator('#panel')).toHaveCount(0);
+    await page.keyboard.press('n');
+    await expect(page.locator('#panel')).toHaveCount(0);
+    await page.goto('/charlas/uai-seguridad-final-2026/slides?notas');
+    await expect(page).not.toHaveURL(/notas/);
+    await expect(page.locator('#panel')).toHaveCount(0);
+  });
 });
 
 test('talk photos carry no EXIF or XMP data', () => {

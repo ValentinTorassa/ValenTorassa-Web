@@ -114,6 +114,20 @@ export const talks: Talk[] = [
     },
   },
   {
+    id: 'uai-seguridad-final-2026',
+    date: '2026-12-18',
+    event: 'UAI',
+    title: { es: 'Partida guardada', en: 'Saved game' },
+    place: { es: 'UAI Rosario', en: 'UAI Rosario' },
+    city: 'Rosario',
+    mode: 'presencial',
+    status: 'closed',
+    note: {
+      es: 'Charla para el final de Seguridad Informática, en la cursada de Santiago Roatta. Cuenta la carrera como una partida de seis mundos y, en el camino, explica las cuatro propiedades de la información: íntegra, auténtica, disponible y confidencial.',
+      en: "Talk for the Information Security final exam, in Santiago Roatta's course. It tells the degree as a game of six worlds and, along the way, explains the four properties of information: integrity, authenticity, availability and confidentiality.",
+    },
+  },
+  {
     id: 'rossec-2026',
     date: '2026-11-06',
     time: '14:50',
