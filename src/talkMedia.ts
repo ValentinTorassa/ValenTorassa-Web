@@ -75,13 +75,17 @@ export const talkMedia: Record<string, TalkMedia> = {
     icon: 'cap',
     still: `${base('uai-defensa-trabajo-final-2026')}/still.webp`,
     thumb: `${base('uai-defensa-trabajo-final-2026')}/thumb.webp`,
-    slides: 15,
+    reel: `${base('uai-defensa-trabajo-final-2026')}/reel.mp4`,
+    poster: `${base('uai-defensa-trabajo-final-2026')}/poster.webp`,
+    slides: 16,
   },
   'libro-tecnoteca-2026': {
     deck: `${base('libro-tecnoteca-2026')}/slides`,
     icon: 'book',
     still: `${base('libro-tecnoteca-2026')}/still.webp`,
     thumb: `${base('libro-tecnoteca-2026')}/thumb.webp`,
+    reel: `${base('libro-tecnoteca-2026')}/reel.mp4`,
+    poster: `${base('libro-tecnoteca-2026')}/poster.webp`,
     slides: 15,
   },
   'uai-seguridad-final-2026': {
@@ -89,6 +93,8 @@ export const talkMedia: Record<string, TalkMedia> = {
     icon: 'key',
     still: `${base('uai-seguridad-final-2026')}/still.webp`,
     thumb: `${base('uai-seguridad-final-2026')}/thumb.webp`,
+    reel: `${base('uai-seguridad-final-2026')}/reel.mp4`,
+    poster: `${base('uai-seguridad-final-2026')}/poster.webp`,
     slides: 25,
   },
   'convergente-2026': {
