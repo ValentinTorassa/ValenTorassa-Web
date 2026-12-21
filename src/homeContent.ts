@@ -546,7 +546,7 @@ export const contentByLanguage: Record<Language, PageContent> = {
   es: {
     documentTitle: 'Valentín Torassa Colombero · Ciberseguridad y Backend',
     seo: {
-      description: 'Valentín Torassa Colombero, ingeniero en ciberseguridad y arquitecto de software en Rosario. Seguridad cloud, agentes de IA, Go y Linux, con charlas, proyectos open source y un libro en preparación.',
+      description: 'Valentín Torassa Colombero, ingeniero en Sistemas Informáticos por la UAI y arquitecto de software en Rosario. Charlas, proyectos y un libro sobre Linux y ciberseguridad.',
       locale: 'es_AR',
     },
     header: siteChromeByLanguage.es.header,
@@ -563,7 +563,7 @@ export const contentByLanguage: Record<Language, PageContent> = {
       eyebrow: 'sobre mí',
       photoAlt: 'Valentín Torassa Colombero',
       text: [
-        'Soy Valentín. Trabajo en seguridad cloud y backend, y hoy lidero ciberseguridad y compliance en Teramot.',
+        'Soy Valentín, ingeniero en Sistemas Informáticos por la Universidad Abierta Interamericana. Trabajo en seguridad cloud y backend, y lidero ciberseguridad y compliance en Teramot.',
         'Doy charlas sobre seguridad en agentes de IA y comparto lo que aprendo en mi blog.',
       ],
     },
@@ -628,7 +628,7 @@ export const contentByLanguage: Record<Language, PageContent> = {
           title: 'Ingeniería en Sistemas Informáticos',
           place: 'Universidad Abierta Interamericana',
           period: 'abr. 2022 - dic. 2026',
-          status: 'Último año',
+          status: 'Graduado',
         },
         {
           title: 'Analista de Sistemas Informáticos',
@@ -783,7 +783,7 @@ export const contentByLanguage: Record<Language, PageContent> = {
   en: {
     documentTitle: 'Valentin Torassa Colombero · Cybersecurity & Backend',
     seo: {
-      description: 'Valentín Torassa Colombero, cybersecurity engineer and software architect in Rosario, Argentina. Cloud security, AI agents, Go, and Linux, with talks, open source projects, and an upcoming book.',
+      description: 'Valentín Torassa Colombero, Information Systems Engineering graduate and software architect in Rosario, Argentina. Talks, projects and a book on Linux and security.',
       locale: 'en_US',
     },
     header: siteChromeByLanguage.en.header,
@@ -800,7 +800,7 @@ export const contentByLanguage: Record<Language, PageContent> = {
       eyebrow: 'about me',
       photoAlt: 'Valentín Torassa Colombero',
       text: [
-        "I'm Valentín. I work on cloud security and backend systems, and I lead cybersecurity and compliance at Teramot.",
+        "I'm Valentín. I graduated from Universidad Abierta Interamericana with a degree in Information Systems Engineering. I work on cloud security and backend systems and lead cybersecurity and compliance at Teramot.",
         'I give talks on security for AI agents and share what I learn on my blog.',
       ],
     },
@@ -865,7 +865,7 @@ export const contentByLanguage: Record<Language, PageContent> = {
           title: 'Information Systems Engineering',
           place: 'Universidad Abierta Interamericana',
           period: 'Apr. 2022 - Dec. 2026',
-          status: 'Final year',
+          status: 'Graduated',
         },
         {
           title: 'Information Systems Analyst',

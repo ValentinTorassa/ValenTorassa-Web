@@ -36,9 +36,19 @@ test.describe('/speaker-kit', () => {
       await page.goto(lang === 'es' ? '/speaker-kit' : '/en/speaker-kit');
       const text = await page.locator('main').innerText();
       expect(text, `${lang}: em or en dashes`).not.toMatch(/[—–]/);
-      expect(text, `${lang}: degree still in progress`).not.toMatch(/graduad|egresad|graduate|alumn/i);
+      expect(text, `${lang}: outdated degree status`).not.toMatch(/último año|final year/i);
       expect(text, `${lang}: no job-search signals`).not.toMatch(/open to work|hiring|busco trabajo|disponible para trabajar|available for (work|hire)/i);
-      await expect(page.locator('#bio .kit-bio').first()).toContainText(lang === 'es' ? 'último año' : 'final year');
+      const bios = page.locator('#bio .kit-bio');
+      const graduation = lang === 'es' ? /se graduó.*diciembre de 2026/i : /graduated.*December 2026/i;
+      await expect(bios).toHaveCount(2);
+      for (const bio of await bios.all()) {
+        await expect(bio).toContainText(graduation);
+        await expect(bio).toContainText(lang === 'es' ? 'Sistemas Informáticos' : 'Information Systems Engineering');
+      }
+      await page.goto(lang === 'es' ? '/' : '/en/');
+      const degree = page.locator('#education .edu-item').first();
+      await expect(degree.locator('.st')).toHaveText(lang === 'es' ? 'Graduado' : 'Graduated');
+      await expect(degree).toContainText(lang === 'es' ? 'dic. 2026' : 'Dec. 2026');
     }
   });
 
