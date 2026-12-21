@@ -333,10 +333,13 @@ test.describe('/charlas', () => {
     await expect(page.locator('.hub-name')).toHaveText('Defensa del Trabajo Final: blackice');
     await expect(page.locator('a.hub-open')).toHaveCount(0);
     await expect(page.locator('.hub-open.is-off')).toContainText('Slides el');
+    await expect(page.locator('.hub-screen video')).toHaveCount(0);
 
     await page.clock.setFixedTime(new Date('2026-12-15T15:00:00Z'));
     await page.reload();
     await expect(page.locator('a.hub-open')).toHaveAttribute('href', '/charlas/uai-defensa-trabajo-final-2026/slides');
+    await expect(page.locator('.hub-screen video')).toHaveAttribute('src', '/charlas/uai-defensa-trabajo-final-2026/reel.mp4');
+    await expect(page.locator('.hub-screen-count')).toHaveText('01 / 16');
     await page.locator('a.hub-open').click();
     await expect(page).toHaveURL(/\/charlas\/uai-defensa-trabajo-final-2026\/slides/);
     await expect(page.locator('#title')).toHaveText('blackice');
@@ -347,6 +350,20 @@ test.describe('/charlas', () => {
     await expect(page.locator('#help')).not.toContainText(/notas/i);
   });
 
+  test('the book presentation deck opens from 12 December, four days before the talk', async ({ page }) => {
+    test.skip(test.info().project.name !== 'desktop', 'viewport independent; run once');
+
+    await page.clock.setFixedTime(new Date('2026-12-11T15:00:00Z'));
+    await page.goto('/charlas?lang=es#libro-tecnoteca-2026');
+    await expect(page.locator('a.hub-open')).toHaveCount(0);
+    await expect(page.locator('.hub-screen video')).toHaveCount(0);
+
+    await page.clock.setFixedTime(new Date('2026-12-12T15:00:00Z'));
+    await page.reload();
+    await expect(page.locator('a.hub-open')).toHaveAttribute('href', '/charlas/libro-tecnoteca-2026/slides');
+    await expect(page.locator('.hub-screen video')).toHaveAttribute('src', '/charlas/libro-tecnoteca-2026/reel.mp4');
+  });
+
   test('the Seguridad Informática final talk is listed and its deck opens without the notes', async ({ page }) => {
     test.skip(test.info().project.name !== 'desktop', 'viewport independent; run once');
 
@@ -354,6 +371,7 @@ test.describe('/charlas', () => {
     await page.goto('/charlas?lang=es#uai-seguridad-final-2026');
     await expect(page.locator('.hub-name')).toHaveText('Partida guardada');
     await expect(page.locator('a.hub-open')).toHaveAttribute('href', '/charlas/uai-seguridad-final-2026/slides');
+    await expect(page.locator('.hub-screen video')).toHaveAttribute('src', '/charlas/uai-seguridad-final-2026/reel.mp4');
     await page.locator('a.hub-open').click();
     await expect(page).toHaveURL(/\/charlas\/uai-seguridad-final-2026\/slides/);
     await expect(page.locator('#stage')).toBeVisible();
