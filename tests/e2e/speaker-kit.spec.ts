@@ -49,6 +49,11 @@ test.describe('/speaker-kit', () => {
       const degree = page.locator('#education .edu-item').first();
       await expect(degree.locator('.st')).toHaveText(lang === 'es' ? 'Graduado' : 'Graduated');
       await expect(degree).toContainText(lang === 'es' ? 'dic. 2026' : 'Dec. 2026');
+      const analyst = page.locator('#education .edu-item').filter({
+        hasText: /Analista de Sistemas Informáticos|Information Systems Analyst/,
+      });
+      await expect(analyst).toContainText(lang === 'es' ? 'dic. 2024' : 'Dec. 2024');
+      await expect(analyst).not.toContainText(/promedio|GPA|\d[.,]\d+\s*\/\s*10/i);
     }
   });
 

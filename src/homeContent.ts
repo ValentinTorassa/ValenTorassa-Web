@@ -634,7 +634,7 @@ export const contentByLanguage: Record<Language, PageContent> = {
           title: 'Analista de Sistemas Informáticos',
           place: 'Universidad Abierta Interamericana',
           period: 'abr. 2022 - dic. 2024',
-          status: 'Promedio 9,25 / 10',
+          status: 'Título intermedio',
         },
         {
           title: 'Módulo Pedagógico para Auxiliares en Docencia',
@@ -871,7 +871,7 @@ export const contentByLanguage: Record<Language, PageContent> = {
           title: 'Information Systems Analyst',
           place: 'Universidad Abierta Interamericana',
           period: 'Apr. 2022 - Dec. 2024',
-          status: 'GPA 9.25 / 10',
+          status: 'Intermediate degree',
         },
         {
           title: 'Pedagogical Module for Teaching Assistants',
