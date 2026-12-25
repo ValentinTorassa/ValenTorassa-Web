@@ -123,9 +123,9 @@
   box-shadow: var(--shadow);
 }
 .book-buy::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--teal), var(--violet), var(--amber)); }
-/* where the print comes first (Argentina), the waitlist under it is the quieter of the two */
-:is(#preventa, #impreso, #librerias) + #lista .book-buy { box-shadow: none; }
-:is(#preventa, #impreso, #librerias) + #lista .book-buy::before { display: none; }
+/* the second of the two cards is the quieter one: the waitlist under the print in Argentina, the print under the e-book elsewhere */
+:is(#preventa, #impreso, #librerias) + #lista .book-buy, #comprar + #impreso .book-buy { box-shadow: none; }
+:is(#preventa, #impreso, #librerias) + #lista .book-buy::before, #comprar + #impreso .book-buy::before { display: none; }
 .book-buy-text { display: grid; justify-items: start; gap: 14px; min-width: 0; }
 /* a notice with nothing to buy (the print once a run is sold out): the text and its waitlist button, across the card */
 .book-buy-notice { grid-template-columns: minmax(0, 1fr); }

@@ -30,6 +30,7 @@ import {
   libroByLanguage,
   plumaBookHref,
   presaleOpen,
+  printAmazonUrl,
   printMercadoLibreUrl,
   saleState,
   samplePdfUrl,
@@ -64,7 +65,8 @@ const bookstoreLogos: Partial<Record<BookstoreId, string>> = {
  * on Mercado Libre too once its listing is set, with the bookstores that
  * carry it. Once the first run is sold out (`firstRunSoldOut`), a notice takes
  * the sale's place, with no price, and its one button leads to the waitlist
- * for the second run on VT Security. The date comes from `useToday`: the
+ * for the second run on VT Security. Everywhere else the print is the paperback
+ * on Amazon.com, after the e-book. The date comes from `useToday`: the
  * build's date in the HTML, then the visitor's once the page is live.
  */
 function LibroPage({ language, market }: { language: Language; market: Market }) {
@@ -78,12 +80,14 @@ function LibroPage({ language, market }: { language: Language; market: Market })
   // Sold out, Argentina gets the notice and nothing to buy for the print.
   const soldOut = market === 'ar' && !presale && firstRunSoldOut(today) ? page.printSoldOut : null;
   const mercadoLibreUrl = market === 'ar' && !presale && !soldOut ? printMercadoLibreUrl : '';
-  const print =
-    market !== 'ar' || soldOut
-      ? null
-      : presale
-        ? { ...page.printPresale, section: 'preventa' as const }
-        : { ...(mercadoLibreUrl ? page.printSaleNationwide : page.printSale), section: 'impreso' as const };
+  const argentinePrint = presale
+    ? { ...page.printPresale, section: 'preventa' as const }
+    : { ...(mercadoLibreUrl ? page.printSaleNationwide : page.printSale), section: 'impreso' as const };
+  const amazonPrint = printAmazonUrl ? { ...page.printAmazon, section: 'impreso' as const } : null;
+  const print = market !== 'ar' ? amazonPrint : soldOut ? null : argentinePrint;
+  const storeUrl = market === 'ar' ? mercadoLibreUrl : printAmazonUrl;
+  // Outside Argentina the e-book comes first and the print from Amazon follows it.
+  const ebookFirst = market !== 'ar';
   const showBookstores = market === 'ar' && today >= bookstoresFrom;
   const option = purchase.options[market];
   const price = ebookPriceLabel[language][option.price];
@@ -100,6 +104,60 @@ function LibroPage({ language, market }: { language: Language; market: Market })
   const recordClick = (event: 'pdf' | 'lista') => {
     countBookClick(event, referral ?? 'web-libro');
   };
+
+  const printAction = print && (
+    <a className={ebookFirst ? 'btn btn-secondary' : 'btn btn-primary'} href={`#${print.section}`}>
+      <ShoppingBag aria-hidden="true" />
+      <span className="book-presale-label">
+        {print.title}
+        <strong className="book-presale-area">{print.area}</strong>
+      </span>
+      <span className="book-hero-price">{print.price}</span>
+    </a>
+  );
+  const printCard = print && (
+    <section className="book-section" id={print.section} aria-labelledby={`${print.section}-title`}>
+      <div className="book-card book-buy">
+        <div className="book-buy-text">
+          <h2 id={`${print.section}-title`}>{print.title}</h2>
+          <dl className="book-presale-delivery" id={`${print.section}-entrega`}>
+            {print.delivery.map(({ when, how }) => (
+              <div key={when}>
+                <dt>{when}</dt>
+                <dd>{how}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="book-buy-action">
+          <div className="book-presale-terms">
+            <strong className="book-buy-price">{print.price}</strong>
+            <strong className="book-presale-area" id={`${print.section}-area`}>{print.area}</strong>
+          </div>
+          <div className="book-buy-buttons">
+            {storeUrl && print.storeCta ? (
+              <a className="btn btn-primary" href={storeUrl} aria-describedby={`${print.section}-area ${print.section}-entrega`} target="_blank" rel="noopener noreferrer">
+                {print.storeCta}
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            ) : null}
+            {print.cta ? (
+              <a
+                className={storeUrl ? 'btn btn-secondary' : 'btn btn-primary'}
+                href={plumaBookHref(print.section, referral)}
+                aria-describedby={`${print.section}-area ${print.section}-entrega`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {print.cta}
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 
   return (
     <div className="site-shell">
@@ -124,16 +182,7 @@ function LibroPage({ language, market }: { language: Language; market: Market })
               {page.lead.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
             <div className="book-hero-actions">
-              {print && (
-                <a className="btn btn-primary" href={`#${print.section}`}>
-                  <ShoppingBag aria-hidden="true" />
-                  <span className="book-presale-label">
-                    {print.title}
-                    <strong className="book-presale-area">{print.area}</strong>
-                  </span>
-                  <span className="book-hero-price">{print.price}</span>
-                </a>
-              )}
+              {!ebookFirst && printAction}
               {onSale ? (
                 <a className="btn btn-primary" href="#comprar">
                   <ShoppingBag aria-hidden="true" />
@@ -141,6 +190,7 @@ function LibroPage({ language, market }: { language: Language; market: Market })
                   <span className="book-hero-price">{price}</span>
                 </a>
               ) : null}
+              {ebookFirst && printAction}
               <a className={onSale || print ? 'btn btn-secondary' : 'btn btn-primary'} href={samplePdfUrl} target="_blank" rel="noopener noreferrer" onClick={() => recordClick('pdf')}>
                 <BookOpenText aria-hidden="true" />
                 {sample.cta}
@@ -174,49 +224,7 @@ function LibroPage({ language, market }: { language: Language; market: Market })
           </figure>
         </header>
 
-        {print && (
-          <section className="book-section" id={print.section} aria-labelledby={`${print.section}-title`}>
-            <div className="book-card book-buy">
-              <div className="book-buy-text">
-                <h2 id={`${print.section}-title`}>{print.title}</h2>
-                <dl className="book-presale-delivery" id={`${print.section}-entrega`}>
-                  {print.delivery.map(({ when, how }) => (
-                    <div key={when}>
-                      <dt>{when}</dt>
-                      <dd>{how}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-              <div className="book-buy-action">
-                <div className="book-presale-terms">
-                  <strong className="book-buy-price">{print.price}</strong>
-                  <strong className="book-presale-area" id={`${print.section}-area`}>{print.area}</strong>
-                </div>
-                <div className="book-buy-buttons">
-                  {mercadoLibreUrl && print.mercadoLibreCta ? (
-                    <a className="btn btn-primary" href={mercadoLibreUrl} aria-describedby={`${print.section}-area ${print.section}-entrega`} target="_blank" rel="noopener noreferrer">
-                      {print.mercadoLibreCta}
-                      <ArrowUpRight aria-hidden="true" />
-                    </a>
-                  ) : null}
-                  {print.cta ? (
-                    <a
-                      className={mercadoLibreUrl ? 'btn btn-secondary' : 'btn btn-primary'}
-                      href={plumaBookHref(print.section, referral)}
-                      aria-describedby={`${print.section}-area ${print.section}-entrega`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {print.cta}
-                      <ArrowUpRight aria-hidden="true" />
-                    </a>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
+        {!ebookFirst && printCard}
 
         {soldOut && (
           <section className="book-section" id="impreso" aria-labelledby="impreso-title">
@@ -309,6 +317,8 @@ function LibroPage({ language, market }: { language: Language; market: Market })
             </div>
           </section>
         )}
+
+        {ebookFirst && printCard}
 
         <section className="book-section" id="muestra" aria-labelledby="muestra-title">
           <div className="book-card book-sample">

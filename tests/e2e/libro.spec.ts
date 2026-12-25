@@ -7,7 +7,8 @@ import { expect, test, type Page } from '@playwright/test';
  * links to vtsecurity.com.ar/libro#comprar, where the payment links live (in
  * Pluma's Vercel env, never in this repo); nothing here takes a payment.
  * It comes in one version per market (docs/book-by-country.md): a request with
- * no country gets the one for outside Argentina, which sells the e-book; one
+ * no country gets the one for outside Argentina, which sells the e-book and
+ * links to the paperback on Amazon.com; one
  * from Argentina (CF-IPCountry: AR) gets the Rosario print and the waitlist for
  * the e-book. The print is a pre-order until midnight between 15 and 16
  * December 2026 in Argentina, a sale at the cover price after it and, from 19
@@ -19,6 +20,8 @@ const purchaseFor = (ref: string) => `https://vtsecurity.com.ar/libro?ref=${ref}
 const presaleFor = (ref = 'web-libro') => `https://vtsecurity.com.ar/libro?ref=${ref}#preventa`;
 const printFor = (ref = 'web-libro') => `https://vtsecurity.com.ar/libro?ref=${ref}#impreso`;
 const MERCADO_LIBRE = 'https://articulo.mercadolibre.com.ar/MLA-2391886029-no-podes-defender-lo-que-no-entendes-linux-ciberseguridad-_JM';
+// printAmazonUrl in src/libroContent.ts: the paperback, for everyone outside Argentina.
+const AMAZON = 'https://www.amazon.com/dp/6310192884';
 // presaleEndsOn in src/libroContent.ts. Argentina is UTC-3.
 const PRESALE_ENDS_ON = '2026-12-15';
 const BEFORE_THE_CLOSE = new Date('2026-12-14T15:00:00Z'); // 14 Dec, 12:00 in Argentina
@@ -192,9 +195,13 @@ test.describe('/libro', () => {
           expect(html, file).not.toContain(MERCADO_LIBRE);
         }
         expect(html, file).not.toContain(printFor());
+        expect(html, file).not.toContain('amazon.');
       } else {
         expect(html, file).not.toContain(presaleFor());
         expect(html, file).not.toContain(printFor());
+        // Outside Argentina the print is on Amazon.com, straight from here; the home page sells nothing.
+        if (file.startsWith('dist/geo/intl/')) expect(html, file).toContain(`href="${AMAZON}"`);
+        else expect(html, file).not.toContain('amazon.');
       }
     }
   });
@@ -619,12 +626,57 @@ test.describe('/libro from Argentina once the first run sold out', () => {
   });
 });
 
-test('/libro outside Argentina says nothing about the print once the first run sold out', async ({ page }) => {
-  desktopOnly();
-  await page.clock.setFixedTime(SOLD_OUT);
-  await page.goto('/libro');
-  await expect(page.locator('html')).toHaveAttribute('data-market', 'intl');
-  await expect(page.locator('.book-hero .eyebrow')).toHaveText('Libro · ya salió');
-  await expect(page.locator('#impreso')).toHaveCount(0);
-  await expect(page.locator('#comprar .book-buy-price')).toHaveText(['USD 5,61']);
+test.describe('/libro outside Argentina, the print', () => {
+  // The first run sold out in Argentina; Amazon prints each copy, so nothing changes here.
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(SOLD_OUT);
+  });
+
+  test('offers the paperback on Amazon.com after the e-book, and fits the viewport', async ({ page }) => {
+    await page.goto('/libro');
+    await expect(page.locator('html')).toHaveAttribute('data-market', 'intl');
+    await expect(page.locator('.book-hero .eyebrow')).toHaveText('Libro · ya salió');
+    // One primary button in the hero, the e-book's, and the print next to it.
+    await expect(page.locator('.book-hero-actions .btn-primary')).toHaveAttribute('href', '#comprar');
+    const hero = page.locator('.book-hero-actions a[href="#impreso"]');
+    await expect(hero).toContainText('El libro impreso');
+    await expect(hero).toContainText('USD 24,99');
+    await expect(page.locator('#comprar .book-buy-price')).toHaveText(['USD 5,61']);
+    await expect(page.locator('#comprar + #impreso')).toHaveCount(1);
+    await expect(page.locator('#impreso h2')).toHaveText('El libro impreso');
+    await expect(page.locator('#impreso .book-buy-price')).toHaveText('USD 24,99');
+    await expect(page.locator('#impreso-area')).toHaveText('En Amazon.com');
+    await expect(page.locator('#impreso-entrega dd')).toHaveText([/Antes de pagar ves si llega a tu dirección y cuánto cuesta/]);
+    const buy = page.locator('#impreso a.btn');
+    await expect(buy).toHaveText(['Comprar en Amazon.com']);
+    await expect(buy).toHaveAttribute('href', AMAZON);
+    await expect(buy).toHaveAttribute('target', '_blank');
+    await expect(buy).toHaveAttribute('rel', /noopener/);
+    await expect(page.locator('main')).not.toContainText(/agotada|Mercado Libre/);
+    if (onAPhone()) expect(await widthOf(page, '#impreso a.btn')).toBeCloseTo(await widthOf(page, '#comprar a.btn'), 0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  });
+
+  test('in English too', async ({ page }) => {
+    desktopOnly();
+    await page.goto('/en/libro');
+    await expect(page.locator('#impreso h2')).toHaveText('The printed book');
+    await expect(page.locator('#impreso .book-buy-price')).toHaveText('USD 24.99');
+    await expect(page.locator('#impreso a.btn')).toHaveText(['Buy on Amazon.com']);
+    await expect(page.locator('#impreso a.btn')).toHaveAttribute('href', AMAZON);
+  });
+
+  test('visitors from Argentina are not sent to Amazon', async ({ browser }) => {
+    desktopOnly();
+    const context = await browser.newContext({ extraHTTPHeaders: FROM_ARGENTINA });
+    const page = await context.newPage();
+    for (const time of [BEFORE_THE_CLOSE, AFTER_THE_CLOSE, SOLD_OUT]) {
+      await page.clock.setFixedTime(time);
+      await page.goto('/libro');
+      await expect(page.locator('html')).toHaveAttribute('data-market', 'ar');
+      await expect(page.locator('a[href*="amazon."]')).toHaveCount(0);
+      await expect(page.locator('main')).not.toContainText('Amazon');
+    }
+    await context.close();
+  });
 });

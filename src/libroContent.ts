@@ -59,11 +59,11 @@ export const ebookPrice = {
 };
 const formatArs = (locale: string) =>
   new Intl.NumberFormat(locale, { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(ebookPrice.ars);
-const formatUsd = (locale: string) =>
-  new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', currencyDisplay: 'code' }).format(ebookPrice.usd);
+const formatUsd = (locale: string, amount: number) =>
+  new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', currencyDisplay: 'code' }).format(amount);
 export const ebookPriceLabel: Record<Language, { ars: string; usd: string }> = {
-  es: { ars: formatArs('es-AR'), usd: formatUsd('es-AR') },
-  en: { ars: formatArs('es-AR'), usd: formatUsd('en-US') },
+  es: { ars: formatArs('es-AR'), usd: formatUsd('es-AR', ebookPrice.usd) },
+  en: { ars: formatArs('es-AR'), usd: formatUsd('en-US', ebookPrice.usd) },
 };
 
 export const samplePdfUrl = '/libro/muestra-capitulo-1.pdf';
@@ -92,6 +92,17 @@ export const presaleOpen = (today: string) => today < presaleEndsOn;
  */
 export const printMercadoLibreUrl =
   'https://articulo.mercadolibre.com.ar/MLA-2391886029-no-podes-defender-lo-que-no-entendes-linux-ciberseguridad-_JM';
+
+/**
+ * The print outside Argentina (`printAmazon`): the KDP paperback on Amazon.com,
+ * on sale since 24 December 2026. Amazon prints each copy when it is ordered,
+ * so there is no run to sell out. Like the Mercado Libre listing, it is a
+ * public page and not a payment link. The price must match the one set in KDP
+ * and Pluma's BOOK_PRINT_AMAZON_PRICE_USD. Argentina does not get it: the
+ * shipping there costs more than the book. Emptied, `intl` offers no print.
+ */
+export const printAmazonUrl = 'https://www.amazon.com/dp/6310192884';
+const printAmazonPriceUsd = 24.99;
 
 /**
  * The first print run, 200 copies, sold out on 19 December 2026: that
@@ -150,7 +161,7 @@ export const sourceTalkHref = '/charlas/debconf26';
 
 type Chapter = { number?: number; title: string };
 type BookPart = { label: string; chapters: Chapter[] };
-/** The print edition in Argentina: the pre-order, and the sale after it. */
+/** The print edition: in Argentina the pre-order and the sale after it, and Amazon everywhere else. */
 type PrintOffer = {
   eyebrow: string;
   title: string;
@@ -159,8 +170,8 @@ type PrintOffer = {
   delivery: { when: string; how: string }[];
   /** The button to VT Security, where the offer has one. */
   cta?: string;
-  /** The button to Mercado Libre, where the offer has one. */
-  mercadoLibreCta?: string;
+  /** The button to the store that sells it, Mercado Libre or Amazon, where the offer has one. */
+  storeCta?: string;
 };
 /**
  * Where the print offer was, once a run is sold out: what is out, when the next
@@ -184,6 +195,8 @@ type LibroContent = {
   printSale: PrintOffer;
   /** From `presaleEndsOn` on, once it is on Mercado Libre too (`printMercadoLibreUrl`). */
   printSaleNationwide: PrintOffer;
+  /** Outside Argentina (`printAmazonUrl`). */
+  printAmazon: PrintOffer;
   /** From `firstRunSoldOutOn` on, in place of the sale. */
   printSoldOut: PrintSoldOut;
   bookstores: { title: string };
@@ -276,7 +289,17 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       delivery: [
         { when: 'En todo el país', how: 'Por Mercado Libre, con envío a domicilio.' },
       ],
-      mercadoLibreCta: 'Comprar en Mercado Libre',
+      storeCta: 'Comprar en Mercado Libre',
+    },
+    printAmazon: {
+      eyebrow: `Libro · ${bookStatus.es.onSale}`,
+      title: 'El libro impreso',
+      price: formatUsd('es-AR', printAmazonPriceUsd),
+      area: 'En Amazon.com',
+      delivery: [
+        { when: 'Envío', how: 'Amazon lo imprime y te lo manda. Antes de pagar ves si llega a tu dirección y cuánto cuesta.' },
+      ],
+      storeCta: 'Comprar en Amazon.com',
     },
     printSoldOut: {
       eyebrow: 'Libro · primera tirada agotada',
@@ -427,7 +450,17 @@ export const libroByLanguage: Record<Language, LibroContent> = {
       delivery: [
         { when: 'Across Argentina', how: 'On Mercado Libre, delivered to your home.' },
       ],
-      mercadoLibreCta: 'Buy on Mercado Libre',
+      storeCta: 'Buy on Mercado Libre',
+    },
+    printAmazon: {
+      eyebrow: `Book · ${bookStatus.en.onSale}`,
+      title: 'The printed book',
+      price: formatUsd('en-US', printAmazonPriceUsd),
+      area: 'On Amazon.com',
+      delivery: [
+        { when: 'Shipping', how: 'Amazon prints it and ships it to you. Before you pay, you see whether it ships to your address and what it costs.' },
+      ],
+      storeCta: 'Buy on Amazon.com',
     },
     printSoldOut: {
       eyebrow: 'Book · first print run sold out',

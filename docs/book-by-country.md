@@ -6,7 +6,7 @@ the same rule as Pluma's `vtsecurity.com.ar/libro`, where the payment happens:
 | Visitor | What the page shows | Built file |
 | --- | --- | --- |
 | From Argentina | The print for Rosario: the ARS 30,000 pre-order until it closed on 15 December 2026, with availability at `vtsecurity.com.ar/libro#preventa`, then the print at ARS 35,000 at `#impreso`, and from 19 December 2026 the notice that the first run is sold out, with a button to the second run's waitlist at `#segunda-tirada`. Also the e-book waitlist at `#book-wait-h` | `dist/geo/ar/libro.html` |
-| From anywhere else | The book as out, a buy button and the purchase: USD 5,61 with PayPal on `vtsecurity.com.ar/libro#comprar` | `dist/geo/intl/libro.html` |
+| From anywhere else | The book as out, a buy button and the purchase: USD 5,61 with PayPal on `vtsecurity.com.ar/libro#comprar`. Under it, at `#impreso`, the paperback at USD 24,99 on Amazon.com | `dist/geo/intl/libro.html` |
 
 The English page follows the same rule (`dist/geo/<market>/en/libro.html`).
 Every other page is the same in every country: the strip above the header
@@ -84,6 +84,23 @@ a logo shows its name in the tile until there is one.
   lands on the top of the blog's `/libro`, which then offers no print.
 - Pluma also closes the pre-order early if it sells out. This page cannot know
   that, so until the 16th its button still says to check availability.
+
+## The print outside Argentina
+
+Since 25 December 2026 the `intl` version links to the KDP paperback on
+Amazon.com (`printAmazonUrl` and its price in `src/libroContent.ts`,
+`printAmazon` for the copy). It comes after the e-book, which keeps the only
+primary button in the hero.
+
+- The link goes straight to Amazon, not through Pluma. It is a public page, like
+  the Mercado Libre listing.
+- The price is written here by hand. If it changes in KDP, change it here and in
+  Pluma's `BOOK_PRINT_AMAZON_PRICE_USD`.
+- Visitors from Argentina do not get it: the shipping costs more than the book.
+- Spain gets Amazon.com too, like every other country in `intl`. Pluma sends
+  Spain to Amazon.es once its price in euros is set
+  (`BOOK_PRINT_AMAZON_PRICE_EUR`); doing the same here takes a third market or
+  a line about Amazon.es in `printAmazon`.
 
 ## Selling in Argentina
 
