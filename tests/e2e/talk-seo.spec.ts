@@ -123,7 +123,7 @@ for (const id of publicDecks) {
   });
 }
 
-test('the home, /charlas and /eventos share a card of the current design, in the page language', () => {
+test('the home, /charlas, /eventos and /libro share a card of the current design, in the page language', () => {
   test.skip(test.info().project.name !== 'desktop', 'build artifact check; run once');
   const root = process.cwd();
   const pages = [
@@ -133,6 +133,8 @@ test('the home, /charlas and /eventos share a card of the current design, in the
     ['dist/en/charlas.html', 'og-charlas-2026-12-en.jpg'],
     ['dist/eventos.html', 'og-eventos-2026-12.jpg'],
     ['dist/en/eventos.html', 'og-eventos-2026-12-en.jpg'],
+    ['dist/geo/intl/libro.html', 'og-libro-2026-12.jpg'],
+    ['dist/geo/ar/libro.html', 'og-libro-2026-12.jpg'],
   ];
   for (const [file, card] of pages) {
     const html = readFileSync(path.join(root, file), 'utf8');
@@ -143,7 +145,7 @@ test('the home, /charlas and /eventos share a card of the current design, in the
     // WhatsApp stops showing previews somewhere past 300 KB
     expect(image.length, card).toBeLessThan(300_000);
   }
-  for (const old of ['og-valentin-torassa-2026-10.jpg', 'og-charlas-2026-10.jpg', 'og-eventos-2026-10.jpg']) {
+  for (const old of ['og-valentin-torassa-2026-10.jpg', 'og-charlas-2026-10.jpg', 'og-eventos-2026-10.jpg', 'og-libro.png']) {
     expect(existsSync(path.join(root, 'dist', old)), old).toBe(false);
   }
 });

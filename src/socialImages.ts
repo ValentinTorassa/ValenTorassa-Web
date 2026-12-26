@@ -7,7 +7,8 @@ export const socialImages = {
   home: { es: '/og-valentin-torassa-2026-12.jpg', en: '/og-valentin-torassa-2026-12-en.jpg' },
   charlas: { es: '/og-charlas-2026-12.jpg', en: '/og-charlas-2026-12-en.jpg' },
   eventos: { es: '/og-eventos-2026-12.jpg', en: '/og-eventos-2026-12-en.jpg' },
-  libro: '/og-libro.png',
+  /** Drawn by scripts/generate-libro-og.mjs from scripts/libro-og/card.html. */
+  libro: '/og-libro-2026-12.jpg',
   /** Drawn by scripts/generate-links-og.mjs from scripts/links-og/card.html. */
   links: '/og-links-2026-11.jpg',
   /** Drawn by scripts/generate-talk-og.py. The PNG twins stay for the public decks, which point at them. */

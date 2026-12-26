@@ -17,7 +17,7 @@ const pageSources: Record<string, string[]> = {
   home: ['src/homeContent.ts', 'src/App.tsx', 'src/siteContent.ts'],
   charlas: ['src/charlasContent.ts', 'src/CharlasPage.tsx', 'src/events.ts', 'src/research.ts', 'src/talkMedia.ts'],
   eventos: ['src/eventsContent.ts', 'src/EventosPage.tsx', 'src/events.ts'],
-  libro: ['src/libroContent.ts', 'src/LibroPage.tsx', 'public/og-libro.png'],
+  libro: ['src/libroContent.ts', 'src/LibroPage.tsx', 'public/og-libro-2026-12.jpg'],
   'speaker-kit': ['src/speakerKitContent.ts', 'src/SpeakerKitPage.tsx'],
   links: ['src/linksContent.ts', 'src/LinksPage.tsx', 'src/links.css'],
 }
