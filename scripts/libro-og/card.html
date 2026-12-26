@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- The book's share card, 1200×630: the cover opened wide. cover-art.webp is the cover's drawing
+     without its text (3584×4800 in the book's private repo); the sea to its left is drawn here with
+     the drawing's own wave. scripts/generate-libro-og.mjs screenshots it into public/. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@600;700&family=Libre+Baskerville:ital@1&display=block" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body { position: relative; background: #fcf1dc; color: #14233f; }
+  svg, .art { position: absolute; }
+  svg { inset: 0; }
+  .art { -webkit-mask-image: linear-gradient(90deg, transparent, #000 34px); mask-image: linear-gradient(90deg, transparent, #000 34px); }
+  .copy { position: absolute; left: 64px; top: 54px; white-space: nowrap; }
+  .copy::before { content: ''; display: block; width: 66px; height: 5px; margin-bottom: 22px; background: #e0532f; }
+  h1 { font: 700 62px/1.1 Jost, sans-serif; letter-spacing: .02em; text-transform: uppercase; }
+  p { margin-top: 14px; font: italic 400 21px/1.4 'Libre Baskerville', serif; }
+  .author { position: absolute; left: 64px; bottom: 50px; padding: 13px 16px 12px; background: #fcf1dc; font: 600 20px/1 Jost, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+  <svg viewBox="0 0 1200 630" width="1200" height="630" aria-hidden="true"><path id="sea" fill="#33a49d" stroke="#13213a" /></svg>
+  <img class="art" src="cover-art.webp" alt="">
+  <div class="copy">
+    <h1>No podés defender<br>lo que no entendés</h1>
+    <p>Linux, las abstracciones que fallan y el camino a la ciberseguridad</p>
+  </div>
+  <div class="author">Valentín Torassa Colombero</div>
+<script>
+  // Measured on the 3584×4800 drawing: the waterline is a wave 500 px long, 17.5 px high, around y = 2492.5.
+  const width = 540, scale = width / 3584, left = 1200 - width, waterline = 302;
+  const wave = (x) => waterline - 17.5 * scale * Math.cos((2 * Math.PI * ((x - left) / scale - 336)) / 500);
+  Object.assign(document.querySelector('.art').style, {
+    left: `${left}px`, top: `${waterline - 2492.5 * scale}px`, width: `${width}px`, height: `${4800 * scale}px`,
+  });
+  const end = left + 60;
+  let line = '';
+  for (let x = -20; x <= end; x += 2) line += `${line ? 'L' : 'M'}${x} ${wave(x).toFixed(2)}`;
+  const sea = document.getElementById('sea');
+  sea.setAttribute('d', `${line}L${end} 660L-20 660Z`);
+  sea.setAttribute('stroke-width', String(9.5 * scale));
+</script>
+</body>
+</html>

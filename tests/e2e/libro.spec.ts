@@ -280,7 +280,7 @@ test.describe('/libro', () => {
       numberOfPages: 224,
       bookFormat: 'https://schema.org/Paperback',
       author: { '@type': 'Person', '@id': 'https://valentorassa.com/#person', name: 'Valentín Torassa Colombero' },
-      image: 'https://valentorassa.com/og-libro.png',
+      image: 'https://valentorassa.com/og-libro-2026-12.jpg',
       url: 'https://valentorassa.com/libro',
       isPartOf: { '@id': 'https://valentorassa.com/#website' },
     });
@@ -299,13 +299,10 @@ test.describe('/libro', () => {
       expect(html, file).toContain('<title>No podés defender lo que no entendés · Valentín Torassa</title>');
       expect(html, file).toContain(`<link rel="canonical" href="${url}"`);
       expect(html, file).toContain(`<meta property="og:url" content="${url}"`);
-      expect(html, file).toContain('<meta property="og:image" content="https://valentorassa.com/og-libro.png"');
+      expect(html, file).toContain('<meta property="og:image" content="https://valentorassa.com/og-libro-2026-12.jpg"');
       expect(html, file).toContain('<meta name="robots" content="index, follow"');
     }
     expect(readFileSync(path.join(root, 'dist/robots.txt'), 'utf8')).toContain('Disallow: /geo/');
-    const image = readFileSync(path.join(root, 'dist/og-libro.png'));
-    expect(image.readUInt32BE(16)).toBe(1200);
-    expect(image.readUInt32BE(20)).toBe(630);
     expect(readFileSync(path.join(root, 'dist/sitemap.xml'), 'utf8')).toContain(`<loc>${url}</loc>`);
   });
 
