@@ -69,9 +69,14 @@ function sameOrigin(request: Request): boolean {
   }
 }
 
+/**
+ * The visitor's address. The site goes through Cloudflare (docs/book-by-country.md), so the
+ * address Vercel sees is a Cloudflare machine's and the visitor's comes in CF-Connecting-IP.
+ * The cap on all sends together (below) holds whatever these headers say.
+ */
 function clientAddress(request: Request): string {
   const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0];
-  return (request.headers.get('x-real-ip') ?? forwarded ?? '').trim() || 'unknown';
+  return (request.headers.get('cf-connecting-ip') ?? request.headers.get('x-real-ip') ?? forwarded ?? '').trim() || 'unknown';
 }
 
 /** A line for the log: never the text, the name or the whole address. */
@@ -303,8 +308,11 @@ export async function serveContact(req: IncomingMessage, res: ServerResponse, op
   res.end(await response.text());
 }
 
-// Vercel: a few sends per address every ten minutes, on top of the checks above.
-const allow = createLimiter(5, 10 * 60 * 1000);
+// Vercel: a few sends per address every ten minutes and a cap on all of them together, on top of the checks above.
+const WINDOW_MS = 10 * 60 * 1000;
+const perAddress = createLimiter(5, WINDOW_MS);
+const together = createLimiter(30, WINDOW_MS);
+const allow = (address: string) => perAddress(address) && together('all');
 
 /**
  * Vercel's entry, as web handlers: the runtime hands them a fetch Request with the body as it
