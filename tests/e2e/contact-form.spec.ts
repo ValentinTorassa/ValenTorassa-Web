@@ -197,6 +197,32 @@ test.describe('the contact function', () => {
     expect((await handleContact(post(valid, { 'x-real-ip': '203.0.113.8' }), limited)).status).toBe(200);
   });
 
+  test('on Vercel, counts the visitor behind Cloudflare and caps all sends together', async () => {
+    const before = { fetch: globalThis.fetch, info: console.info, env: { ...process.env } };
+    let sends = 0;
+    globalThis.fetch = async () => (sends++, new Response('{}'));
+    console.info = () => {};
+    Object.assign(process.env, key);
+    try {
+      const from = async (visitor: string, machine: string) =>
+        (await POST(post(valid, { 'cf-connecting-ip': visitor, 'x-real-ip': machine }))).status;
+      // one visitor through a different Cloudflare machine each time
+      const same: number[] = [];
+      for (let i = 0; i < 6; i++) same.push(await from('203.0.113.9', `172.70.0.${i}`));
+      expect(same).toEqual([200, 200, 200, 200, 200, 429]);
+      // other visitors through one machine do not share a count, up to the cap
+      const others: number[] = [];
+      for (let i = 0; i < 40; i++) others.push(await from(`198.51.100.${i}`, '172.70.0.1'));
+      expect(others.slice(0, 25).every((status) => status === 200)).toBe(true);
+      expect(others.slice(25).every((status) => status === 429)).toBe(true);
+      expect(sends).toBe(30);
+    } finally {
+      globalThis.fetch = before.fetch;
+      console.info = before.info;
+      process.env = before.env;
+    }
+  });
+
   test('Vercel gets one web handler for every method', async () => {
     expect(new Set([GET, HEAD, OPTIONS, POST, PUT, DELETE, PATCH]).size).toBe(1);
     expect(typeof POST).toBe('function');
